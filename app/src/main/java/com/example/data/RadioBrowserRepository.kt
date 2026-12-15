@@ -1,5 +1,6 @@
 package com.example.data
 
+import android.content.Context
 import com.example.model.RadioCategory
 import com.example.model.RadioStation
 import kotlinx.coroutines.Dispatchers
@@ -8,6 +9,7 @@ import org.json.JSONArray
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
+import java.util.concurrent.ConcurrentHashMap
 
 sealed class RadioDirectoryResult {
   data object Loading : RadioDirectoryResult()
@@ -17,7 +19,7 @@ sealed class RadioDirectoryResult {
 
 /**
  * Queries the real open-source Radio Browser API across redundant HTTPS mirrors.
- * Never fabricates radio stations, URLs, or metadata.
+ * Caches previously fetched real station payloads locally for instant cold starts.
  */
 object RadioBrowserRepository {
 
@@ -29,12 +31,61 @@ object RadioBrowserRepository {
   )
 
   private const val USER_AGENT = "WaveDeck-Android/1.0 (Car Audio & Radio)"
+  private const val CACHE_PREFS = "wavedeck_radio_cache"
+
+  @Volatile
+  private var preferredMirrorIndex: Int = 0
+
+  private val memoryCache = ConcurrentHashMap<String, List<RadioStation>>()
+
+  fun loadCachedStations(
+    context: Context,
+    cacheKey: String,
+    lowBandwidthMode: Boolean = false,
+  ): List<RadioStation> {
+    memoryCache[cacheKey]?.let { if (it.isNotEmpty()) return it }
+    return try {
+      val prefs = context.applicationContext.getSharedPreferences(CACHE_PREFS, Context.MODE_PRIVATE)
+      val rawJson = prefs.getString(cacheKey, null) ?: return emptyList()
+      val parsed = parseStationsJson(rawJson, lowBandwidthMode)
+      if (parsed.isNotEmpty()) {
+        memoryCache[cacheKey] = parsed
+      }
+      parsed
+    } catch (_: Throwable) {
+      emptyList()
+    }
+  }
+
+  private fun saveCachedStations(
+    context: Context,
+    cacheKey: String,
+    rawJson: String,
+    stations: List<RadioStation>,
+  ) {
+    if (stations.isEmpty()) return
+    memoryCache[cacheKey] = stations
+    try {
+      context.applicationContext.getSharedPreferences(CACHE_PREFS, Context.MODE_PRIVATE)
+        .edit()
+        .putString(cacheKey, rawJson)
+        .apply()
+    } catch (_: Throwable) {
+    }
+  }
+
+  private fun orderedMirrorIndices(): List<Int> {
+    val start = preferredMirrorIndex.coerceIn(0, API_MIRRORS.lastIndex)
+    return List(API_MIRRORS.size) { offset -> (start + offset) % API_MIRRORS.size }
+  }
 
   suspend fun fetchStations(
     query: String = "",
     category: RadioCategory = RadioCategory.TRENDING,
     countryCodeOverride: String? = null,
     lowBandwidthMode: Boolean = false,
+    cacheContext: Context? = null,
+    cacheKey: String? = null,
   ): RadioDirectoryResult = withContext(Dispatchers.IO) {
     val path = buildQueryPath(
       query = query,
@@ -44,14 +95,15 @@ object RadioBrowserRepository {
     )
 
     var lastError = "Unable to connect to worldwide radio directory."
-    for (base in API_MIRRORS) {
+    for (idx in orderedMirrorIndices()) {
+      val base = API_MIRRORS[idx]
       var conn: HttpURLConnection? = null
       try {
         val url = URL("$base$path")
         conn = (url.openConnection() as HttpURLConnection).apply {
           requestMethod = "GET"
-          connectTimeout = 7000
-          readTimeout = 8000
+          connectTimeout = 3500
+          readTimeout = 4500
           setRequestProperty("User-Agent", USER_AGENT)
           setRequestProperty("Accept", "application/json")
         }
@@ -62,6 +114,10 @@ object RadioBrowserRepository {
         }
         val rawJson = conn.inputStream.bufferedReader().use { it.readText() }
         val parsed = parseStationsJson(rawJson, lowBandwidthMode)
+        preferredMirrorIndex = idx
+        if (cacheContext != null && !cacheKey.isNullOrBlank() && parsed.isNotEmpty()) {
+          saveCachedStations(cacheContext, cacheKey, rawJson, parsed)
+        }
         return@withContext RadioDirectoryResult.Success(parsed, base)
       } catch (e: Exception) {
         lastError = e.localizedMessage ?: "Network timeout reaching radio directory."
@@ -74,14 +130,15 @@ object RadioBrowserRepository {
 
   suspend fun registerStationClick(stationUuid: String) = withContext(Dispatchers.IO) {
     if (stationUuid.isBlank()) return@withContext
-    for (base in API_MIRRORS.take(2)) {
+    for (idx in orderedMirrorIndices().take(2)) {
+      val base = API_MIRRORS[idx]
       var conn: HttpURLConnection? = null
       try {
         val url = URL("$base/json/url/${URLEncoder.encode(stationUuid, "UTF-8")}")
         conn = (url.openConnection() as HttpURLConnection).apply {
           requestMethod = "GET"
-          connectTimeout = 4000
-          readTimeout = 4000
+          connectTimeout = 2500
+          readTimeout = 2500
           setRequestProperty("User-Agent", USER_AGENT)
         }
         if (conn.responseCode in 200..299) return@withContext

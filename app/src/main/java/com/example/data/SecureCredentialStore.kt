@@ -81,6 +81,22 @@ object SecureCredentialStore {
     context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE).edit().clear().apply()
   }
 
+  private fun accountKey(email: String): String = "user_pwd_" + email.trim().lowercase()
+
+  fun registerAccountPassword(context: Context, email: String, password: String) {
+    saveSecret(context, accountKey(email), password)
+  }
+
+  fun verifyAccountPassword(context: Context, email: String, password: String): Boolean {
+    val stored = readSecret(context, accountKey(email))
+    return stored.isNotEmpty() && stored == password
+  }
+
+  fun accountPasswordExists(context: Context, email: String): Boolean {
+    return readSecret(context, accountKey(email)).isNotEmpty()
+  }
+
+
   private fun getOrCreateKey(): SecretKey {
     val keyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
     (keyStore.getKey(KEY_ALIAS, null) as? SecretKey)?.let { return it }

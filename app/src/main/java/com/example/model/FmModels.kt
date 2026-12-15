@@ -216,12 +216,68 @@ enum class VideoResizeOption(val label: String) {
   ZOOM("Zoom"),
 }
 
+enum class SpeakerProfile(
+  val label: String,
+  val subtitle: String,
+  val bassCapStrength: Int,
+) {
+  BALANCED("Standard", "Balanced output for built-in speakers & headphones", 1000),
+  OLD_LOW_SPEAKER("Old / Low Speaker", "Protects weak speakers from rattle while boosting punch & vocals", 650),
+  GOOD_HIFI("Hi-Fi / Good Speaker", "Deep sub-bass, crisp treble air & full dynamic range", 1000),
+  CAR_CABIN("Car Cabin", "Punchy low-mid warmth & road-noise clarity for car speakers", 900),
+}
+
+enum class QuickSoundMode(val label: String, val subtitle: String) {
+  OLD_LOW_SPEAKER_BOOST("Old / Low Speakers", "Fix weak or tinny speakers with clean punch & clarity"),
+  DEEP_BASS_CLEAN("Deep Bass Clean", "Heavy sub-bass & rich warmth with zero distortion"),
+  HIFI_CRISP("Hi-Fi Studio Crisp", "Wide 3D soundstage & crystal detail for good speakers"),
+  CAR_CLEAN_SAFE("Car Clean Safe", "Zero AUX/FM whine with safe car cabin balance"),
+}
+
 enum class EqPreset(val label: String, val bandRatios: List<Float>) {
   FLAT("Flat", listOf(0f, 0f, 0f, 0f, 0f)),
   CAR_CLEAN("Car Clean", listOf(0.18f, 0.08f, -0.15f, -0.45f, -0.60f)),
+  OLD_SPEAKER_PRO("Old Speaker Fix", listOf(-0.12f, 0.56f, 0.36f, 0.46f, 0.16f)),
+  DEEP_BASS("Deep Bass", listOf(0.84f, 0.54f, -0.06f, 0.16f, 0.28f)),
+  HIFI_STUDIO("Hi-Fi Studio", listOf(0.36f, 0.18f, 0.08f, 0.28f, 0.46f)),
   CAR_BASS("Car Bass", listOf(0.68f, 0.36f, -0.10f, 0.20f, 0.38f)),
+  CLUB_DANCE("Club & EDM", listOf(0.72f, 0.40f, -0.18f, 0.34f, 0.54f)),
   VOCAL("Vocal", listOf(-0.25f, 0.12f, 0.58f, 0.48f, 0.18f)),
   HIGHWAY("Highway", listOf(0.46f, 0.18f, 0.36f, 0.52f, 0.42f)),
   ACOUSTIC("Acoustic", listOf(0.34f, 0.22f, 0.16f, 0.30f, 0.26f)),
+  ROCK_LIVE("Rock & Live", listOf(0.44f, 0.22f, -0.14f, 0.38f, 0.48f)),
+  RNB_SOUL("R&B & Warm", listOf(0.58f, 0.36f, 0.14f, 0.18f, 0.24f)),
+  LOUNGE_NIGHT("Night / Soft", listOf(0.32f, 0.26f, 0.12f, 0.06f, -0.12f)),
+  PODCAST_NEWS("Voice & FM", listOf(-0.34f, -0.04f, 0.58f, 0.52f, 0.12f)),
   CUSTOM("Custom", emptyList()),
 }
+
+data class UserAccount(
+  val email: String = "",
+  val displayName: String = "",
+  val isAuthenticated: Boolean = false,
+  val signedInAtMs: Long = 0L,
+  val authProvider: String = "email",
+)
+
+data class CustomCloudApp(
+  val id: String,
+  val name: String,
+  val url: String,
+  val category: String = "Added Cloud App",
+  val defaultDesktopMode: Boolean = false,
+)
+
+data class CustomEqPreset(
+  val id: String,
+  val name: String,
+  val bandLevelsMb: List<Int>,
+  val bassBoost: Int = 200,
+  val warmthBoost: Int = 0,
+  val clarityBoost: Int = 0,
+  val virtualizerStrength: Int = 0,
+  val loudnessGainMb: Int = 0,
+  val speakerProfile: SpeakerProfile = SpeakerProfile.BALANCED,
+)
+
+

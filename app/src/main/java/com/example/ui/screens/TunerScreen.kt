@@ -27,15 +27,16 @@ import androidx.compose.material.icons.rounded.AutoFixHigh
 import androidx.compose.material.icons.rounded.BookmarkAdd
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Radio
-import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.Speed
-import androidx.compose.material.icons.rounded.Speaker
-import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.Speaker
+import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.Button
@@ -56,6 +57,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -68,8 +70,10 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.BuildConfig
+import com.example.data.TunerAudioSource
 import com.example.model.FmPresetSlot
 import com.example.model.FmRegion
 import com.example.ui.WaveDeckUiState
@@ -83,6 +87,7 @@ fun TunerScreen(
   onStepFrequency: (Int) -> Unit,
   onSetFrequency: (Double) -> Unit,
   onSelectRegion: (FmRegion) -> Unit,
+  onSelectTunerSource: (TunerAudioSource) -> Unit,
   onSeekClearChannel: () -> Unit,
   onRecallPreset: (FmPresetSlot) -> Unit,
   onSavePreset: (Int) -> Unit,
@@ -100,10 +105,13 @@ fun TunerScreen(
 ) {
   val region = state.settings.region
   val freqText = String.format(Locale.US, "%.1f", state.settings.frequencyMhz)
+  val tunedStation = state.tunedFmStation
+  val isLiveFmMode = state.tunerAudioSource == TunerAudioSource.LIVE_FM
+  val isTunerActive = state.isTunerPlaying
 
   LazyColumn(
     modifier = modifier.fillMaxSize(),
-    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+    contentPadding = PaddingValues(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 104.dp),
     verticalArrangement = Arrangement.spacedBy(16.dp),
     horizontalAlignment = Alignment.CenterHorizontally,
   ) {
@@ -190,21 +198,75 @@ fun TunerScreen(
               shape = MaterialTheme.shapes.small,
             ) {
               Text(
-                text = "FM COMPANION · ${region.label.uppercase(Locale.US)}",
+                text = "FM RADIO · ${region.label.uppercase(Locale.US)}",
                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
               )
             }
+            val badgeText = when {
+              isLiveFmMode && state.playback.isReconnecting -> "RECONNECTING"
+              isLiveFmMode && state.playback.isBuffering && state.activeTrack?.isLiveRadio == true -> "BUFFERING"
+              isLiveFmMode && isTunerActive -> "LIVE FM"
+              isLiveFmMode && state.isLoadingTunerFm -> "TUNING..."
+              !isLiveFmMode && isTunerActive -> "DECK AUDIO"
+              else -> "STANDBY"
+            }
             Surface(
-              color = MaterialTheme.colorScheme.secondaryContainer,
+              color = if (isTunerActive) {
+                MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
+              } else {
+                MaterialTheme.colorScheme.secondaryContainer
+              },
               shape = MaterialTheme.shapes.small,
             ) {
               Text(
-                text = if (state.playback.isPlaying) "AUDIO ACTIVE" else "STANDBY",
+                text = badgeText,
                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                color = if (isTunerActive) {
+                  MaterialTheme.colorScheme.primary
+                } else {
+                  MaterialTheme.colorScheme.onSecondaryContainer
+                },
                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+              )
+            }
+          }
+
+          // Live FM vs Deck Audio mode switcher
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            TunerAudioSource.entries.forEach { source ->
+              val selected = state.tunerAudioSource == source
+              FilterChip(
+                selected = selected,
+                onClick = { onSelectTunerSource(source) },
+                leadingIcon = {
+                  Icon(
+                    imageVector = if (source == TunerAudioSource.LIVE_FM) {
+                      Icons.Rounded.Radio
+                    } else {
+                      Icons.Rounded.MusicNote
+                    },
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                  )
+                },
+                label = {
+                  Text(
+                    text = if (source == TunerAudioSource.LIVE_FM) "Live FM Stations" else "Deck Audio",
+                    style = MaterialTheme.typography.labelMedium,
+                  )
+                },
+                colors = FilterChipDefaults.filterChipColors(
+                  selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                  selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                  selectedLeadingIconColor = MaterialTheme.colorScheme.primary,
+                ),
+                modifier = Modifier.testTag("tuner_source_${source.name.lowercase(Locale.US)}"),
               )
             }
           }
@@ -213,7 +275,7 @@ fun TunerScreen(
           Row(
             verticalAlignment = Alignment.Bottom,
             horizontalArrangement = Arrangement.Center,
-            modifier = Modifier.padding(vertical = 4.dp),
+            modifier = Modifier.padding(vertical = 2.dp),
           ) {
             Text(
               text = freqText,
@@ -229,6 +291,85 @@ fun TunerScreen(
               color = MaterialTheme.colorScheme.onSurfaceVariant,
               modifier = Modifier.padding(bottom = 8.dp),
             )
+          }
+
+          // Tuned Station / RDS Info Pill
+          Surface(
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            shape = MaterialTheme.shapes.medium,
+            border = BorderStroke(
+              1.dp,
+              if (isTunerActive) {
+                MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)
+              } else {
+                MaterialTheme.colorScheme.outlineVariant
+              },
+            ),
+            modifier = Modifier
+              .fillMaxWidth()
+              .testTag("tuned_station_banner"),
+          ) {
+            Row(
+              modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+              verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+              Icon(
+                imageVector = if (isLiveFmMode) Icons.Rounded.Radio else Icons.Rounded.MusicNote,
+                contentDescription = null,
+                tint = if (isTunerActive) {
+                  MaterialTheme.colorScheme.primary
+                } else {
+                  MaterialTheme.colorScheme.secondary
+                },
+                modifier = Modifier.size(20.dp),
+              )
+              Column(modifier = Modifier.weight(1f)) {
+                val primaryText = if (isLiveFmMode) {
+                  when {
+                    tunedStation != null -> tunedStation.name
+                    state.isLoadingTunerFm -> "Finding live FM stations..."
+                    else -> "Offline · Deck Audio fallback ready"
+                  }
+                } else {
+                  state.activeAudioTrack?.title ?: "Deck Audio"
+                }
+                val secondaryText = if (isLiveFmMode) {
+                  when {
+                    state.playback.errorMessage != null && state.activeTrack?.isLiveRadio == true ->
+                      state.playback.errorMessage ?: "Stream error — tap > for next station"
+                    !state.playback.liveMetadataTitle.isNullOrBlank() && isTunerActive ->
+                      "♪ ${state.playback.liveMetadataTitle}"
+                    tunedStation != null -> {
+                      val place = tunedStation.country.ifBlank { region.label }
+                      "$place · ${tunedStation.codec} ${tunedStation.bitrateKbps} kbps · ${state.diagnostics.activeOutputLabel}"
+                    }
+                    state.isLoadingTunerFm -> "Connecting to regional FM directory..."
+                    else -> "Tap Play to play built-in audio on ${state.diagnostics.activeOutputLabel}"
+                  }
+                } else {
+                  "Playing through ${state.diagnostics.activeOutputLabel} (Bluetooth / AUX / FM adapter)"
+                }
+                Text(
+                  text = primaryText,
+                  style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                  color = MaterialTheme.colorScheme.onSurface,
+                  maxLines = 1,
+                  overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                  text = secondaryText,
+                  style = MaterialTheme.typography.bodySmall,
+                  color = if (state.playback.errorMessage != null && state.activeTrack?.isLiveRadio == true) {
+                    MaterialTheme.colorScheme.error
+                  } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                  },
+                  maxLines = 1,
+                  overflow = TextOverflow.Ellipsis,
+                )
+              }
+            }
           }
 
           // Interactive FM Ruler / Dial Canvas
@@ -260,12 +401,12 @@ fun TunerScreen(
             Button(
               onClick = onTogglePlayPause,
               colors = ButtonDefaults.buttonColors(
-                containerColor = if (state.playback.isPlaying) {
+                containerColor = if (isTunerActive) {
                   MaterialTheme.colorScheme.secondary
                 } else {
                   MaterialTheme.colorScheme.primary
                 },
-                contentColor = if (state.playback.isPlaying) {
+                contentColor = if (isTunerActive) {
                   MaterialTheme.colorScheme.onSecondary
                 } else {
                   MaterialTheme.colorScheme.onPrimary
@@ -278,7 +419,7 @@ fun TunerScreen(
                 .testTag("tuner_play_pause_button"),
             ) {
               Icon(
-                imageVector = if (state.playback.isPlaying) {
+                imageVector = if (isTunerActive) {
                   Icons.Rounded.Pause
                 } else {
                   Icons.Rounded.PlayArrow
@@ -286,9 +427,19 @@ fun TunerScreen(
                 contentDescription = null,
               )
               Spacer(modifier = Modifier.width(8.dp))
+              val playButtonLabel = when {
+                isLiveFmMode && isTunerActive -> "Pause FM"
+                isLiveFmMode && state.playback.isBuffering && state.activeTrack?.isLiveRadio == true -> "Buffering FM..."
+                isLiveFmMode && state.isLoadingTunerFm && tunedStation == null -> "Tuning FM..."
+                isLiveFmMode -> "Play FM Radio"
+                isTunerActive -> "Pause Deck"
+                else -> "Play Deck Audio"
+              }
               Text(
-                text = if (state.playback.isPlaying) "Pause Audio" else "Play Deck Audio",
+                text = playButtonLabel,
                 style = MaterialTheme.typography.labelLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
               )
             }
 
@@ -401,7 +552,7 @@ fun TunerScreen(
               style = MaterialTheme.typography.titleMedium,
             )
             Text(
-              text = "Tap to tune · Long-press to save",
+              text = "Tap to tune & play · Long-press to save",
               style = MaterialTheme.typography.bodyMedium,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -729,16 +880,22 @@ private fun FmScaleDial(
   val primaryColor = MaterialTheme.colorScheme.primary
   val secondaryColor = MaterialTheme.colorScheme.secondary
   val tickColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+  val wholeTickColor = remember(secondaryColor) { secondaryColor.copy(alpha = 0.85f) }
+  val needleBrush = remember(primaryColor) {
+    Brush.verticalGradient(colors = listOf(primaryColor, Color.Transparent))
+  }
   val trackBg = MaterialTheme.colorScheme.surfaceVariant
   val haptic = LocalHapticFeedback.current
 
+  val currentFrequency by rememberUpdatedState(frequencyMhz)
+  val currentOnFrequencyChange by rememberUpdatedState(onFrequencyChange)
   var dragAccumulator by remember { mutableFloatStateOf(0f) }
 
   Box(
     modifier = Modifier
       .fillMaxWidth()
       .height(78.dp)
-      .pointerInput(region, frequencyMhz) {
+      .pointerInput(region) {
         detectHorizontalDragGestures(
           onDragStart = { dragAccumulator = 0f },
           onHorizontalDrag = { _, dragAmount ->
@@ -748,9 +905,9 @@ private fun FmScaleDial(
               val stepDelta = (-dragAccumulator / pxPerStep).toInt()
               dragAccumulator += stepDelta * pxPerStep
               if (stepDelta != 0) {
-                val updated = (frequencyMhz + stepDelta * region.stepMhz)
+                val updated = (currentFrequency + stepDelta * region.stepMhz)
                   .coerceIn(region.minFreqMhz, region.maxFreqMhz)
-                onFrequencyChange(updated)
+                currentOnFrequencyChange(updated)
                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
               }
             }
@@ -788,7 +945,7 @@ private fun FmScaleDial(
           isHalfMhz -> height * 0.34f
           else -> height * 0.20f
         }
-        val tickColorFinal = if (isWholeMhz) secondaryColor.copy(alpha = 0.85f) else tickColor
+        val tickColorFinal = if (isWholeMhz) wholeTickColor else tickColor
         drawLine(
           color = tickColorFinal,
           start = Offset(x, height - tickHeight - 8f),
@@ -800,11 +957,7 @@ private fun FmScaleDial(
 
       // Glowing center indicator needle
       drawLine(
-        brush = Brush.verticalGradient(
-          colors = listOf(primaryColor, Color.Transparent),
-          startY = 8f,
-          endY = height,
-        ),
+        brush = needleBrush,
         start = Offset(centerX, 8f),
         end = Offset(centerX, height - 4f),
         strokeWidth = 5f,
@@ -898,3 +1051,4 @@ private fun PresetTile(
     }
   }
 }
+

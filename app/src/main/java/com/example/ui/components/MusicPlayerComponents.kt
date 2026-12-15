@@ -54,6 +54,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -521,24 +522,33 @@ fun DeckSpectrumOverlay(
   isPlaying: Boolean,
   modifier: Modifier = Modifier,
 ) {
-  val transition = rememberInfiniteTransition(label = "spectrum")
-  val phase by transition.animateFloat(
-    initialValue = 0f,
-    targetValue = 6.283185f,
-    animationSpec = infiniteRepeatable(
-      animation = tween(durationMillis = 1200, easing = LinearEasing),
-      repeatMode = RepeatMode.Restart,
-    ),
-    label = "phase",
-  )
+  val phase = if (isPlaying) {
+    val transition = rememberInfiniteTransition(label = "spectrum")
+    val animatedPhase by transition.animateFloat(
+      initialValue = 0f,
+      targetValue = 6.283185f,
+      animationSpec = infiniteRepeatable(
+        animation = tween(durationMillis = 1200, easing = LinearEasing),
+        repeatMode = RepeatMode.Restart,
+      ),
+      label = "phase",
+    )
+    animatedPhase
+  } else {
+    0f
+  }
 
   val primary = MaterialTheme.colorScheme.primary
   val secondary = MaterialTheme.colorScheme.secondary
+  val barBrush = remember(secondary, primary) {
+    Brush.verticalGradient(listOf(secondary, primary))
+  }
 
   Canvas(modifier = modifier) {
     val barCount = 24
     val spacing = size.width / barCount
     val barWidth = spacing * 0.56f
+    val corner = CornerRadius(4.dp.toPx(), 4.dp.toPx())
     for (i in 0 until barCount) {
       val amplitude = if (isPlaying) {
         0.25f + 0.72f * ((sin(phase + i * 0.45f) + 1f) * 0.5f) *
@@ -550,10 +560,10 @@ fun DeckSpectrumOverlay(
       val x = i * spacing + (spacing - barWidth) / 2f
       val top = size.height - barHeight
       drawRoundRect(
-        brush = Brush.verticalGradient(listOf(secondary, primary)),
+        brush = barBrush,
         topLeft = Offset(x, top),
         size = Size(barWidth, barHeight),
-        cornerRadius = CornerRadius(4.dp.toPx(), 4.dp.toPx()),
+        cornerRadius = corner,
       )
     }
   }

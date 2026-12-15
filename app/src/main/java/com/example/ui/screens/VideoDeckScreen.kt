@@ -89,22 +89,26 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import com.example.R
+import com.example.audio.PlaybackProgress
 import com.example.model.MediaTrackItem
 import com.example.model.VideoFilter
 import com.example.model.VideoResizeOption
 import com.example.ui.WaveDeckUiState
 import com.example.ui.components.MusicPlayerTransportBar
+import kotlinx.coroutines.flow.StateFlow
 import java.util.Locale
 
 @OptIn(UnstableApi::class)
 @Composable
 fun VideoDeckScreen(
   state: WaveDeckUiState,
+  progressFlow: StateFlow<PlaybackProgress>,
   player: ExoPlayer,
   onSelectFilter: (VideoFilter) -> Unit,
   onSearchQueryChange: (String) -> Unit,
@@ -219,12 +223,12 @@ fun VideoDeckScreen(
 
   LazyColumn(
     modifier = modifier.fillMaxSize(),
-    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+    contentPadding = PaddingValues(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 104.dp),
     verticalArrangement = Arrangement.spacedBy(16.dp),
     horizontalAlignment = Alignment.CenterHorizontally,
   ) {
     // Video Player Stage Card
-    item {
+    item(key = "video_stage_card", contentType = "video_stage_card") {
       Card(
         modifier = Modifier
           .widthIn(max = 640.dp)
@@ -423,63 +427,12 @@ fun VideoDeckScreen(
               }
             }
 
-            val duration = if (isVideoLoadedInPlayer) {
-              state.playback.durationMs.coerceAtLeast(1L)
-            } else {
-              14_000L
-            }
-            val currentPos = if (isVideoLoadedInPlayer) {
-              state.playback.currentPositionMs.coerceIn(0L, duration)
-            } else {
-              0L
-            }
-            var isDragging by remember { mutableStateOf(false) }
-            var dragFraction by remember { mutableFloatStateOf(0f) }
-
-            val sliderValue = if (isDragging) {
-              dragFraction
-            } else {
-              currentPos.toFloat() / duration.toFloat()
-            }
-
-            Column {
-              Slider(
-                value = sliderValue.coerceIn(0f, 1f),
-                enabled = isVideoLoadedInPlayer,
-                onValueChange = { fraction ->
-                  isDragging = true
-                  dragFraction = fraction
-                },
-                onValueChangeFinished = {
-                  onSeekTo((dragFraction * duration).toLong())
-                  isDragging = false
-                },
-                colors = SliderDefaults.colors(
-                  thumbColor = MaterialTheme.colorScheme.primary,
-                  activeTrackColor = MaterialTheme.colorScheme.primary,
-                ),
-                modifier = Modifier.testTag("video_seek_slider"),
-              )
-              Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-              ) {
-                Text(
-                  text = formatVideoDuration(currentPos),
-                  style = MaterialTheme.typography.labelSmall,
-                  color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text(
-                  text = if (isVideoLoadedInPlayer) {
-                    formatVideoDuration(state.playback.durationMs)
-                  } else {
-                    displayedVideo?.durationLabel ?: "00:14"
-                  },
-                  style = MaterialTheme.typography.labelSmall,
-                  color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-              }
-            }
+            VideoSeekBarSection(
+              progressFlow = progressFlow,
+              isVideoLoadedInPlayer = isVideoLoadedInPlayer,
+              fallbackDurationLabel = displayedVideo?.durationLabel ?: "00:14",
+              onSeekTo = onSeekTo,
+            )
 
             MusicPlayerTransportBar(
               isPlaying = isPlayingThisVideo,
@@ -604,7 +557,7 @@ fun VideoDeckScreen(
     }
 
     // Video Library Section + Mobile Downloads Auto-Sync
-    item {
+    item(key = "video_library_header", contentType = "video_library_header") {
       val allVideosCount = state.tracks.count { it.isVideo }
       val mobileVideosCount = state.deviceVideoCount
       val favVideosCount = state.tracks.count {
@@ -796,7 +749,7 @@ fun VideoDeckScreen(
     }
 
     if (state.videoLibraryTracks.isEmpty()) {
-      item {
+      item(key = "video_empty_card", contentType = "empty_card") {
         Surface(
           color = MaterialTheme.colorScheme.surfaceContainer,
           shape = MaterialTheme.shapes.medium,
@@ -838,7 +791,11 @@ fun VideoDeckScreen(
         }
       }
     } else {
-      items(state.videoLibraryTracks, key = { it.id }) { video ->
+      items(
+        items = state.videoLibraryTracks,
+        key = { it.id },
+        contentType = { "video_row" },
+      ) { video ->
         val selected = isVideoLoadedInPlayer && video.id == state.activeTrack?.id
         val isFav = state.settings.favoriteTrackIds.contains(video.id)
         VideoLibraryRow(
@@ -851,6 +808,73 @@ fun VideoDeckScreen(
           modifier = Modifier.widthIn(max = 640.dp),
         )
       }
+    }
+  }
+}
+
+@Composable
+private fun VideoSeekBarSection(
+  progressFlow: StateFlow<PlaybackProgress>,
+  isVideoLoadedInPlayer: Boolean,
+  fallbackDurationLabel: String,
+  onSeekTo: (Long) -> Unit,
+) {
+  val progress by progressFlow.collectAsStateWithLifecycle()
+  val duration = if (isVideoLoadedInPlayer) {
+    progress.durationMs.coerceAtLeast(1L)
+  } else {
+    14_000L
+  }
+  val currentPos = if (isVideoLoadedInPlayer) {
+    progress.currentPositionMs.coerceIn(0L, duration)
+  } else {
+    0L
+  }
+  var isDragging by remember { mutableStateOf(false) }
+  var dragFraction by remember { mutableFloatStateOf(0f) }
+
+  val sliderValue = if (isDragging) {
+    dragFraction
+  } else {
+    currentPos.toFloat() / duration.toFloat()
+  }
+
+  Column {
+    Slider(
+      value = sliderValue.coerceIn(0f, 1f),
+      enabled = isVideoLoadedInPlayer,
+      onValueChange = { fraction ->
+        isDragging = true
+        dragFraction = fraction
+      },
+      onValueChangeFinished = {
+        onSeekTo((dragFraction * duration).toLong())
+        isDragging = false
+      },
+      colors = SliderDefaults.colors(
+        thumbColor = MaterialTheme.colorScheme.primary,
+        activeTrackColor = MaterialTheme.colorScheme.primary,
+      ),
+      modifier = Modifier.testTag("video_seek_slider"),
+    )
+    Row(
+      modifier = Modifier.fillMaxWidth(),
+      horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+      Text(
+        text = formatVideoDuration(currentPos),
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+      Text(
+        text = if (isVideoLoadedInPlayer) {
+          formatVideoDuration(progress.durationMs)
+        } else {
+          fallbackDurationLabel
+        },
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
     }
   }
 }

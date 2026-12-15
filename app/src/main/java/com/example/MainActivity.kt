@@ -1,11 +1,23 @@
 package com.example
 
+import android.Manifest
+import android.app.PictureInPictureParams
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.content.res.Configuration
+import android.os.Build
 import android.os.Bundle
+import android.util.Rational
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,13 +26,18 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.GraphicEq
 import androidx.compose.material.icons.outlined.MusicNote
@@ -28,6 +45,8 @@ import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Radio
 import androidx.compose.material.icons.outlined.VideoLibrary
 import androidx.compose.material.icons.outlined.LibraryMusic
+import androidx.compose.material.icons.rounded.AccountCircle
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.GraphicEq
@@ -36,6 +55,7 @@ import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PictureInPictureAlt
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Public
@@ -43,7 +63,6 @@ import androidx.compose.material.icons.rounded.Radio
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.VideoLibrary
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -55,15 +74,31 @@ import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
@@ -72,6 +107,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -82,13 +118,22 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.example.audio.CloudMediaForegroundService
+import com.example.audio.CloudWebPlaybackManager
+import com.example.audio.CloudWebSessionState
 import com.example.ui.WaveDeckUiState
 import com.example.ui.WaveDeckViewModel
 import com.example.ui.components.AppUpdateSheet
+import com.example.ui.components.BottomNavCarousel
+import com.example.ui.components.BottomNavItem
 import com.example.ui.components.CarSetupGuideSheet
+import com.example.ui.components.CloudPlayerHost
+import com.example.ui.components.FloatingGlassTopBar
 import com.example.ui.components.HardwareDiagnosticsSheet
+import com.example.ui.components.TopActionItem
 import com.example.ui.localization.AppLocalization
 import com.example.ui.localization.AppStrings
+import com.example.ui.screens.AddCloudAppDialog
 import com.example.ui.screens.AuthScreen
 import com.example.ui.screens.CarConnectWizardScreen
 import com.example.ui.screens.DrivingModeScreen
@@ -100,9 +145,12 @@ import com.example.ui.screens.SettingsAndSupportScreen
 import com.example.ui.screens.StreamingSyncHubScreen
 import com.example.ui.screens.TunerScreen
 import com.example.ui.screens.VideoDeckScreen
+import com.example.ui.screens.buildAllCloudServices
 import com.example.ui.theme.WaveDeckTheme
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import java.util.Locale
+import kotlin.math.abs
 
 const val ROUTE_TUNER = "tuner"
 const val ROUTE_RADIO = "radio"
@@ -116,20 +164,77 @@ const val ROUTE_SETTINGS = "settings"
 const val ROUTE_AUTH = "auth"
 const val ROUTE_STREAMING_HUB = "streaming_hub"
 
-private data class NavTab(
-  val route: String,
-  val label: String,
-  val selectedIcon: ImageVector,
-  val unselectedIcon: ImageVector,
-)
-
 class MainActivity : ComponentActivity() {
+
+  private val isPipModeFlow = MutableStateFlow(false)
+  private val openCloudHubTriggerFlow = MutableStateFlow(0)
+
+  @Volatile
+  private var latestAutoPipEnabled: Boolean = false
+
+  private fun supportsPictureInPicture(): Boolean {
+    return Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+      packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
+  }
+
+  private fun enterCloudPipMode() {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && supportsPictureInPicture()) {
+      try {
+        val params = PictureInPictureParams.Builder()
+          .setAspectRatio(Rational(16, 9))
+          .build()
+        enterPictureInPictureMode(params)
+      } catch (_: Throwable) {
+        // Ignore if PiP is not allowed in current windowing state
+      }
+    }
+  }
+
+  private fun enableHighRefreshRate() {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return
+    try {
+      val currentDisplay = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        display
+      } else {
+        @Suppress("DEPRECATION")
+        windowManager.defaultDisplay
+      } ?: return
+
+      val activeMode = currentDisplay.mode ?: return
+      val bestMode = currentDisplay.supportedModes
+        .filter {
+          it.physicalWidth == activeMode.physicalWidth &&
+            it.physicalHeight == activeMode.physicalHeight
+        }
+        .maxByOrNull { it.refreshRate }
+
+      if (bestMode != null && bestMode.modeId != activeMode.modeId) {
+        window.attributes = window.attributes.apply {
+          preferredDisplayModeId = bestMode.modeId
+        }
+      }
+    } catch (_: Throwable) {
+      // Ignore if device restricts display mode switching
+    }
+  }
+
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     enableEdgeToEdge()
+    enableHighRefreshRate()
+    if (intent?.getBooleanExtra(CloudMediaForegroundService.EXTRA_OPEN_CLOUD_HUB, false) == true) {
+      openCloudHubTriggerFlow.value += 1
+    }
+
     setContent {
       val viewModel: WaveDeckViewModel = viewModel()
       val state by viewModel.uiState.collectAsStateWithLifecycle()
+      val isPipMode by isPipModeFlow.collectAsStateWithLifecycle()
+      val openCloudTrigger by openCloudHubTriggerFlow.collectAsStateWithLifecycle()
+
+      LaunchedEffect(state.settings.cloudAutoPipEnabled) {
+        latestAutoPipEnabled = state.settings.cloudAutoPipEnabled
+      }
 
       LaunchedEffect(state.statusBannerMessage) {
         if (state.statusBannerMessage != null) {
@@ -186,10 +291,41 @@ class MainActivity : ComponentActivity() {
             state = state,
             strings = strings,
             viewModel = viewModel,
+            isPipMode = isPipMode,
+            supportsPip = supportsPictureInPicture(),
+            openCloudTrigger = openCloudTrigger,
+            onEnterPip = { enterCloudPipMode() },
           )
         }
       }
     }
+  }
+
+  override fun onNewIntent(intent: Intent) {
+    super.onNewIntent(intent)
+    setIntent(intent)
+    if (intent.getBooleanExtra(CloudMediaForegroundService.EXTRA_OPEN_CLOUD_HUB, false)) {
+      openCloudHubTriggerFlow.value += 1
+    }
+  }
+
+  override fun onUserLeaveHint() {
+    super.onUserLeaveHint()
+    val cloudState = CloudWebPlaybackManager.state.value
+    if (latestAutoPipEnabled && cloudState.activeService != null && cloudState.isPlayerExpanded) {
+      enterCloudPipMode()
+    }
+  }
+
+  override fun onPause() {
+    super.onPause()
+    CloudWebPlaybackManager.onHostActivityPaused(this)
+  }
+
+  @Suppress("OVERRIDE_DEPRECATION")
+  override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) {
+    super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
+    isPipModeFlow.value = isInPictureInPictureMode
   }
 }
 
@@ -199,18 +335,91 @@ private fun WaveDeckApp(
   state: WaveDeckUiState,
   strings: AppStrings,
   viewModel: WaveDeckViewModel,
+  isPipMode: Boolean,
+  supportsPip: Boolean,
+  openCloudTrigger: Int,
+  onEnterPip: () -> Unit,
 ) {
+  val context = LocalContext.current
   val navController = rememberNavController()
   val backStackEntry by navController.currentBackStackEntryAsState()
   val currentRoute = backStackEntry?.destination?.route ?: ROUTE_TUNER
+  val cloudState by CloudWebPlaybackManager.state.collectAsStateWithLifecycle()
+  val allCloudServices = remember(state.settings.customCloudApps) {
+    buildAllCloudServices(state.settings.customCloudApps)
+  }
+  var showAddCloudAppDialog by remember { mutableStateOf(false) }
+  var selectedTopUtilityId by remember { mutableStateOf<String?>(null) }
+  var isBottomBarVisible by remember { mutableStateOf(true) }
+  var accumulatedScrollDelta by remember { mutableFloatStateOf(0f) }
+  val scrollThresholdPx = with(LocalDensity.current) { 18.dp.toPx() }
+
+  LaunchedEffect(currentRoute, cloudState.isPlayerExpanded, cloudState.activeService?.id) {
+    isBottomBarVisible = true
+    accumulatedScrollDelta = 0f
+  }
+
+  val bottomBarNestedScrollConnection = remember(scrollThresholdPx) {
+    object : NestedScrollConnection {
+      override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+        if (source != NestedScrollSource.UserInput) return Offset.Zero
+        val dy = available.y
+        if (abs(dy) < 1f) return Offset.Zero
+
+        if ((dy < 0f && accumulatedScrollDelta > 0f) || (dy > 0f && accumulatedScrollDelta < 0f)) {
+          accumulatedScrollDelta = 0f
+        }
+        accumulatedScrollDelta += dy
+
+        if (accumulatedScrollDelta <= -scrollThresholdPx) {
+          isBottomBarVisible = false
+          accumulatedScrollDelta = 0f
+        } else if (accumulatedScrollDelta >= scrollThresholdPx) {
+          isBottomBarVisible = true
+          accumulatedScrollDelta = 0f
+        }
+        return Offset.Zero
+      }
+    }
+  }
+
+  LaunchedEffect(currentRoute, state.showDiagnosticsSheet, state.showUpdateSheet) {
+    if (
+      currentRoute == ROUTE_AUTH ||
+      currentRoute == ROUTE_SETTINGS ||
+      currentRoute == ROUTE_DRIVING_MODE ||
+      state.showDiagnosticsSheet ||
+      state.showUpdateSheet
+    ) {
+      selectedTopUtilityId = null
+    }
+  }
+
+  val notificationPermissionLauncher = rememberLauncherForActivityResult(
+    contract = ActivityResultContracts.RequestPermission(),
+  ) { _ -> }
+
+  fun launchCloudServiceInApp(
+    service: com.example.audio.CloudServiceDescriptor,
+    url: String = service.webUrl,
+  ) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+      state.settings.cloudBackgroundPlayEnabled &&
+      ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+      PackageManager.PERMISSION_GRANTED
+    ) {
+      notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
+    CloudWebPlaybackManager.launchService(context, service, url)
+  }
 
   val navTabs = listOf(
-    NavTab(ROUTE_TUNER, strings.navTuner, Icons.Rounded.Radio, Icons.Outlined.Radio),
-    NavTab(ROUTE_RADIO, strings.navRadio, Icons.Rounded.Public, Icons.Outlined.Public),
-    NavTab(ROUTE_MEDIA, strings.navAudio, Icons.Rounded.MusicNote, Icons.Outlined.MusicNote),
-    NavTab(ROUTE_VIDEO, strings.navVideo, Icons.Rounded.VideoLibrary, Icons.Outlined.VideoLibrary),
-    NavTab(ROUTE_STREAMING_HUB, "Cloud", Icons.Rounded.LibraryMusic, Icons.Outlined.LibraryMusic),
-    NavTab(ROUTE_EQUALIZER, strings.navEq, Icons.Rounded.GraphicEq, Icons.Outlined.GraphicEq),
+    BottomNavItem(ROUTE_TUNER, strings.navTuner, Icons.Rounded.Radio, Icons.Outlined.Radio),
+    BottomNavItem(ROUTE_RADIO, strings.navRadio, Icons.Rounded.Public, Icons.Outlined.Public),
+    BottomNavItem(ROUTE_MEDIA, strings.navAudio, Icons.Rounded.MusicNote, Icons.Outlined.MusicNote),
+    BottomNavItem(ROUTE_VIDEO, strings.navVideo, Icons.Rounded.VideoLibrary, Icons.Outlined.VideoLibrary),
+    BottomNavItem(ROUTE_STREAMING_HUB, "Cloud", Icons.Rounded.LibraryMusic, Icons.Outlined.LibraryMusic),
+    BottomNavItem(ROUTE_EQUALIZER, strings.navEq, Icons.Rounded.GraphicEq, Icons.Outlined.GraphicEq),
   )
 
   fun navigateTo(route: String) {
@@ -221,6 +430,40 @@ private fun WaveDeckApp(
       launchSingleTop = true
       restoreState = true
     }
+  }
+
+  LaunchedEffect(openCloudTrigger) {
+    if (openCloudTrigger > 0) {
+      CloudWebPlaybackManager.setPlayerExpanded(true)
+      navigateTo(ROUTE_STREAMING_HUB)
+    }
+  }
+
+  val isCloudPlayerVisibleInHub =
+    currentRoute == ROUTE_STREAMING_HUB && cloudState.activeService != null && cloudState.isPlayerExpanded
+
+  if (isCloudPlayerVisibleInHub && !isPipMode) {
+    BackHandler {
+      when {
+        cloudState.customFullscreenView != null -> {
+          CloudWebPlaybackManager.dismissCustomFullscreenView()
+        }
+        CloudWebPlaybackManager.goBack() -> Unit
+        else -> CloudWebPlaybackManager.setPlayerExpanded(false)
+      }
+    }
+  }
+
+  if (showAddCloudAppDialog) {
+    AddCloudAppDialog(
+      onDismiss = { showAddCloudAppDialog = false },
+      onAdd = { name, url, desktop, cb ->
+        viewModel.addCustomCloudApp(name, url, desktop) { ok, msg ->
+          cb(ok, msg)
+          if (ok) showAddCloudAppDialog = false
+        }
+      },
+    )
   }
 
   if (state.showDiagnosticsSheet) {
@@ -251,142 +494,126 @@ private fun WaveDeckApp(
     )
   }
 
-  val isDrivingFullscreen = currentRoute == ROUTE_DRIVING_MODE
+  val isDrivingFullscreen = currentRoute == ROUTE_DRIVING_MODE || isPipMode
 
   BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-    val useNavRail = maxWidth >= 600.dp
+    val useNavRail = maxWidth >= 600.dp && !isPipMode
 
     Scaffold(
+      contentWindowInsets = WindowInsets.safeDrawing.only(
+        WindowInsetsSides.Top + WindowInsetsSides.Horizontal,
+      ),
       topBar = {
-        if (!isDrivingFullscreen) {
-          CenterAlignedTopAppBar(
-            title = {
-              Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-              ) {
-                Text(
-                  text = "WaveDeck",
-                  style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                )
-                IconButton(
-                  onClick = { viewModel.setShowDiagnosticsSheet(true) },
-                  modifier = Modifier.testTag("top_hardware_pill"),
-                ) {
-                  Icon(
-                    imageVector = if (state.diagnostics.hasInternalFmTransmitter) {
-                      Icons.Rounded.Radio
-                    } else {
-                      Icons.Outlined.Radio
-                    },
-                    contentDescription = if (state.diagnostics.hasInternalFmTransmitter) "FM Transmitter Active" else "No FM Transmitter Hardware",
-                    tint = if (state.diagnostics.hasInternalFmTransmitter) {
-                      MaterialTheme.colorScheme.primary
-                    } else {
-                      MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                  )
-                }
-              }
-            },
-            actions = {
-              IconButton(
-                onClick = { navigateTo(ROUTE_DRIVING_MODE) },
-                modifier = Modifier.testTag("top_driving_mode_button"),
-              ) {
-                Icon(
-                  imageVector = Icons.Rounded.DirectionsCar,
-                  contentDescription = strings.drivingMode,
-                )
-              }
-              IconButton(
-                onClick = { viewModel.setShowUpdateSheet(true) },
-                modifier = Modifier.testTag("top_update_button"),
-              ) {
-                Icon(
-                  imageVector = Icons.Rounded.SystemUpdate,
-                  contentDescription = "Check for app updates",
-                )
-              }
-              IconButton(
-                onClick = { viewModel.toggleDarkTheme() },
-                modifier = Modifier.testTag("theme_toggle_button"),
-              ) {
-                Icon(
-                  imageVector = if (state.settings.darkTheme) {
-                    Icons.Rounded.LightMode
-                  } else {
-                    Icons.Rounded.DarkMode
-                  },
-                  contentDescription = "Toggle light or dark cockpit theme",
-                )
-              }
-              IconButton(
-                onClick = { navigateTo(ROUTE_SETTINGS) },
-                modifier = Modifier.testTag("top_settings_button"),
-              ) {
-                Icon(
-                  imageVector = Icons.Rounded.Settings,
-                  contentDescription = strings.settingsTitle,
-                )
-              }
-            },
-            colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-              containerColor = MaterialTheme.colorScheme.background,
+        if (!isDrivingFullscreen && !isPipMode) {
+          val topActionItems = listOf(
+            TopActionItem(
+              id = "auth",
+              icon = if (state.settings.userAccount.isAuthenticated) {
+                Icons.Rounded.AccountCircle
+              } else {
+                Icons.Rounded.Person
+              },
+              contentDescription = if (state.settings.userAccount.isAuthenticated) {
+                "WaveDeck Account: ${state.settings.userAccount.displayName}"
+              } else {
+                "Sign In / Sign Up"
+              },
+              testTag = "top_auth_button",
+              isSelected = currentRoute == ROUTE_AUTH,
+              hasActiveDot = state.settings.userAccount.isAuthenticated,
+              onClick = {
+                selectedTopUtilityId = null
+                navigateTo(ROUTE_AUTH)
+              },
+            ),
+            TopActionItem(
+              id = "settings",
+              icon = Icons.Rounded.Settings,
+              contentDescription = strings.settingsTitle,
+              testTag = "top_settings_button",
+              isSelected = currentRoute == ROUTE_SETTINGS,
+              onClick = {
+                selectedTopUtilityId = null
+                navigateTo(ROUTE_SETTINGS)
+              },
+            ),
+            TopActionItem(
+              id = "driving",
+              icon = Icons.Rounded.DirectionsCar,
+              contentDescription = strings.drivingMode,
+              testTag = "top_driving_mode_button",
+              isSelected = currentRoute == ROUTE_DRIVING_MODE,
+              onClick = {
+                selectedTopUtilityId = null
+                navigateTo(ROUTE_DRIVING_MODE)
+              },
+            ),
+            TopActionItem(
+              id = "theme",
+              icon = if (state.settings.darkTheme) {
+                Icons.Rounded.LightMode
+              } else {
+                Icons.Rounded.DarkMode
+              },
+              contentDescription = "Toggle light or dark cockpit theme",
+              testTag = "theme_toggle_button",
+              isSelected = selectedTopUtilityId == "theme" &&
+                currentRoute != ROUTE_AUTH &&
+                currentRoute != ROUTE_SETTINGS &&
+                !state.showDiagnosticsSheet &&
+                !state.showUpdateSheet,
+              onClick = {
+                selectedTopUtilityId = "theme"
+                viewModel.toggleDarkTheme()
+              },
+            ),
+            TopActionItem(
+              id = "hardware",
+              icon = if (state.diagnostics.hasInternalFmTransmitter) {
+                Icons.Rounded.Radio
+              } else {
+                Icons.Outlined.Radio
+              },
+              contentDescription = if (state.diagnostics.hasInternalFmTransmitter) {
+                "FM Transmitter Active"
+              } else {
+                "No FM Transmitter Hardware"
+              },
+              testTag = "top_hardware_pill",
+              isSelected = state.showDiagnosticsSheet,
+              hasActiveDot = state.diagnostics.hasInternalFmTransmitter,
+              onClick = {
+                selectedTopUtilityId = null
+                viewModel.setShowDiagnosticsSheet(true)
+              },
+            ),
+            TopActionItem(
+              id = "updates",
+              icon = Icons.Rounded.SystemUpdate,
+              contentDescription = "Check for app updates",
+              testTag = "top_update_button",
+              isSelected = state.showUpdateSheet,
+              onClick = {
+                selectedTopUtilityId = null
+                viewModel.setShowUpdateSheet(true)
+              },
             ),
           )
-        }
-      },
-      bottomBar = {
-        if (!useNavRail && !isDrivingFullscreen) {
-          val activeTabRoute = when {
-            state.activeTrack?.isLiveRadio == true -> ROUTE_RADIO
-            state.activeTrack?.isVideo == true -> ROUTE_VIDEO
-            else -> ROUTE_MEDIA
-          }
-          Column {
-            MiniTransportStrip(
-              state = state,
-              visible = currentRoute != activeTabRoute && state.activeTrack != null,
-              onTogglePlayPause = { viewModel.togglePlayPause() },
-              onOpenMedia = { navigateTo(activeTabRoute) },
-            )
-            NavigationBar(
-              windowInsets = WindowInsets.navigationBars,
-              containerColor = MaterialTheme.colorScheme.surface,
-            ) {
-              navTabs.forEach { tab ->
-                val selected = currentRoute == tab.route
-                NavigationBarItem(
-                  selected = selected,
-                  onClick = { navigateTo(tab.route) },
-                  icon = {
-                    Icon(
-                      imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
-                      contentDescription = tab.label,
-                    )
-                  },
-                  label = {
-                    Text(
-                      text = tab.label,
-                      maxLines = 1,
-                      overflow = TextOverflow.Ellipsis,
-                    )
-                  },
-                  modifier = Modifier.testTag("nav_tab_${tab.route}"),
-                )
-              }
-            }
-          }
+
+          FloatingGlassTopBar(
+            title = "WaveDeck",
+            items = topActionItems,
+          )
         }
       },
     ) { innerPadding ->
       Row(
         modifier = Modifier
           .fillMaxSize()
-          .padding(innerPadding),
+          .padding(innerPadding)
+          .nestedScroll(bottomBarNestedScrollConnection),
       ) {
-        if (useNavRail && !isDrivingFullscreen) {
+        if (useNavRail && !isDrivingFullscreen && !isPipMode) {
           NavigationRail(
             containerColor = MaterialTheme.colorScheme.surface,
             modifier = Modifier.fillMaxHeight(),
@@ -412,15 +639,35 @@ private fun WaveDeckApp(
         }
 
         Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
-          if (useNavRail && !isDrivingFullscreen) {
+          if (useNavRail && !isDrivingFullscreen && !isPipMode) {
             val activeTabRoute = when {
               state.activeTrack?.isLiveRadio == true -> ROUTE_RADIO
               state.activeTrack?.isVideo == true -> ROUTE_VIDEO
               else -> ROUTE_MEDIA
             }
+            val showCloudStrip = cloudState.activeService != null && !isCloudPlayerVisibleInHub
+            CloudMiniTransportStrip(
+              cloudState = cloudState,
+              visible = showCloudStrip,
+              supportsPip = supportsPip,
+              onTogglePlayPause = { CloudWebPlaybackManager.toggleMediaPlayback() },
+              onOpenCloudPlayer = {
+                CloudWebPlaybackManager.setPlayerExpanded(true)
+                navigateTo(ROUTE_STREAMING_HUB)
+              },
+              onEnterPip = {
+                CloudWebPlaybackManager.setPlayerExpanded(true)
+                navigateTo(ROUTE_STREAMING_HUB)
+                onEnterPip()
+              },
+              onStop = { CloudWebPlaybackManager.stopAndCloseSession(context) },
+            )
             MiniTransportStrip(
               state = state,
-              visible = currentRoute != activeTabRoute && state.activeTrack != null,
+              visible = currentRoute != activeTabRoute &&
+                (currentRoute != ROUTE_TUNER || state.activeTrack?.isVideo == true) &&
+                state.activeTrack != null &&
+                (!showCloudStrip || state.playback.isPlaying),
               onTogglePlayPause = { viewModel.togglePlayPause() },
               onOpenMedia = { navigateTo(activeTabRoute) },
             )
@@ -438,6 +685,7 @@ private fun WaveDeckApp(
                   onStepFrequency = { viewModel.stepFrequency(it) },
                   onSetFrequency = { viewModel.setFrequency(it) },
                   onSelectRegion = { viewModel.setRegion(it) },
+                  onSelectTunerSource = { viewModel.setTunerAudioSource(it) },
                   onSeekClearChannel = { viewModel.jumpToRecommendedClearChannel() },
                   onRecallPreset = { viewModel.recallPreset(it) },
                   onSavePreset = { viewModel.saveCurrentToPreset(it) },
@@ -447,7 +695,7 @@ private fun WaveDeckApp(
                   onActivateCabinBoost = { viewModel.applyCarCabinSpeakerBoost() },
                   onOpenConnectionGuide = { navigateTo(ROUTE_CAR_CONNECT) },
                   onLoadKsaPresets = { viewModel.loadSaudiArabiaPresets() },
-                  onTogglePlayPause = { viewModel.togglePlayPause() },
+                  onTogglePlayPause = { viewModel.toggleTunerPlayback() },
                   onOpenDiagnostics = { viewModel.setShowDiagnosticsSheet(true) },
                   onOpenEqualizer = { navigateTo(ROUTE_EQUALIZER) },
                   onOpenUpdates = { viewModel.setShowUpdateSheet(true) },
@@ -473,6 +721,7 @@ private fun WaveDeckApp(
               composable(ROUTE_MEDIA) {
                 MediaDeckScreen(
                   state = state,
+                  progressFlow = viewModel.playbackProgress,
                   onSelectFilter = { viewModel.setMediaFilter(it) },
                   onSearchQueryChange = { viewModel.setMediaSearchQuery(it) },
                   onAddStreamUrl = { url -> viewModel.addStreamUrl(url, isVideo = false) },
@@ -495,6 +744,7 @@ private fun WaveDeckApp(
               composable(ROUTE_VIDEO) {
                 VideoDeckScreen(
                   state = state,
+                  progressFlow = viewModel.playbackProgress,
                   player = viewModel.getPlayer(),
                   onSelectFilter = { viewModel.setVideoFilter(it) },
                   onSearchQueryChange = { viewModel.setVideoSearchQuery(it) },
@@ -523,11 +773,28 @@ private fun WaveDeckApp(
                   state = state,
                   onToggleEq = { viewModel.toggleEqEnabled() },
                   onSelectPreset = { viewModel.selectEqPreset(it) },
-                  onSetBandLevel = { bandIdx, level -> viewModel.setBandLevel(bandIdx, level) },
-                  onSetBassBoost = { viewModel.setBassBoost(it) },
-                  onSetLoudnessGain = { viewModel.setLoudnessGain(it) },
+                  onSelectSpeakerProfile = { viewModel.selectSpeakerProfile(it) },
+                  onApplyQuickMode = { viewModel.applyQuickSoundMode(it) },
+                  onPreviewBandLevels = { viewModel.previewBandLevels(it) },
+                  onCommitBandLevels = { viewModel.commitBandLevels(it) },
+                  onPreviewBassBoost = { viewModel.previewBassBoost(it) },
+                  onCommitBassBoost = { viewModel.commitBassBoost(it) },
+                  onPreviewWarmthBoost = { viewModel.previewWarmthBoost(it) },
+                  onCommitWarmthBoost = { viewModel.commitWarmthBoost(it) },
+                  onPreviewClarityBoost = { viewModel.previewClarityBoost(it) },
+                  onCommitClarityBoost = { viewModel.commitClarityBoost(it) },
+                  onPreviewVirtualizer = { viewModel.previewVirtualizer(it) },
+                  onCommitVirtualizer = { viewModel.commitVirtualizer(it) },
+                  onPreviewLoudnessGain = { viewModel.previewLoudnessGain(it) },
+                  onCommitLoudnessGain = { viewModel.commitLoudnessGain(it) },
+                  onToggleBassGuard = { viewModel.toggleBassGuard() },
                   onToggleAntiWhine = { viewModel.toggleAntiWhineMode() },
                   onResetEq = { viewModel.resetEq() },
+                  onSaveCustomPresetName = { viewModel.saveCustomNamedPreset(it) },
+                  onUpdateCustomPreset = { id, name, overwrite -> viewModel.updateCustomEqPreset(id, name, overwrite) },
+                  onResaveActiveCustomPreset = { viewModel.resaveActiveCustomPreset() },
+                  onApplyCustomPreset = { viewModel.applyCustomEqPreset(it) },
+                  onDeleteCustomPreset = { viewModel.deleteCustomEqPreset(it) },
                 )
               }
               composable(ROUTE_CAR_CONNECT) {
@@ -580,8 +847,264 @@ private fun WaveDeckApp(
                   onBack = { navController.popBackStack() },
                 )
               }
+              composable(ROUTE_AUTH) {
+                AuthScreen(
+                  state = state,
+                  onSignUp = { name, email, password, onResult ->
+                    viewModel.signUp(name, email, password, onResult)
+                  },
+                  onSignIn = { email, password, onResult ->
+                    viewModel.signIn(email, password, onResult)
+                  },
+                  onSignInWithGoogle = { name, email, onResult ->
+                    viewModel.signInWithGoogle(name, email, onResult)
+                  },
+                  onSignInWithApple = { name, email, onResult ->
+                    viewModel.signInWithApple(name, email, onResult)
+                  },
+                  onSignOut = {
+                    viewModel.signOut()
+                  },
+                  onBack = { navController.popBackStack() },
+                )
+              }
+              composable(ROUTE_STREAMING_HUB) {
+                StreamingSyncHubScreen(
+                  state = state,
+                  cloudState = cloudState,
+                  services = allCloudServices,
+                  supportsPip = supportsPip,
+                  showAddDialog = showAddCloudAppDialog,
+                  onSetShowAddDialog = { showAddCloudAppDialog = it },
+                  onLaunchService = { service, url ->
+                    launchCloudServiceInApp(service, url)
+                  },
+                  onToggleBackgroundPlay = { viewModel.toggleCloudBackgroundPlay() },
+                  onToggleAutoPip = { viewModel.toggleCloudAutoPip() },
+                  onAddCustomApp = { name, url, desktop, cb ->
+                    viewModel.addCustomCloudApp(name, url, desktop, cb)
+                  },
+                  onRemoveCustomApp = { viewModel.removeCustomCloudApp(it) },
+                  onEnterPip = onEnterPip,
+                  onNavigateToAuth = { navigateTo(ROUTE_AUTH) },
+                  onBack = { navController.popBackStack() },
+                )
+              }
+            }
+
+            if (cloudState.activeService != null) {
+              CloudPlayerHost(
+                cloudState = cloudState,
+                services = allCloudServices,
+                isVisibleInHub = isCloudPlayerVisibleInHub,
+                isPipMode = isPipMode,
+                supportsPip = supportsPip,
+                onSelectService = { service ->
+                  if (state.settings.userAccount.isAuthenticated) {
+                    launchCloudServiceInApp(service, service.webUrl)
+                  } else {
+                    CloudWebPlaybackManager.setPlayerExpanded(false)
+                    navigateTo(ROUTE_AUTH)
+                  }
+                },
+                onOpenHubOverview = {
+                  CloudWebPlaybackManager.setPlayerExpanded(false)
+                },
+                onEnterPip = onEnterPip,
+                onOpenAddDialog = { showAddCloudAppDialog = true },
+                onVerticalScrollDirection = { isScrollingDown ->
+                  isBottomBarVisible = !isScrollingDown
+                },
+                modifier = Modifier.align(Alignment.BottomStart),
+              )
             }
           }
+        }
+      }
+    }
+
+    if (!useNavRail && !isDrivingFullscreen && !isPipMode) {
+      val activeTabRoute = when {
+        state.activeTrack?.isLiveRadio == true -> ROUTE_RADIO
+        state.activeTrack?.isVideo == true -> ROUTE_VIDEO
+        else -> ROUTE_MEDIA
+      }
+      val showCloudStrip = cloudState.activeService != null && !isCloudPlayerVisibleInHub
+      var bottomOverlayHeightPx by remember { mutableIntStateOf(0) }
+      val bottomHideFraction by animateFloatAsState(
+        targetValue = if (isBottomBarVisible) 0f else 1f,
+        animationSpec = tween(durationMillis = 200),
+        label = "bottomBarHideFraction",
+      )
+      Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier
+          .align(Alignment.BottomCenter)
+          .fillMaxWidth()
+          .onSizeChanged { bottomOverlayHeightPx = it.height }
+          .graphicsLayer {
+            translationY = bottomHideFraction * (bottomOverlayHeightPx + 48f)
+            alpha = (1f - bottomHideFraction).coerceIn(0f, 1f)
+          },
+      ) {
+        CloudMiniTransportStrip(
+          cloudState = cloudState,
+          visible = showCloudStrip,
+          supportsPip = supportsPip,
+          floatingGlass = true,
+          onTogglePlayPause = { CloudWebPlaybackManager.toggleMediaPlayback() },
+          onOpenCloudPlayer = {
+            CloudWebPlaybackManager.setPlayerExpanded(true)
+            navigateTo(ROUTE_STREAMING_HUB)
+          },
+          onEnterPip = {
+            CloudWebPlaybackManager.setPlayerExpanded(true)
+            navigateTo(ROUTE_STREAMING_HUB)
+            onEnterPip()
+          },
+          onStop = { CloudWebPlaybackManager.stopAndCloseSession(context) },
+        )
+        MiniTransportStrip(
+          state = state,
+          visible = currentRoute != activeTabRoute &&
+            (currentRoute != ROUTE_TUNER || state.activeTrack?.isVideo == true) &&
+            state.activeTrack != null &&
+            (!showCloudStrip || state.playback.isPlaying),
+          floatingGlass = true,
+          onTogglePlayPause = { viewModel.togglePlayPause() },
+          onOpenMedia = { navigateTo(activeTabRoute) },
+        )
+        BottomNavCarousel(
+          items = navTabs,
+          currentRoute = currentRoute,
+          onSelectRoute = { navigateTo(it) },
+        )
+      }
+    }
+  }
+}
+
+@Composable
+private fun CloudMiniTransportStrip(
+  cloudState: CloudWebSessionState,
+  visible: Boolean,
+  supportsPip: Boolean,
+  floatingGlass: Boolean = false,
+  onTogglePlayPause: () -> Unit,
+  onOpenCloudPlayer: () -> Unit,
+  onEnterPip: () -> Unit,
+  onStop: () -> Unit,
+) {
+  AnimatedVisibility(visible = visible) {
+    val active = cloudState.activeService ?: return@AnimatedVisibility
+    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val outlineVariant = MaterialTheme.colorScheme.outlineVariant
+    val glassShape = remember(floatingGlass) {
+      if (floatingGlass) RoundedCornerShape(24.dp) else RoundedCornerShape(0.dp)
+    }
+    val glassColor = if (floatingGlass) {
+      if (isDark) MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.72f)
+      else Color.White.copy(alpha = 0.78f)
+    } else {
+      MaterialTheme.colorScheme.surfaceContainerHigh
+    }
+    val glassBorder = remember(floatingGlass, isDark, outlineVariant) {
+      if (floatingGlass) {
+        BorderStroke(
+          1.dp,
+          Brush.verticalGradient(
+            colors = listOf(
+              Color.White.copy(alpha = if (isDark) 0.42f else 0.90f),
+              Color.White.copy(alpha = if (isDark) 0.12f else 0.35f),
+            ),
+          ),
+        )
+      } else {
+        BorderStroke(1.dp, outlineVariant)
+      }
+    }
+
+    Surface(
+      onClick = onOpenCloudPlayer,
+      shape = glassShape,
+      color = glassColor,
+      border = glassBorder,
+      shadowElevation = if (floatingGlass) 10.dp else 0.dp,
+      modifier = Modifier
+        .then(
+          if (floatingGlass) {
+            Modifier
+              .widthIn(max = 480.dp)
+              .fillMaxWidth()
+              .padding(horizontal = 14.dp, vertical = 2.dp)
+          } else {
+            Modifier.fillMaxWidth()
+          },
+        )
+        .testTag("cloud_mini_transport_strip"),
+    ) {
+      Row(
+        modifier = Modifier
+          .fillMaxWidth()
+          .padding(horizontal = 14.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Surface(
+          color = Color(active.badgeColorHex),
+          shape = CircleShape,
+          modifier = Modifier.size(10.dp),
+        ) {}
+        Spacer(modifier = Modifier.width(10.dp))
+        Column(modifier = Modifier.weight(1f)) {
+          Text(
+            text = cloudState.pageTitle.ifBlank { active.name },
+            style = MaterialTheme.typography.labelLarge,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+          )
+          Text(
+            text = if (cloudState.isMediaPlaying) {
+              "${active.name} · Playing in background"
+            } else {
+              "${active.name} · Cloud session active"
+            },
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.primary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+          )
+        }
+        IconButton(
+          onClick = onTogglePlayPause,
+          modifier = Modifier.testTag("cloud_mini_play_pause_button"),
+        ) {
+          Icon(
+            imageVector = if (cloudState.isMediaPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+            contentDescription = if (cloudState.isMediaPlaying) "Pause cloud stream" else "Play cloud stream",
+            tint = MaterialTheme.colorScheme.primary,
+          )
+        }
+        if (supportsPip) {
+          IconButton(
+            onClick = onEnterPip,
+            modifier = Modifier.testTag("cloud_mini_pip_button"),
+          ) {
+            Icon(
+              imageVector = Icons.Rounded.PictureInPictureAlt,
+              contentDescription = "Floating Picture-in-Picture",
+              modifier = Modifier.size(20.dp),
+            )
+          }
+        }
+        IconButton(
+          onClick = onStop,
+          modifier = Modifier.testTag("cloud_mini_stop_button"),
+        ) {
+          Icon(
+            imageVector = Icons.Rounded.Close,
+            contentDescription = "Stop cloud playback",
+            modifier = Modifier.size(20.dp),
+          )
         }
       }
     }
@@ -592,18 +1115,57 @@ private fun WaveDeckApp(
 private fun MiniTransportStrip(
   state: WaveDeckUiState,
   visible: Boolean,
+  floatingGlass: Boolean = false,
   onTogglePlayPause: () -> Unit,
   onOpenMedia: () -> Unit,
 ) {
   AnimatedVisibility(visible = visible) {
     val active = state.activeTrack ?: return@AnimatedVisibility
     val freqText = String.format(Locale.US, "%.1f MHz", state.settings.frequencyMhz)
+    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val outlineVariant = MaterialTheme.colorScheme.outlineVariant
+    val glassShape = remember(floatingGlass) {
+      if (floatingGlass) RoundedCornerShape(24.dp) else RoundedCornerShape(0.dp)
+    }
+    val glassColor = if (floatingGlass) {
+      if (isDark) MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.72f)
+      else Color.White.copy(alpha = 0.78f)
+    } else {
+      MaterialTheme.colorScheme.surfaceContainerHigh
+    }
+    val glassBorder = remember(floatingGlass, isDark, outlineVariant) {
+      if (floatingGlass) {
+        BorderStroke(
+          1.dp,
+          Brush.verticalGradient(
+            colors = listOf(
+              Color.White.copy(alpha = if (isDark) 0.42f else 0.90f),
+              Color.White.copy(alpha = if (isDark) 0.12f else 0.35f),
+            ),
+          ),
+        )
+      } else {
+        BorderStroke(1.dp, outlineVariant)
+      }
+    }
+
     Surface(
       onClick = onOpenMedia,
-      color = MaterialTheme.colorScheme.surfaceContainerHigh,
-      border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+      shape = glassShape,
+      color = glassColor,
+      border = glassBorder,
+      shadowElevation = if (floatingGlass) 10.dp else 0.dp,
       modifier = Modifier
-        .fillMaxWidth()
+        .then(
+          if (floatingGlass) {
+            Modifier
+              .widthIn(max = 480.dp)
+              .fillMaxWidth()
+              .padding(horizontal = 14.dp, vertical = 2.dp)
+          } else {
+            Modifier.fillMaxWidth()
+          },
+        )
         .testTag("mini_transport_strip"),
     ) {
       Row(

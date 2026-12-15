@@ -60,7 +60,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.audio.DeviceMediaScanner
+import com.example.audio.PlaybackProgress
 import com.example.model.MediaFilter
 import com.example.model.MediaTrackItem
 import com.example.ui.WaveDeckUiState
@@ -68,11 +70,13 @@ import com.example.ui.components.AudioNowPlayingStage
 import com.example.ui.components.MusicLibraryTrackRow
 import com.example.ui.components.MusicPlayerTransportBar
 import com.example.ui.components.MusicUtilityControlsRow
+import kotlinx.coroutines.flow.StateFlow
 import java.util.Locale
 
 @Composable
 fun MediaDeckScreen(
   state: WaveDeckUiState,
+  progressFlow: StateFlow<PlaybackProgress>,
   onSelectFilter: (MediaFilter) -> Unit,
   onSearchQueryChange: (String) -> Unit,
   onAddStreamUrl: (String) -> Unit,
@@ -130,12 +134,12 @@ fun MediaDeckScreen(
 
   LazyColumn(
     modifier = modifier.fillMaxSize(),
-    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+    contentPadding = PaddingValues(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 104.dp),
     verticalArrangement = Arrangement.spacedBy(16.dp),
     horizontalAlignment = Alignment.CenterHorizontally,
   ) {
     // Now Playing Mobile Music Player Card
-    item {
+    item(key = "audio_now_playing_card", contentType = "now_playing_card") {
       Card(
         modifier = Modifier
           .widthIn(max = 640.dp)
@@ -234,63 +238,12 @@ fun MediaDeckScreen(
               }
             }
 
-            val duration = if (isAudioLoadedInPlayer) {
-              state.playback.durationMs.coerceAtLeast(1L)
-            } else {
-              16_000L
-            }
-            val currentPos = if (isAudioLoadedInPlayer) {
-              state.playback.currentPositionMs.coerceIn(0L, duration)
-            } else {
-              0L
-            }
-            var isDragging by remember { mutableStateOf(false) }
-            var dragFraction by remember { mutableFloatStateOf(0f) }
-
-            val sliderValue = if (isDragging) {
-              dragFraction
-            } else {
-              currentPos.toFloat() / duration.toFloat()
-            }
-
-            Column {
-              Slider(
-                value = sliderValue.coerceIn(0f, 1f),
-                enabled = isAudioLoadedInPlayer,
-                onValueChange = { fraction ->
-                  isDragging = true
-                  dragFraction = fraction
-                },
-                onValueChangeFinished = {
-                  onSeekTo((dragFraction * duration).toLong())
-                  isDragging = false
-                },
-                colors = SliderDefaults.colors(
-                  thumbColor = MaterialTheme.colorScheme.primary,
-                  activeTrackColor = MaterialTheme.colorScheme.primary,
-                ),
-                modifier = Modifier.testTag("media_seek_slider"),
-              )
-              Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-              ) {
-                Text(
-                  text = formatDuration(currentPos),
-                  style = MaterialTheme.typography.labelSmall,
-                  color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text(
-                  text = if (isAudioLoadedInPlayer) {
-                    formatDuration(state.playback.durationMs)
-                  } else {
-                    displayedAudio?.durationLabel ?: "00:16"
-                  },
-                  style = MaterialTheme.typography.labelSmall,
-                  color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-              }
-            }
+            AudioSeekBarSection(
+              progressFlow = progressFlow,
+              isAudioLoadedInPlayer = isAudioLoadedInPlayer,
+              fallbackDurationLabel = displayedAudio?.durationLabel ?: "00:16",
+              onSeekTo = onSeekTo,
+            )
 
             MusicPlayerTransportBar(
               isPlaying = isPlayingThisAudio,
@@ -316,7 +269,7 @@ fun MediaDeckScreen(
     }
 
     // Music Library Header + Mobile Music Sync + Play All / Shuffle + Search
-    item {
+    item(key = "music_library_header", contentType = "library_header") {
       val allAudioCount = state.tracks.count { !it.isVideo && !it.isLiveRadio }
       val mobileAudioCount = state.deviceAudioCount
       val favAudioCount = state.tracks.count {
@@ -522,7 +475,7 @@ fun MediaDeckScreen(
     }
 
     if (state.audioLibraryTracks.isEmpty()) {
-      item {
+      item(key = "music_empty_card", contentType = "empty_card") {
         Surface(
           color = MaterialTheme.colorScheme.surfaceContainer,
           shape = MaterialTheme.shapes.medium,
@@ -564,7 +517,11 @@ fun MediaDeckScreen(
         }
       }
     } else {
-      items(state.audioLibraryTracks, key = { it.id }) { track ->
+      items(
+        items = state.audioLibraryTracks,
+        key = { it.id },
+        contentType = { "music_track_row" },
+      ) { track ->
         val selected = isAudioLoadedInPlayer && track.id == state.activeTrack?.id
         val isFav = state.settings.favoriteTrackIds.contains(track.id)
         MusicLibraryTrackRow(
@@ -577,6 +534,73 @@ fun MediaDeckScreen(
           modifier = Modifier.widthIn(max = 640.dp),
         )
       }
+    }
+  }
+}
+
+@Composable
+private fun AudioSeekBarSection(
+  progressFlow: StateFlow<PlaybackProgress>,
+  isAudioLoadedInPlayer: Boolean,
+  fallbackDurationLabel: String,
+  onSeekTo: (Long) -> Unit,
+) {
+  val progress by progressFlow.collectAsStateWithLifecycle()
+  val duration = if (isAudioLoadedInPlayer) {
+    progress.durationMs.coerceAtLeast(1L)
+  } else {
+    16_000L
+  }
+  val currentPos = if (isAudioLoadedInPlayer) {
+    progress.currentPositionMs.coerceIn(0L, duration)
+  } else {
+    0L
+  }
+  var isDragging by remember { mutableStateOf(false) }
+  var dragFraction by remember { mutableFloatStateOf(0f) }
+
+  val sliderValue = if (isDragging) {
+    dragFraction
+  } else {
+    currentPos.toFloat() / duration.toFloat()
+  }
+
+  Column {
+    Slider(
+      value = sliderValue.coerceIn(0f, 1f),
+      enabled = isAudioLoadedInPlayer,
+      onValueChange = { fraction ->
+        isDragging = true
+        dragFraction = fraction
+      },
+      onValueChangeFinished = {
+        onSeekTo((dragFraction * duration).toLong())
+        isDragging = false
+      },
+      colors = SliderDefaults.colors(
+        thumbColor = MaterialTheme.colorScheme.primary,
+        activeTrackColor = MaterialTheme.colorScheme.primary,
+      ),
+      modifier = Modifier.testTag("media_seek_slider"),
+    )
+    Row(
+      modifier = Modifier.fillMaxWidth(),
+      horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+      Text(
+        text = formatDuration(currentPos),
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+      Text(
+        text = if (isAudioLoadedInPlayer) {
+          formatDuration(progress.durationMs)
+        } else {
+          fallbackDurationLabel
+        },
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
     }
   }
 }

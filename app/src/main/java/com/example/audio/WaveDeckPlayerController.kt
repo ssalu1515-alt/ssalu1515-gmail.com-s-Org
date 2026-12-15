@@ -14,6 +14,8 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
 import com.example.model.MediaTrackItem
+import androidx.media3.datasource.RawResourceDataSource
+import android.content.Intent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -23,13 +25,16 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+data class PlaybackProgress(
+  val currentPositionMs: Long = 0L,
+  val durationMs: Long = 0L,
+)
+
 data class PlaybackSnapshot(
   val isPlaying: Boolean = false,
   val isBuffering: Boolean = false,
   val isReconnecting: Boolean = false,
   val reconnectAttempt: Int = 0,
-  val currentPositionMs: Long = 0L,
-  val durationMs: Long = 0L,
   val audioSessionId: Int = 0,
   val hasVideoSurface: Boolean = false,
   val liveMetadataTitle: String? = null,
@@ -41,6 +46,7 @@ class WaveDeckPlayerController(
   private val scope: CoroutineScope,
   private val onAudioSessionReady: (Int) -> Unit,
   private val onTrackCompleted: () -> Unit = {},
+  private val onStreamUnreachable: (MediaTrackItem) -> Boolean = { false },
 ) {
 
   private var player: ExoPlayer? = null
@@ -55,6 +61,9 @@ class WaveDeckPlayerController(
 
   private val _snapshot = MutableStateFlow(PlaybackSnapshot())
   val snapshot: StateFlow<PlaybackSnapshot> = _snapshot.asStateFlow()
+
+  private val _progress = MutableStateFlow(PlaybackProgress())
+  val progress: StateFlow<PlaybackProgress> = _progress.asStateFlow()
 
   fun getOrCreatePlayer(lowLatency: Boolean): ExoPlayer {
     if (player != null && lowLatencyEnabled == lowLatency) {
@@ -78,8 +87,8 @@ class WaveDeckPlayerController(
       ) {
         created.seekTo(currentPos)
       }
-      created.prepare()
       created.playWhenReady = wasPlaying
+      created.prepare()
     }
     return created
   }
@@ -152,11 +161,13 @@ class WaveDeckPlayerController(
 
     override fun onPlaybackStateChanged(playbackState: Int) {
       val activePlayer = player ?: return
+      _progress.value = PlaybackProgress(
+        currentPositionMs = activePlayer.currentPosition.coerceAtLeast(0L),
+        durationMs = activePlayer.duration.coerceAtLeast(0L),
+      )
       _snapshot.update {
         it.copy(
           isBuffering = playbackState == Player.STATE_BUFFERING,
-          durationMs = activePlayer.duration.coerceAtLeast(0L),
-          currentPositionMs = activePlayer.currentPosition.coerceAtLeast(0L),
         )
       }
       if (playbackState == Player.STATE_ENDED && !repeatOneEnabled) {
@@ -188,27 +199,29 @@ class WaveDeckPlayerController(
         (track.uriString.startsWith("http://", ignoreCase = true) ||
           track.uriString.startsWith("https://", ignoreCase = true))
 
-      if (isNetworkStream && autoRetryCount < 3) {
+      if (isNetworkStream && autoRetryCount < 1) {
         autoRetryCount += 1
         val attempt = autoRetryCount
-        val delayMs = attempt * 1500L
         _snapshot.update {
           it.copy(
             isPlaying = false,
             isBuffering = true,
             isReconnecting = true,
             reconnectAttempt = attempt,
-            errorMessage = "Reconnecting stream (attempt $attempt/3)...",
+            errorMessage = "Reconnecting stream...",
           )
         }
         reconnectJob?.cancel()
         reconnectJob = scope.launch {
-          delay(delayMs)
+          delay(600L)
           val exo = player ?: return@launch
-          exo.prepare()
           exo.playWhenReady = true
+          exo.prepare()
         }
       } else {
+        if (isNetworkStream && track != null && onStreamUnreachable(track)) {
+          return
+        }
         _snapshot.update {
           it.copy(
             isPlaying = false,
@@ -227,7 +240,25 @@ class WaveDeckPlayerController(
     currentTrack = track
 
     val exo = getOrCreatePlayer(lowLatency)
-    val uri = Uri.parse(track.uriString)
+    val uri = if (track.isBuiltInTone) {
+      val resId = track.uriString.substringAfterLast('/').toIntOrNull() ?: 0
+      if (resId > 0) {
+        RawResourceDataSource.buildRawResourceUri(resId)
+      } else {
+        Uri.parse(track.uriString)
+      }
+    } else {
+      val parsed = Uri.parse(track.uriString)
+      if (parsed.scheme == "content") {
+        try {
+          context.contentResolver.takePersistableUriPermission(
+            parsed,
+            Intent.FLAG_GRANT_READ_URI_PERMISSION,
+          )
+        } catch (_: Throwable) {}
+      }
+      parsed
+    }
     val metadata = MediaMetadata.Builder()
       .setTitle(track.title)
       .setArtist(track.artist)
@@ -239,6 +270,10 @@ class WaveDeckPlayerController(
       .setMediaMetadata(metadata)
       .build()
 
+    _progress.value = PlaybackProgress(
+      currentPositionMs = 0L,
+      durationMs = _progress.value.durationMs,
+    )
     _snapshot.update {
       it.copy(
         hasVideoSurface = track.isVideo,
@@ -246,13 +281,12 @@ class WaveDeckPlayerController(
         liveMetadataTitle = null,
         isReconnecting = false,
         reconnectAttempt = 0,
-        currentPositionMs = 0L,
       )
     }
 
     exo.setMediaItem(mediaItem)
-    exo.prepare()
     exo.playWhenReady = autoPlay
+    exo.prepare()
     if (autoPlay) {
       WaveDeckMediaSessionHolder.syncPlaybackService(context, true)
     }
@@ -281,8 +315,9 @@ class WaveDeckPlayerController(
 
   fun seekTo(positionMs: Long) {
     val exo = player ?: return
-    exo.seekTo(positionMs.coerceAtLeast(0L))
-    _snapshot.update { it.copy(currentPositionMs = positionMs.coerceAtLeast(0L)) }
+    val target = positionMs.coerceAtLeast(0L)
+    exo.seekTo(target)
+    _progress.update { it.copy(currentPositionMs = target) }
   }
 
   fun setRepeatOneMode(repeatOne: Boolean) {
@@ -307,11 +342,11 @@ class WaveDeckPlayerController(
       while (true) {
         val exo = player
         if (exo != null) {
-          _snapshot.update {
-            it.copy(
-              currentPositionMs = exo.currentPosition.coerceAtLeast(0L),
-              durationMs = exo.duration.coerceAtLeast(0L),
-            )
+          val pos = exo.currentPosition.coerceAtLeast(0L)
+          val dur = exo.duration.coerceAtLeast(0L)
+          val prev = _progress.value
+          if (prev.currentPositionMs != pos || prev.durationMs != dur) {
+            _progress.value = PlaybackProgress(currentPositionMs = pos, durationMs = dur)
           }
         }
         delay(250L)

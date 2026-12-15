@@ -8,18 +8,23 @@ import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.audio.PickedMediaEntry
 import com.example.model.AppLanguage
 import com.example.model.AppThemeMode
 import com.example.model.BroadcastServerType
+import com.example.model.CustomCloudApp
+import com.example.model.CustomEqPreset
 import com.example.model.EqPreset
 import com.example.model.FmPresetSlot
 import com.example.model.FmRegion
 import com.example.model.PersonalStationConfig
 import com.example.model.RadioStation
 import com.example.model.RepeatModeOption
+import com.example.model.SpeakerProfile
+import com.example.model.UserAccount
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import org.json.JSONArray
@@ -40,6 +45,11 @@ data class PersistedSettings(
   val bassBoostStrength: Int = 200,
   val loudnessGainMb: Int = 0,
   val antiWhineEnabled: Boolean = true,
+  val speakerProfile: SpeakerProfile = SpeakerProfile.BALANCED,
+  val virtualizerStrength: Int = 0,
+  val warmthBoostPct: Int = 0,
+  val clarityBoostPct: Int = 0,
+  val bassGuardEnabled: Boolean = true,
   val lowLatencyMode: Boolean = true,
   val darkTheme: Boolean = true,
   val themeMode: AppThemeMode = AppThemeMode.DARK,
@@ -61,7 +71,14 @@ data class PersistedSettings(
   val personalStation: PersonalStationConfig = PersonalStationConfig(),
   val linkedFolderUris: Set<String> = emptySet(),
   val pickedMediaEntries: List<PickedMediaEntry> = emptyList(),
+  val userAccount: UserAccount = UserAccount(),
+  val cloudBackgroundPlayEnabled: Boolean = true,
+  val cloudAutoPipEnabled: Boolean = false,
+  val customCloudApps: List<CustomCloudApp> = emptyList(),
+  val customEqPresets: List<CustomEqPreset> = emptyList(),
+  val activeCustomEqPresetId: String? = null,
 )
+
 
 fun defaultPresets(): List<FmPresetSlot> = listOf(
   FmPresetSlot(0, 88.3, "CH 1"),
@@ -84,6 +101,11 @@ class WaveDeckPreferencesRepository(private val context: Context) {
     val BASS_BOOST = intPreferencesKey("bass_boost")
     val LOUDNESS_GAIN = intPreferencesKey("loudness_gain")
     val ANTI_WHINE = booleanPreferencesKey("anti_whine_enabled")
+    val SPEAKER_PROFILE = stringPreferencesKey("speaker_profile")
+    val VIRTUALIZER_STRENGTH = intPreferencesKey("virtualizer_strength")
+    val WARMTH_BOOST_PCT = intPreferencesKey("warmth_boost_pct")
+    val CLARITY_BOOST_PCT = intPreferencesKey("clarity_boost_pct")
+    val BASS_GUARD_ENABLED = booleanPreferencesKey("bass_guard_enabled")
     val LOW_LATENCY = booleanPreferencesKey("low_latency")
     val DARK_THEME = booleanPreferencesKey("dark_theme")
     val THEME_MODE = stringPreferencesKey("theme_mode")
@@ -105,6 +127,16 @@ class WaveDeckPreferencesRepository(private val context: Context) {
     val PERSONAL_STATION = stringPreferencesKey("personal_station_config")
     val LINKED_FOLDER_URIS = stringPreferencesKey("linked_folder_uris")
     val PICKED_MEDIA_ENTRIES = stringPreferencesKey("picked_media_entries")
+    val USER_EMAIL = stringPreferencesKey("user_email")
+    val USER_DISPLAY_NAME = stringPreferencesKey("user_display_name")
+    val USER_IS_AUTHENTICATED = booleanPreferencesKey("user_is_authenticated")
+    val USER_SIGNED_IN_AT = longPreferencesKey("user_signed_in_at")
+    val USER_AUTH_PROVIDER = stringPreferencesKey("user_auth_provider")
+    val CLOUD_BACKGROUND_PLAY = booleanPreferencesKey("cloud_background_play")
+    val CLOUD_AUTO_PIP = booleanPreferencesKey("cloud_auto_pip")
+    val CUSTOM_CLOUD_APPS = stringPreferencesKey("custom_cloud_apps")
+    val CUSTOM_EQ_PRESETS = stringPreferencesKey("custom_eq_presets")
+    val ACTIVE_CUSTOM_EQ_PRESET_ID = stringPreferencesKey("active_custom_eq_preset_id")
   }
 
   val settingsFlow: Flow<PersistedSettings> = context.waveDeckDataStore.data.map { prefs ->
@@ -115,6 +147,10 @@ class WaveDeckPreferencesRepository(private val context: Context) {
     val eqPreset = prefs[Keys.EQ_PRESET]?.let { name ->
       EqPreset.entries.firstOrNull { it.name == name }
     } ?: EqPreset.CAR_CLEAN
+
+    val speakerProfile = prefs[Keys.SPEAKER_PROFILE]?.let { name ->
+      SpeakerProfile.entries.firstOrNull { it.name == name }
+    } ?: SpeakerProfile.BALANCED
 
     val repeatMode = prefs[Keys.REPEAT_MODE]?.let { name ->
       RepeatModeOption.entries.firstOrNull { it.name == name }
@@ -147,6 +183,14 @@ class WaveDeckPreferencesRepository(private val context: Context) {
       ?.toSet()
       ?: emptySet()
 
+    val userAccount = UserAccount(
+      email = prefs[Keys.USER_EMAIL] ?: "",
+      displayName = prefs[Keys.USER_DISPLAY_NAME] ?: "",
+      isAuthenticated = prefs[Keys.USER_IS_AUTHENTICATED] ?: false,
+      signedInAtMs = prefs[Keys.USER_SIGNED_IN_AT] ?: 0L,
+      authProvider = prefs[Keys.USER_AUTH_PROVIDER] ?: "email",
+    )
+
     PersistedSettings(
       frequencyMhz = prefs[Keys.FREQUENCY_MHZ] ?: 98.1,
       region = region,
@@ -157,6 +201,11 @@ class WaveDeckPreferencesRepository(private val context: Context) {
       bassBoostStrength = prefs[Keys.BASS_BOOST] ?: 200,
       loudnessGainMb = prefs[Keys.LOUDNESS_GAIN] ?: 0,
       antiWhineEnabled = prefs[Keys.ANTI_WHINE] ?: true,
+      speakerProfile = speakerProfile,
+      virtualizerStrength = (prefs[Keys.VIRTUALIZER_STRENGTH] ?: 0).coerceIn(0, 1000),
+      warmthBoostPct = (prefs[Keys.WARMTH_BOOST_PCT] ?: 0).coerceIn(0, 100),
+      clarityBoostPct = (prefs[Keys.CLARITY_BOOST_PCT] ?: 0).coerceIn(0, 100),
+      bassGuardEnabled = prefs[Keys.BASS_GUARD_ENABLED] ?: true,
       lowLatencyMode = prefs[Keys.LOW_LATENCY] ?: true,
       darkTheme = themeMode != AppThemeMode.LIGHT,
       themeMode = themeMode,
@@ -178,6 +227,12 @@ class WaveDeckPreferencesRepository(private val context: Context) {
       personalStation = parsePersonalStation(prefs[Keys.PERSONAL_STATION]),
       linkedFolderUris = parseStringSet(prefs[Keys.LINKED_FOLDER_URIS]),
       pickedMediaEntries = parsePickedMediaEntries(prefs[Keys.PICKED_MEDIA_ENTRIES]),
+      userAccount = userAccount,
+      cloudBackgroundPlayEnabled = prefs[Keys.CLOUD_BACKGROUND_PLAY] ?: true,
+      cloudAutoPipEnabled = prefs[Keys.CLOUD_AUTO_PIP] ?: false,
+      customCloudApps = parseCustomCloudApps(prefs[Keys.CUSTOM_CLOUD_APPS]),
+      customEqPresets = parseCustomEqPresets(prefs[Keys.CUSTOM_EQ_PRESETS]),
+      activeCustomEqPresetId = prefs[Keys.ACTIVE_CUSTOM_EQ_PRESET_ID],
     )
   }
 
@@ -218,6 +273,26 @@ class WaveDeckPreferencesRepository(private val context: Context) {
 
   suspend fun saveAntiWhineEnabled(enabled: Boolean) {
     context.waveDeckDataStore.edit { it[Keys.ANTI_WHINE] = enabled }
+  }
+
+  suspend fun saveSpeakerProfile(profile: SpeakerProfile) {
+    context.waveDeckDataStore.edit { it[Keys.SPEAKER_PROFILE] = profile.name }
+  }
+
+  suspend fun saveVirtualizerStrength(strength: Int) {
+    context.waveDeckDataStore.edit { it[Keys.VIRTUALIZER_STRENGTH] = strength.coerceIn(0, 1000) }
+  }
+
+  suspend fun saveWarmthBoostPct(pct: Int) {
+    context.waveDeckDataStore.edit { it[Keys.WARMTH_BOOST_PCT] = pct.coerceIn(0, 100) }
+  }
+
+  suspend fun saveClarityBoostPct(pct: Int) {
+    context.waveDeckDataStore.edit { it[Keys.CLARITY_BOOST_PCT] = pct.coerceIn(0, 100) }
+  }
+
+  suspend fun saveBassGuardEnabled(enabled: Boolean) {
+    context.waveDeckDataStore.edit { it[Keys.BASS_GUARD_ENABLED] = enabled }
   }
 
   suspend fun saveLowLatencyMode(enabled: Boolean) {
@@ -332,6 +407,42 @@ class WaveDeckPreferencesRepository(private val context: Context) {
     }
     context.waveDeckDataStore.edit {
       it[Keys.PICKED_MEDIA_ENTRIES] = arr.toString()
+    }
+  }
+
+  suspend fun saveUserAccount(account: UserAccount) {
+    context.waveDeckDataStore.edit {
+      it[Keys.USER_EMAIL] = account.email
+      it[Keys.USER_DISPLAY_NAME] = account.displayName
+      it[Keys.USER_IS_AUTHENTICATED] = account.isAuthenticated
+      it[Keys.USER_SIGNED_IN_AT] = account.signedInAtMs
+      it[Keys.USER_AUTH_PROVIDER] = account.authProvider
+    }
+  }
+
+  suspend fun saveCloudBackgroundPlay(enabled: Boolean) {
+    context.waveDeckDataStore.edit { it[Keys.CLOUD_BACKGROUND_PLAY] = enabled }
+  }
+
+  suspend fun saveCloudAutoPip(enabled: Boolean) {
+    context.waveDeckDataStore.edit { it[Keys.CLOUD_AUTO_PIP] = enabled }
+  }
+
+  suspend fun saveCustomCloudApps(apps: List<CustomCloudApp>) {
+    val arr = JSONArray()
+    apps.forEach { app ->
+      arr.put(
+        JSONObject().apply {
+          put("id", app.id)
+          put("name", app.name)
+          put("url", app.url)
+          put("cat", app.category)
+          put("desktop", app.defaultDesktopMode)
+        },
+      )
+    }
+    context.waveDeckDataStore.edit {
+      it[Keys.CUSTOM_CLOUD_APPS] = arr.toString()
     }
   }
 
@@ -471,6 +582,99 @@ class WaveDeckPreferencesRepository(private val context: Context) {
           isVideo = obj.optBoolean("video", false),
           title = obj.optString("title", ""),
           addedAtMs = obj.optLong("ts", 0L),
+        )
+      }
+    } catch (_: Throwable) {
+      emptyList()
+    }
+  }
+
+  private fun parseCustomCloudApps(raw: String?): List<CustomCloudApp> {
+    if (raw.isNullOrBlank()) return emptyList()
+    return try {
+      val arr = JSONArray(raw)
+      (0 until arr.length()).mapNotNull { i ->
+        val obj = arr.optJSONObject(i) ?: return@mapNotNull null
+        val id = obj.optString("id", "")
+        val name = obj.optString("name", "")
+        val url = obj.optString("url", "")
+        if (id.isBlank() || name.isBlank() || url.isBlank()) return@mapNotNull null
+        CustomCloudApp(
+          id = id,
+          name = name,
+          url = url,
+          category = obj.optString("cat", "Added Cloud App"),
+          defaultDesktopMode = obj.optBoolean("desktop", false),
+        )
+      }
+    } catch (_: Throwable) {
+      emptyList()
+    }
+  }
+
+  suspend fun saveCustomEqPresets(presets: List<CustomEqPreset>) {
+    context.waveDeckDataStore.edit {
+      it[Keys.CUSTOM_EQ_PRESETS] = serializeCustomEqPresets(presets)
+    }
+  }
+
+  suspend fun saveActiveCustomEqPresetId(id: String?) {
+    context.waveDeckDataStore.edit {
+      if (id.isNullOrBlank()) {
+        it.remove(Keys.ACTIVE_CUSTOM_EQ_PRESET_ID)
+      } else {
+        it[Keys.ACTIVE_CUSTOM_EQ_PRESET_ID] = id
+      }
+    }
+  }
+
+  private fun serializeCustomEqPresets(presets: List<CustomEqPreset>): String {
+    val arr = JSONArray()
+    presets.forEach { p ->
+      arr.put(
+        JSONObject().apply {
+          put("id", p.id)
+          put("name", p.name)
+          put("bands", JSONArray(p.bandLevelsMb))
+          put("bass", p.bassBoost)
+          put("warmth", p.warmthBoost)
+          put("clarity", p.clarityBoost)
+          put("virt", p.virtualizerStrength)
+          put("loud", p.loudnessGainMb)
+          put("profile", p.speakerProfile.name)
+        },
+      )
+    }
+    return arr.toString()
+  }
+
+  private fun parseCustomEqPresets(raw: String?): List<CustomEqPreset> {
+    if (raw.isNullOrBlank()) return emptyList()
+    return try {
+      val arr = JSONArray(raw)
+      (0 until arr.length()).mapNotNull { i ->
+        val obj = arr.optJSONObject(i) ?: return@mapNotNull null
+        val id = obj.optString("id", "")
+        val name = obj.optString("name", "")
+        if (id.isBlank() || name.isBlank()) return@mapNotNull null
+        val bandsArr = obj.optJSONArray("bands")
+        val bands = if (bandsArr != null) {
+          (0 until bandsArr.length()).map { bandsArr.optInt(it, 0) }
+        } else {
+          emptyList()
+        }
+        val profileName = obj.optString("profile", SpeakerProfile.BALANCED.name)
+        val profile = SpeakerProfile.entries.firstOrNull { it.name == profileName } ?: SpeakerProfile.BALANCED
+        CustomEqPreset(
+          id = id,
+          name = name,
+          bandLevelsMb = bands,
+          bassBoost = obj.optInt("bass", 200),
+          warmthBoost = obj.optInt("warmth", 0),
+          clarityBoost = obj.optInt("clarity", 0),
+          virtualizerStrength = obj.optInt("virt", 0),
+          loudnessGainMb = obj.optInt("loud", 0),
+          speakerProfile = profile,
         )
       }
     } catch (_: Throwable) {

@@ -64,11 +64,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import coil.request.ImageRequest
 import com.example.data.RadioDirectoryResult
 import com.example.model.RadioCategory
 import com.example.model.RadioStation
@@ -136,12 +138,12 @@ fun RadioExplorerScreen(
 
   LazyColumn(
     modifier = modifier.fillMaxSize(),
-    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+    contentPadding = PaddingValues(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 104.dp),
     verticalArrangement = Arrangement.spacedBy(14.dp),
     horizontalAlignment = Alignment.CenterHorizontally,
   ) {
     // Live Now Playing Radio Card + Personal 24/7 Station Entry
-    item {
+    item(key = "radio_hero_card", contentType = "radio_hero_card") {
       Card(
         modifier = Modifier
           .widthIn(max = 640.dp)
@@ -292,7 +294,7 @@ fun RadioExplorerScreen(
     }
 
     // Search, Country Chips, Categories, Low Bandwidth Toggle
-    item {
+    item(key = "radio_filters_header", contentType = "radio_filters_header") {
       Column(
         modifier = Modifier
           .widthIn(max = 640.dp)
@@ -495,7 +497,11 @@ fun RadioExplorerScreen(
         }
       }
     } else {
-      items(displayedStations, key = { "${it.stationUuid}_${it.streamUrl}" }) { station ->
+      items(
+        items = displayedStations,
+        key = { "${it.stationUuid}_${it.streamUrl}" },
+        contentType = { "radio_station_row" },
+      ) { station ->
         val isSelected = state.activeTrack?.id == "radio_${station.stationUuid}"
         val isFav = state.settings.favoriteRadioStations.any { it.stationUuid == station.stationUuid }
         RadioStationRow(
@@ -642,8 +648,16 @@ private fun StationLogoBox(
     contentAlignment = Alignment.Center,
   ) {
     if (faviconUrl.startsWith("http")) {
+      val context = LocalContext.current
+      val request = remember(context, faviconUrl) {
+        ImageRequest.Builder(context)
+          .data(faviconUrl)
+          .size(128)
+          .crossfade(false)
+          .build()
+      }
       AsyncImage(
-        model = faviconUrl,
+        model = request,
         contentDescription = null,
         contentScale = ContentScale.Crop,
         modifier = Modifier.fillMaxSize(),

@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.example.audio.DeviceMediaScanner
 import com.example.audio.HardwareDiagnosticsHelper
+import com.example.data.FmTunerResolver
 import com.example.data.PersistedSettings
 import com.example.data.PersonalBroadcastRepository
 import com.example.data.RadioBrowserRepository
@@ -11,8 +12,11 @@ import com.example.data.SecureCredentialStore
 import com.example.model.BroadcastServerType
 import com.example.model.CapabilityStatus
 import com.example.model.EqPreset
+import com.example.model.FmPresetSlot
+import com.example.model.FmRegion
 import com.example.model.HardwareDiagnostics
 import com.example.model.RadioCategory
+import com.example.model.RadioStation
 import com.example.model.VehicleStereoType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -165,5 +169,39 @@ class WaveDeckFeatureTests {
     val defaults = PersistedSettings()
     assertTrue(defaults.linkedFolderUris.isEmpty())
     assertTrue(defaults.pickedMediaEntries.isEmpty())
+  }
+
+  @Test
+  fun `fm tuner resolver matches named presets and maps dial frequencies deterministically`() {
+    val stations = listOf(
+      RadioStation("s1", "BBC World Service", "United Kingdom", "GB", "English", "news", "https://stream.example.com/bbc"),
+      RadioStation("s2", "Rotana FM 88.0", "Saudi Arabia", "SA", "Arabic", "pop", "https://stream.example.com/rotana"),
+      RadioStation("s3", "Quran Radio Riyadh", "Saudi Arabia", "SA", "Arabic", "islam", "https://stream.example.com/quran"),
+      RadioStation("s4", "MBC FM Jeddah", "Saudi Arabia", "SA", "Arabic", "arabic", "https://stream.example.com/mbc"),
+    )
+    val ksaPresets = listOf(
+      FmPresetSlot(0, 88.0, "Rotana FM"),
+      FmPresetSlot(3, 100.0, "Quran Riy"),
+      FmPresetSlot(5, 103.0, "MBC Jed"),
+    )
+
+    val rotana = FmTunerResolver.resolveStationForFrequency(88.0, FmRegion.SAUDI_ARABIA, ksaPresets, stations)
+    val quran = FmTunerResolver.resolveStationForFrequency(100.0, FmRegion.SAUDI_ARABIA, ksaPresets, stations)
+    val mbc = FmTunerResolver.resolveStationForFrequency(103.0, FmRegion.SAUDI_ARABIA, ksaPresets, stations)
+    assertEquals("s2", rotana?.stationUuid)
+    assertEquals("s3", quran?.stationUuid)
+    assertEquals("s4", mbc?.stationUuid)
+
+    val dialA = FmTunerResolver.resolveStationForFrequency(98.1, FmRegion.EUROPE_GLOBAL, emptyList(), stations)
+    val dialB = FmTunerResolver.resolveStationForFrequency(98.2, FmRegion.EUROPE_GLOBAL, emptyList(), stations)
+    val dialARepeat = FmTunerResolver.resolveStationForFrequency(98.1, FmRegion.EUROPE_GLOBAL, emptyList(), stations)
+    assertEquals(dialA?.stationUuid, dialARepeat?.stationUuid)
+    assertTrue(dialA != null && dialB != null && dialA.stationUuid != dialB.stationUuid)
+
+    assertNull(FmTunerResolver.resolveStationForFrequency(98.1, FmRegion.EUROPE_GLOBAL, ksaPresets, emptyList()))
+    assertEquals("SA", FmTunerResolver.countryCodeForRegion(FmRegion.SAUDI_ARABIA))
+    assertEquals("US", FmTunerResolver.countryCodeForRegion(FmRegion.NORTH_AMERICA))
+    assertEquals("JP", FmTunerResolver.countryCodeForRegion(FmRegion.JAPAN))
+    assertNull(FmTunerResolver.countryCodeForRegion(FmRegion.EUROPE_GLOBAL))
   }
 }
