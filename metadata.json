@@ -1,0 +1,6 @@
+{
+  "name": "WaveDeck",
+  "description": "Car audio & video deck with low-latency Media3 playback, 5-band hardware equalizer, and FM frequency tuner companion with hardware capability diagnostics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
