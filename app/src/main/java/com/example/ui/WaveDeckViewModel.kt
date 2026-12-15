@@ -30,6 +30,7 @@ import com.example.model.AppLanguage
 import com.example.model.AppThemeMode
 import com.example.model.CustomCloudApp
 import com.example.model.CustomEqPreset
+import com.example.model.CustomEqPresetOps
 import com.example.model.DeviceCompatibilityReport
 import com.example.model.EqBandState
 import com.example.model.EqPreset
@@ -122,6 +123,21 @@ data class WaveDeckUiState(
 ) {
   val activeCustomEqPreset: CustomEqPreset?
     get() = settings.customEqPresets.firstOrNull { it.id == activeCustomEqPresetId }
+
+  /** True when the sliders were changed after the active custom preset was loaded or saved. */
+  val activeCustomEqPresetHasUnsavedChanges: Boolean
+    get() = activeCustomEqPreset?.let { preset ->
+      CustomEqPresetOps.hasUnsavedChanges(
+        preset = preset,
+        bandLevelsMb = eqBands.map { it.levelMb },
+        bassBoost = settings.bassBoostStrength,
+        warmthBoost = settings.warmthBoostPct,
+        clarityBoost = settings.clarityBoostPct,
+        virtualizerStrength = settings.virtualizerStrength,
+        loudnessGainMb = settings.loudnessGainMb,
+        speakerProfile = settings.speakerProfile,
+      )
+    } ?: false
 
   val isAudioPlaying: Boolean
     get() = playback.isPlaying && activeTrack?.isVideo == false && activeTrack?.isLiveRadio == false
@@ -2012,20 +2028,13 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
     }
   }
 
-  fun saveCustomNamedPreset(name: String) {
-    val trimmedName = name.trim().ifBlank { "Custom Preset" }
-    val currentBands = eqBandsFlow.value.ifEmpty { eqEngine.readBands(emptyList()) }.map { it.levelMb }
+  /** Builds a preset from the live equalizer: bands, bass, warmth, clarity, 3D, loudness, speaker. */
+  private fun snapshotCurrentEq(id: String, name: String): CustomEqPreset {
     val settings = latestSettings
-    val existingSameName = settings.customEqPresets.firstOrNull { it.name.equals(trimmedName, ignoreCase = true) }
-    if (existingSameName != null) {
-      updateCustomEqPreset(existingSameName.id, trimmedName, overwriteWithCurrentSettings = true)
-      return
-    }
-
-    val newPreset = CustomEqPreset(
-      id = "custom_${System.currentTimeMillis()}",
-      name = trimmedName,
-      bandLevelsMb = currentBands,
+    return CustomEqPreset(
+      id = id,
+      name = name,
+      bandLevelsMb = eqBandsFlow.value.ifEmpty { eqEngine.readBands(emptyList()) }.map { it.levelMb },
       bassBoost = settings.bassBoostStrength,
       warmthBoost = settings.warmthBoostPct,
       clarityBoost = settings.clarityBoostPct,
@@ -2033,13 +2042,38 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
       loudnessGainMb = settings.loudnessGainMb,
       speakerProfile = settings.speakerProfile,
     )
-    val updatedList = settings.customEqPresets + newPreset
+  }
+
+  /**
+   * Saves the live equalizer under [name]. If a preset with that name already exists it is
+   * updated in place (the save dialog warns about this); otherwise a new preset is added.
+   * There is no limit on how many presets can be saved.
+   */
+  fun saveCustomNamedPreset(name: String) {
+    val presets = latestSettings.customEqPresets
+    val trimmedName = name.trim().ifBlank { CustomEqPresetOps.uniqueName(presets, "Custom Preset") }
+    val existingSameName = CustomEqPresetOps.findByName(presets, trimmedName)
+    if (existingSameName != null) {
+      updateCustomEqPreset(existingSameName.id, existingSameName.name, overwriteWithCurrentSettings = true)
+      return
+    }
+    val newPreset = snapshotCurrentEq(CustomEqPresetOps.newId(presets), trimmedName)
     activeCustomEqPresetIdFlow.value = newPreset.id
     viewModelScope.launch {
-      prefsRepo.saveCustomEqPresets(updatedList)
-      prefsRepo.saveActiveCustomEqPresetId(newPreset.id)
-      prefsRepo.saveEqConfig(EqPreset.CUSTOM, currentBands)
-      bannerMessageFlow.value = "Saved custom preset '$trimmedName' successfully!"
+      prefsRepo.upsertCustomEqPreset(newPreset, makeActive = true)
+      bannerMessageFlow.value = "Saved custom preset '$trimmedName'"
+    }
+  }
+
+  /** Always creates a new preset from the live equalizer, never overwriting an existing one. */
+  fun saveCustomPresetAsCopy(name: String) {
+    val presets = latestSettings.customEqPresets
+    val uniqueName = CustomEqPresetOps.uniqueName(presets, name)
+    val newPreset = snapshotCurrentEq(CustomEqPresetOps.newId(presets), uniqueName)
+    activeCustomEqPresetIdFlow.value = newPreset.id
+    viewModelScope.launch {
+      prefsRepo.upsertCustomEqPreset(newPreset, makeActive = true)
+      bannerMessageFlow.value = "Saved new preset '$uniqueName'"
     }
   }
 
@@ -2048,36 +2082,29 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
     newName: String,
     overwriteWithCurrentSettings: Boolean = true,
   ) {
-    val existing = latestSettings.customEqPresets.firstOrNull { it.id == presetId } ?: return
-    val trimmedName = newName.trim().ifBlank { existing.name }
-    val currentBands = eqBandsFlow.value.ifEmpty { eqEngine.readBands(emptyList()) }.map { it.levelMb }
-    val settings = latestSettings
+    val presets = latestSettings.customEqPresets
+    val existing = presets.firstOrNull { it.id == presetId } ?: return
+    val requested = newName.trim().ifBlank { existing.name }
+    val finalName = CustomEqPresetOps.uniqueName(presets, requested, excludeId = presetId)
     val updatedPreset = if (overwriteWithCurrentSettings) {
-      existing.copy(
-        name = trimmedName,
-        bandLevelsMb = currentBands,
-        bassBoost = settings.bassBoostStrength,
-        warmthBoost = settings.warmthBoostPct,
-        clarityBoost = settings.clarityBoostPct,
-        virtualizerStrength = settings.virtualizerStrength,
-        loudnessGainMb = settings.loudnessGainMb,
-        speakerProfile = settings.speakerProfile,
-      )
+      snapshotCurrentEq(existing.id, finalName)
     } else {
-      existing.copy(name = trimmedName)
+      existing.copy(name = finalName)
     }
-    val updatedList = latestSettings.customEqPresets.map {
-      if (it.id == presetId) updatedPreset else it
-    }
-    activeCustomEqPresetIdFlow.value = updatedPreset.id
+    // Renaming alone keeps whatever preset is currently active; re-saving activates this one.
+    val makeActive = overwriteWithCurrentSettings || activeCustomEqPresetIdFlow.value == presetId
+    if (makeActive) activeCustomEqPresetIdFlow.value = updatedPreset.id
     viewModelScope.launch {
-      prefsRepo.saveCustomEqPresets(updatedList)
-      prefsRepo.saveActiveCustomEqPresetId(updatedPreset.id)
       if (overwriteWithCurrentSettings) {
-        prefsRepo.saveEqConfig(EqPreset.CUSTOM, currentBands)
-        bannerMessageFlow.value = "Re-saved '$trimmedName' with current equalizer adjustments!"
+        prefsRepo.upsertCustomEqPreset(updatedPreset, makeActive = true)
+        bannerMessageFlow.value = "Saved changes to '$finalName'"
       } else {
-        bannerMessageFlow.value = "Renamed preset to '$trimmedName'."
+        prefsRepo.upsertCustomEqPreset(updatedPreset, makeActive = false)
+        bannerMessageFlow.value = if (finalName != requested) {
+          "Renamed to '$finalName' (that name was already taken)"
+        } else {
+          "Renamed preset to '$finalName'"
+        }
       }
     }
   }
@@ -2091,7 +2118,7 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
         return
       }
     }
-    saveCustomNamedPreset("Custom Preset")
+    saveCustomPresetAsCopy("Custom Preset")
   }
 
   fun applyCustomEqPreset(preset: CustomEqPreset) {
@@ -2124,17 +2151,13 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
   }
 
   fun deleteCustomEqPreset(id: String) {
-    val wasActive = activeCustomEqPresetIdFlow.value == id
-    if (wasActive) {
+    val name = latestSettings.customEqPresets.firstOrNull { it.id == id }?.name
+    if (activeCustomEqPresetIdFlow.value == id) {
       activeCustomEqPresetIdFlow.value = null
     }
-    val updated = latestSettings.customEqPresets.filterNot { it.id == id }
     viewModelScope.launch {
-      prefsRepo.saveCustomEqPresets(updated)
-      if (wasActive) {
-        prefsRepo.saveActiveCustomEqPresetId(null)
-      }
-      bannerMessageFlow.value = "Deleted custom preset."
+      prefsRepo.deleteCustomEqPreset(id)
+      bannerMessageFlow.value = if (name != null) "Deleted preset '$name'" else "Deleted custom preset."
     }
   }
 

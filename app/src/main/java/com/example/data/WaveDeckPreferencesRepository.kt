@@ -17,6 +17,7 @@ import com.example.model.AppThemeMode
 import com.example.model.BroadcastServerType
 import com.example.model.CustomCloudApp
 import com.example.model.CustomEqPreset
+import com.example.model.CustomEqPresetOps
 import com.example.model.EqPreset
 import com.example.model.FmPresetSlot
 import com.example.model.FmRegion
@@ -615,6 +616,40 @@ class WaveDeckPreferencesRepository(private val context: Context) {
   suspend fun saveCustomEqPresets(presets: List<CustomEqPreset>) {
     context.waveDeckDataStore.edit {
       it[Keys.CUSTOM_EQ_PRESETS] = serializeCustomEqPresets(presets)
+    }
+  }
+
+  /**
+   * Atomically inserts or replaces a custom preset (matched by id) against the stored list,
+   * so rapid consecutive saves can never drop each other. Optionally marks it active.
+   * Returns the stored list after the write.
+   */
+  suspend fun upsertCustomEqPreset(
+    preset: CustomEqPreset,
+    makeActive: Boolean = true,
+  ): List<CustomEqPreset> {
+    var result: List<CustomEqPreset> = emptyList()
+    context.waveDeckDataStore.edit {
+      val current = parseCustomEqPresets(it[Keys.CUSTOM_EQ_PRESETS])
+      result = CustomEqPresetOps.upsert(current, preset)
+      it[Keys.CUSTOM_EQ_PRESETS] = serializeCustomEqPresets(result)
+      if (makeActive) {
+        it[Keys.ACTIVE_CUSTOM_EQ_PRESET_ID] = preset.id
+        it[Keys.EQ_PRESET] = EqPreset.CUSTOM.name
+        it[Keys.EQ_BAND_LEVELS] = preset.bandLevelsMb.joinToString(",")
+      }
+    }
+    return result
+  }
+
+  /** Atomically removes a custom preset and clears the active id if it pointed at it. */
+  suspend fun deleteCustomEqPreset(id: String) {
+    context.waveDeckDataStore.edit {
+      val current = parseCustomEqPresets(it[Keys.CUSTOM_EQ_PRESETS])
+      it[Keys.CUSTOM_EQ_PRESETS] = serializeCustomEqPresets(CustomEqPresetOps.remove(current, id))
+      if (it[Keys.ACTIVE_CUSTOM_EQ_PRESET_ID] == id) {
+        it.remove(Keys.ACTIVE_CUSTOM_EQ_PRESET_ID)
+      }
     }
   }
 

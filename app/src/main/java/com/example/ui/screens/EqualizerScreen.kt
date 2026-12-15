@@ -114,6 +114,7 @@ fun EqualizerScreen(
   onToggleAntiWhine: () -> Unit,
   onResetEq: () -> Unit,
   onSaveCustomPresetName: (String) -> Unit,
+  onSaveCustomPresetCopy: (String) -> Unit,
   onUpdateCustomPreset: (id: String, newName: String, overwriteWithCurrent: Boolean) -> Unit,
   onResaveActiveCustomPreset: () -> Unit,
   onApplyCustomPreset: (CustomEqPreset) -> Unit,
@@ -132,6 +133,8 @@ fun EqualizerScreen(
   var presetToEdit by remember { mutableStateOf<CustomEqPreset?>(null) }
   var editPresetNameInput by remember { mutableStateOf("") }
   var customPresetSearchQuery by remember { mutableStateOf("") }
+  var presetPendingDelete by remember { mutableStateOf<CustomEqPreset?>(null) }
+  val hasUnsavedPresetChanges = state.activeCustomEqPresetHasUnsavedChanges
 
   val filteredCustomPresets = remember(state.settings.customEqPresets, customPresetSearchQuery) {
     val q = customPresetSearchQuery.trim()
@@ -481,10 +484,11 @@ fun EqualizerScreen(
           .fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp),
       ) {
-        Row(
+        // Title on its own line, action buttons on the next, so "Save Changes" and "Save As..."
+        // always have room even on narrow phones.
+        Column(
           modifier = Modifier.fillMaxWidth(),
-          horizontalArrangement = Arrangement.SpaceBetween,
-          verticalAlignment = Alignment.CenterVertically,
+          verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
           Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -502,7 +506,8 @@ fun EqualizerScreen(
             )
           }
           Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
             verticalAlignment = Alignment.CenterVertically,
           ) {
             OutlinedButton(
@@ -542,7 +547,10 @@ fun EqualizerScreen(
                   modifier = Modifier.size(16.dp),
                 )
                 Spacer(modifier = Modifier.width(4.dp))
-                Text("Re-save", style = MaterialTheme.typography.labelMedium)
+                Text(
+                  if (hasUnsavedPresetChanges) "Save Changes" else "Re-save",
+                  style = MaterialTheme.typography.labelMedium,
+                )
               }
             }
             FilledTonalButton(
@@ -690,7 +698,9 @@ fun EqualizerScreen(
                   selected = isSelected,
                   enabled = eqEnabled,
                   onClick = { onApplyCustomPreset(cp) },
-                  label = { Text(cp.name) },
+                  label = {
+                    Text(if (isSelected && hasUnsavedPresetChanges) "${cp.name} •" else cp.name)
+                  },
                   trailingIcon = {
                     Row(
                       verticalAlignment = Alignment.CenterVertically,
@@ -709,10 +719,10 @@ fun EqualizerScreen(
                       )
                       Icon(
                         imageVector = Icons.Rounded.Delete,
-                        contentDescription = "Delete preset",
+                        contentDescription = "Delete ${cp.name}",
                         modifier = Modifier
                           .size(16.dp)
-                          .clickable { onDeleteCustomPreset(cp.id) },
+                          .clickable { presetPendingDelete = cp },
                       )
                     }
                   },
@@ -768,11 +778,20 @@ fun EqualizerScreen(
                   style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                   color = MaterialTheme.colorScheme.onSurface,
                 )
-                Text(
-                  text = "Speaker: ${activePreset.speakerProfile.label} · Bass ${activePreset.bassBoost / 10}% · Warmth ${activePreset.warmthBoost}%",
-                  style = MaterialTheme.typography.bodySmall,
-                  color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                if (hasUnsavedPresetChanges) {
+                  Text(
+                    text = "Unsaved changes",
+                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
+                    color = MaterialTheme.colorScheme.tertiary,
+                    modifier = Modifier.testTag("active_preset_unsaved_label"),
+                  )
+                } else {
+                  Text(
+                    text = "Saved · Speaker: ${activePreset.speakerProfile.label} · Bass ${activePreset.bassBoost / 10}% · Warmth ${activePreset.warmthBoost}%",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                  )
+                }
               }
             }
             Row(
@@ -794,7 +813,10 @@ fun EqualizerScreen(
                   modifier = Modifier.size(16.dp),
                 )
                 Spacer(modifier = Modifier.width(4.dp))
-                Text("Re-save", style = MaterialTheme.typography.labelMedium)
+                Text(
+                  if (hasUnsavedPresetChanges) "Save Changes" else "Re-save",
+                  style = MaterialTheme.typography.labelMedium,
+                )
               }
               OutlinedButton(
                 onClick = {
@@ -862,7 +884,7 @@ fun EqualizerScreen(
           confirmButton = {
             Button(
               onClick = {
-                onSaveCustomPresetName(presetNameInput.ifBlank { "Custom Preset ${state.settings.customEqPresets.size + 1}" })
+                onSaveCustomPresetName(presetNameInput.ifBlank { "Custom Preset" })
                 showSaveDialog = false
                 presetNameInput = ""
               },
@@ -904,6 +926,16 @@ fun EqualizerScreen(
                   .fillMaxWidth()
                   .testTag("edit_preset_name_input"),
               )
+              val nameClash = state.settings.customEqPresets.firstOrNull {
+                it.id != target.id && it.name.trim().equals(editPresetNameInput.trim(), ignoreCase = true)
+              }
+              if (nameClash != null) {
+                Text(
+                  text = "'${nameClash.name}' is already used by another preset. A number will be added to keep names unique.",
+                  style = MaterialTheme.typography.bodySmall,
+                  color = MaterialTheme.colorScheme.tertiary,
+                )
+              }
 
               FilledTonalButton(
                 onClick = {
@@ -921,13 +953,18 @@ fun EqualizerScreen(
                   modifier = Modifier.size(18.dp),
                 )
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Re-save with Current Sliders")
+                Text("Save Current Sliders to This Preset")
               }
 
               OutlinedButton(
                 onClick = {
-                  val copyName = editPresetNameInput.trim().ifBlank { "${target.name} Copy" }
-                  onSaveCustomPresetName(copyName)
+                  val typed = editPresetNameInput.trim()
+                  val copyName = if (typed.isBlank() || typed.equals(target.name.trim(), ignoreCase = true)) {
+                    "${target.name} Copy"
+                  } else {
+                    typed
+                  }
+                  onSaveCustomPresetCopy(copyName)
                   showEditDialog = false
                   presetToEdit = null
                 },
@@ -964,6 +1001,33 @@ fun EqualizerScreen(
                 presetToEdit = null
               },
             ) {
+              Text("Cancel")
+            }
+          },
+        )
+      }
+    }
+
+    item(key = "custom_eq_delete_dialog_slot") {
+      val toDelete = presetPendingDelete
+      if (toDelete != null) {
+        AlertDialog(
+          onDismissRequest = { presetPendingDelete = null },
+          title = { Text("Delete preset?") },
+          text = { Text("'${toDelete.name}' will be removed. This can't be undone.") },
+          confirmButton = {
+            Button(
+              onClick = {
+                onDeleteCustomPreset(toDelete.id)
+                presetPendingDelete = null
+              },
+              modifier = Modifier.testTag("confirm_delete_preset_button"),
+            ) {
+              Text("Delete")
+            }
+          },
+          dismissButton = {
+            OutlinedButton(onClick = { presetPendingDelete = null }) {
               Text("Cancel")
             }
           },

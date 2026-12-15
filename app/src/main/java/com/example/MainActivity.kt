@@ -791,6 +791,7 @@ private fun WaveDeckApp(
                   onToggleAntiWhine = { viewModel.toggleAntiWhineMode() },
                   onResetEq = { viewModel.resetEq() },
                   onSaveCustomPresetName = { viewModel.saveCustomNamedPreset(it) },
+                  onSaveCustomPresetCopy = { viewModel.saveCustomPresetAsCopy(it) },
                   onUpdateCustomPreset = { id, name, overwrite -> viewModel.updateCustomEqPreset(id, name, overwrite) },
                   onResaveActiveCustomPreset = { viewModel.resaveActiveCustomPreset() },
                   onApplyCustomPreset = { viewModel.applyCustomEqPreset(it) },
