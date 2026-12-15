@@ -1,0 +1,124 @@
+# Builds a signed WaveDeck release APK on every push to main and publishes it to the public
+# releases repo. Installed apps read update.json from the latest release and show an
+# "Update available" popup.
+#
+# Required secrets (Settings -> Secrets and variables -> Actions):
+#   WAVEDECK_KEYSTORE_BASE64  base64 of my-upload-key.jks
+#   WAVEDECK_STORE_PASSWORD   keystore password
+#   WAVEDECK_KEY_PASSWORD     key password (alias "upload")
+#   RELEASES_REPO_TOKEN       fine-grained token with Contents: Read and write on
+#                             ssalu1515-alt/wavedeck-releases only
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**.md"
+      - ".idea/**"
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  RELEASES_REPO: ssalu1515-alt/wavedeck-releases
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check release setup
+        id: setup
+        env:
+          HAS_KEY: ${{ secrets.WAVEDECK_KEYSTORE_BASE64 != '' }}
+          HAS_TOKEN: ${{ secrets.RELEASES_REPO_TOKEN != '' }}
+        run: |
+          if [ "$HAS_KEY" = "true" ] && [ "$HAS_TOKEN" = "true" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Release skipped: add WAVEDECK_KEYSTORE_BASE64, WAVEDECK_STORE_PASSWORD, WAVEDECK_KEY_PASSWORD and RELEASES_REPO_TOKEN secrets to publish updates."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.setup.outputs.ready == 'true'
+
+      - uses: actions/setup-java@v4
+        if: steps.setup.outputs.ready == 'true'
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.setup.outputs.ready == 'true'
+
+      - name: Set version
+        if: steps.setup.outputs.ready == 'true'
+        run: |
+          # +1 so the first CI build (run 1 -> code 2) is newer than local builds (code 1).
+          CODE=$(( GITHUB_RUN_NUMBER + 1 ))
+          NAME="1.0.${GITHUB_RUN_NUMBER}"
+          echo "WAVEDECK_VERSION_CODE=$CODE" >> "$GITHUB_ENV"
+          echo "WAVEDECK_VERSION_NAME=$NAME" >> "$GITHUB_ENV"
+          echo "TAG=v$NAME" >> "$GITHUB_ENV"
+
+      - name: Restore signing key
+        if: steps.setup.outputs.ready == 'true'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.WAVEDECK_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::Secret WAVEDECK_KEYSTORE_BASE64 is not set"; exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload.jks"
+          echo "KEYSTORE_PATH=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+
+      - name: Unit tests
+        if: steps.setup.outputs.ready == 'true'
+        run: ./gradlew :app:testDebugUnitTest --no-configuration-cache
+
+      - name: Build signed release APK
+        if: steps.setup.outputs.ready == 'true'
+        env:
+          STORE_PASSWORD: ${{ secrets.WAVEDECK_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.WAVEDECK_KEY_PASSWORD }}
+        run: ./gradlew :app:assembleRelease --no-configuration-cache
+
+      - name: Prepare release files
+        if: steps.setup.outputs.ready == 'true'
+        env:
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          mkdir -p dist
+          APK="WaveDeck-${WAVEDECK_VERSION_NAME}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "dist/$APK"
+          NOTES=$(printf '%s' "${COMMIT_MESSAGE:-Bug fixes and improvements.}" | grep -v '^Co-Authored-By:' | sed '/^[[:space:]]*$/d' | head -c 1500)
+          jq -n \
+            --argjson code "$WAVEDECK_VERSION_CODE" \
+            --arg name "$WAVEDECK_VERSION_NAME" \
+            --arg notes "$NOTES" \
+            --arg url "https://github.com/${RELEASES_REPO}/releases/download/${TAG}/${APK}" \
+            '{versionCode: $code, versionName: $name, notes: $notes, downloadUrl: $url}' \
+            > dist/update.json
+          printf '%s\n' "$NOTES" > dist/notes.md
+          cat dist/update.json
+
+      - name: Publish to releases repo
+        if: steps.setup.outputs.ready == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          repository: ${{ env.RELEASES_REPO }}
+          token: ${{ secrets.RELEASES_REPO_TOKEN }}
+          tag_name: ${{ env.TAG }}
+          name: WaveDeck ${{ env.WAVEDECK_VERSION_NAME }}
+          body_path: dist/notes.md
+          make_latest: "true"
+          files: |
+            dist/WaveDeck-${{ env.WAVEDECK_VERSION_NAME }}.apk
+            dist/update.json

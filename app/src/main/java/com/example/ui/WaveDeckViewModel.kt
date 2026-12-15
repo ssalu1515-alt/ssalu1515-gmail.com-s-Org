@@ -57,6 +57,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -192,6 +193,10 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
   private val connectionGuideSheetFlow = MutableStateFlow(false)
   private val updateSheetFlow = MutableStateFlow(false)
   private val updateResultFlow = MutableStateFlow<UpdateCheckResult>(UpdateCheckResult.Idle)
+  private val updatePromptFlow = MutableStateFlow<UpdateCheckResult.UpdateAvailable?>(null)
+
+  /** Newer release found by the automatic launch check; drives the "Update available" popup. */
+  val updatePrompt: StateFlow<UpdateCheckResult.UpdateAvailable?> = updatePromptFlow
   private val bannerMessageFlow = MutableStateFlow<String?>(null)
 
   private val radioDirectoryResultFlow = MutableStateFlow<RadioDirectoryResult>(RadioDirectoryResult.Loading)
@@ -580,6 +585,7 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
   )
 
   init {
+    autoCheckForUpdateOnLaunch()
     tracksFlow.value = builtInTracks
     val firstAudio = builtInTracks.first { !it.isVideo }
     val firstVideo = builtInTracks.first { it.isVideo }
@@ -2547,6 +2553,39 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
         currentVersionName = BuildConfig.VERSION_NAME,
       )
     }
+  }
+
+  /**
+   * Checks the public release feed once per launch. Skipped for debug builds (they are signed with
+   * a different key, so a release APK can't update them) and for Play Store installs (Play policy:
+   * those must update through Play only).
+   */
+  private fun autoCheckForUpdateOnLaunch() {
+    if (BuildConfig.DEBUG) return
+    if (AppUpdateChecker.isInstalledFromPlayStore(appContext)) return
+    viewModelScope.launch {
+      val savedFeed = prefsRepo.settingsFlow.first().updateFeedUrl
+      val result = AppUpdateChecker.checkFeedUrl(
+        feedUrl = savedFeed.ifBlank { AppUpdateChecker.DEFAULT_FEED_URL },
+        currentVersionCode = BuildConfig.VERSION_CODE,
+        currentVersionName = BuildConfig.VERSION_NAME,
+      )
+      if (result is UpdateCheckResult.UpdateAvailable && result.downloadUrl.isNotBlank()) {
+        updateResultFlow.value = result
+        updatePromptFlow.value = result
+      }
+    }
+  }
+
+  /** "Later": hide the popup until the next app launch. */
+  fun dismissUpdatePrompt() {
+    updatePromptFlow.value = null
+  }
+
+  /** "Update now": open the APK link; the browser downloads it and Android asks to install. */
+  fun startUpdateDownload(update: UpdateCheckResult.UpdateAvailable) {
+    updatePromptFlow.value = null
+    openUpdateDownloadUrl(update.downloadUrl)
   }
 
   fun openStoreForUpdate() {

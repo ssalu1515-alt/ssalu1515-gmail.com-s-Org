@@ -16,8 +16,10 @@ android {
     applicationId = "com.aistudio.wavedeck.fmxrqt"
     minSdk = 24
     targetSdk = 36
-    versionCode = 1
-    versionName = "1.0"
+    // The GitHub "Release" workflow sets these on every push so each build is a newer version.
+    // Local builds fall back to 1 / "1.0".
+    versionCode = System.getenv("WAVEDECK_VERSION_CODE")?.toIntOrNull() ?: 1
+    versionName = System.getenv("WAVEDECK_VERSION_NAME") ?: "1.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }

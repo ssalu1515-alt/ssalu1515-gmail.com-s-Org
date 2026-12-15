@@ -1,5 +1,9 @@
 package com.example
 
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.TextButton
+import com.example.data.AppUpdateChecker
 import android.Manifest
 import android.app.PictureInPictureParams
 import android.content.Intent
@@ -485,12 +489,48 @@ private fun WaveDeckApp(
 
   if (state.showUpdateSheet) {
     AppUpdateSheet(
-      savedFeedUrl = state.settings.updateFeedUrl,
+      savedFeedUrl = state.settings.updateFeedUrl.ifBlank { AppUpdateChecker.DEFAULT_FEED_URL },
       updateResult = state.updateCheckResult,
       onSaveAndCheckFeed = { viewModel.checkForUpdates(it) },
       onOpenPlayStore = { viewModel.openStoreForUpdate() },
       onOpenDownloadUrl = { viewModel.openUpdateDownloadUrl(it) },
       onDismiss = { viewModel.setShowUpdateSheet(false) },
+    )
+  }
+
+  val pendingUpdate by viewModel.updatePrompt.collectAsStateWithLifecycle()
+  pendingUpdate?.let { update ->
+    AlertDialog(
+      onDismissRequest = { viewModel.dismissUpdatePrompt() },
+      title = { Text("Update available") },
+      text = {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+          Text(
+            "WaveDeck ${update.versionName} is ready. You have ${BuildConfig.VERSION_NAME}.",
+            style = MaterialTheme.typography.bodyMedium,
+          )
+          Text(
+            update.releaseNotes,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 6,
+          )
+          Text(
+            "Tap Update now to download it, then tap Install when Android asks.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
+      },
+      confirmButton = {
+        Button(
+          onClick = { viewModel.startUpdateDownload(update) },
+          modifier = Modifier.testTag("update_prompt_update_now"),
+        ) { Text("Update now") }
+      },
+      dismissButton = {
+        TextButton(onClick = { viewModel.dismissUpdatePrompt() }) { Text("Later") }
+      },
     )
   }
 
