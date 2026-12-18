@@ -46,4 +46,11 @@ class AppUpdateFeedTest {
   fun defaultFeed_pointsAtPublicReleasesRepo() {
     assertTrue(AppUpdateChecker.DEFAULT_FEED_URL.startsWith("https://github.com/ssalu1515-alt/wavedeck-releases/"))
   }
+
+  @Test
+  fun httpDownloadUrl_isRejected() {
+    val insecure = feed.replace("https://github.com", "http://github.com")
+    val result = AppUpdateChecker.parseFeed(insecure, currentVersionCode = 1, currentVersionName = "1.0")
+    assertTrue(result is UpdateCheckResult.Error)
+  }
 }

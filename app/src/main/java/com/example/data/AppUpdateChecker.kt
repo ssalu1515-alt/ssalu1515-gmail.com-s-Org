@@ -50,6 +50,9 @@ object AppUpdateChecker {
       when {
         remoteCode <= 0 || remoteName.isEmpty() ->
           UpdateCheckResult.Error("Invalid JSON: requires versionCode and versionName.")
+        // An http:// download could be swapped on the network for a different APK.
+        downloadUrl.isNotEmpty() && !downloadUrl.startsWith("https://", ignoreCase = true) ->
+          UpdateCheckResult.Error("Update download link must use https://.")
         remoteCode > currentVersionCode ->
           UpdateCheckResult.UpdateAvailable(
             versionName = remoteName,
@@ -89,9 +92,7 @@ object AppUpdateChecker {
     currentVersionName: String,
   ): UpdateCheckResult = withContext(Dispatchers.IO) {
     val trimmed = feedUrl.trim()
-    if (!trimmed.startsWith("https://", ignoreCase = true) &&
-      !trimmed.startsWith("http://", ignoreCase = true)
-    ) {
+    if (!trimmed.startsWith("https://", ignoreCase = true)) {
       return@withContext UpdateCheckResult.Error("Enter a valid https:// update feed JSON URL.")
     }
 
@@ -133,9 +134,7 @@ object AppUpdateChecker {
 
   fun openUrlInBrowser(context: Context, rawUrl: String): Boolean {
     val trimmed = rawUrl.trim()
-    if (!trimmed.startsWith("https://", ignoreCase = true) &&
-      !trimmed.startsWith("http://", ignoreCase = true)
-    ) {
+    if (!trimmed.startsWith("https://", ignoreCase = true)) {
       return false
     }
     return try {

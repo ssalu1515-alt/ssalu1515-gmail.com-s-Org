@@ -306,7 +306,7 @@ object CloudWebPlaybackManager {
         mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
         userAgentString = if (_state.value.isDesktopMode) DESKTOP_USER_AGENT else MOBILE_USER_AGENT
         allowFileAccess = false
-        allowContentAccess = true
+        allowContentAccess = false
       }
 
       val cookieManager = CookieManager.getInstance()

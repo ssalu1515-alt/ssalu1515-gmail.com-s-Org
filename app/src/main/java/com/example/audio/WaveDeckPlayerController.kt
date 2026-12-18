@@ -234,6 +234,7 @@ class WaveDeckPlayerController(
     }
   }
 
+  @OptIn(UnstableApi::class)
   fun loadAndPlay(track: MediaTrackItem, lowLatency: Boolean, autoPlay: Boolean = true) {
     reconnectJob?.cancel()
     autoRetryCount = 0

@@ -58,6 +58,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -564,7 +565,7 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
       audioLibraryTracks = audioLib,
       videoLibraryTracks = videoLib,
     )
-  }.stateIn(
+  }.flowOn(Dispatchers.Default).stateIn(
     scope = viewModelScope,
     started = SharingStarted.WhileSubscribed(5_000),
     initialValue = WaveDeckUiState(
@@ -2623,7 +2624,17 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
     }
 
     viewModelScope.launch {
-      SecureCredentialStore.registerAccountPassword(appContext, cleanEmail, cleanPassword)
+      // Signing up again must not silently replace an existing account's password.
+      val alreadyExists = withContext(Dispatchers.Default) {
+        SecureCredentialStore.accountPasswordExists(appContext, cleanEmail)
+      }
+      if (alreadyExists) {
+        onResult(false, "An account with this email already exists. Please Sign In.")
+        return@launch
+      }
+      withContext(Dispatchers.Default) {
+        SecureCredentialStore.registerAccountPassword(appContext, cleanEmail, cleanPassword)
+      }
       val account = UserAccount(
         email = cleanEmail,
         displayName = cleanName,
@@ -2661,7 +2672,10 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
         return@launch
       }
 
-      val verified = SecureCredentialStore.verifyAccountPassword(appContext, cleanEmail, cleanPassword)
+      // PBKDF2 is deliberately slow: keep it off the main thread.
+      val verified = withContext(Dispatchers.Default) {
+        SecureCredentialStore.verifyAccountPassword(appContext, cleanEmail, cleanPassword)
+      }
       if (!verified) {
         onResult(false, "Incorrect password. Please try again.")
         return@launch

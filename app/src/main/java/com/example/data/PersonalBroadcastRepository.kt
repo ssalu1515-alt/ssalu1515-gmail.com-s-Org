@@ -29,6 +29,15 @@ object PersonalBroadcastRepository {
       )
     }
 
+    if (apiKey.isNotBlank() && !trimmed.startsWith("https://", ignoreCase = true)) {
+      return@withContext PersonalStationLiveStatus(
+        isChecking = false,
+        isReachable = false,
+        isLive = false,
+        message = "Use an https:// status URL when an API key is set, so the key is not sent unencrypted.",
+      )
+    }
+
     var conn: HttpURLConnection? = null
     try {
       val url = URL(trimmed)
