@@ -39,6 +39,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -322,23 +323,26 @@ fun CloudPlayerHost(
     }
 
     Box(modifier = webBoxModifier) {
-      // Keep the WebView mounted persistently so background audio/video never drops
-      AndroidView(
-        factory = { ctx ->
-          val wv = CloudWebPlaybackManager.getOrCreateWebView(ctx)
-          (wv.parent as? ViewGroup)?.removeView(wv)
-          wv.onVerticalScrollDirection = onVerticalScrollDirection
-          wv
-        },
-        update = { wv ->
-          wv.onVerticalScrollDirection = onVerticalScrollDirection
-        },
-        modifier = if (cloudState.customFullscreenView != null) {
-          Modifier.size(1.dp).alpha(0.01f)
-        } else {
-          Modifier.fillMaxSize().testTag("in_app_webview")
-        },
-      )
+      // Keep the WebView mounted persistently so background audio/video never drops.
+      // Keyed on the generation so a WebView recreated after a renderer crash is attached.
+      key(cloudState.webViewGeneration) {
+        AndroidView(
+          factory = { ctx ->
+            val wv = CloudWebPlaybackManager.getOrCreateWebView(ctx)
+            (wv.parent as? ViewGroup)?.removeView(wv)
+            wv.onVerticalScrollDirection = onVerticalScrollDirection
+            wv
+          },
+          update = { wv ->
+            wv.onVerticalScrollDirection = onVerticalScrollDirection
+          },
+          modifier = if (cloudState.customFullscreenView != null) {
+            Modifier.size(1.dp).alpha(0.01f)
+          } else {
+            Modifier.fillMaxSize().testTag("in_app_webview")
+          },
+        )
+      }
 
       val fullscreenView = cloudState.customFullscreenView
       if (fullscreenView != null && showFullUi) {

@@ -3,10 +3,7 @@ package com.example.audio
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap
-import android.media.AudioAttributes
-import android.media.AudioFocusRequest
-import android.media.AudioManager
-import android.os.Build
+import android.os.SystemClock
 import android.os.Handler
 import android.os.Looper
 import android.view.MotionEvent
@@ -16,6 +13,7 @@ import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
@@ -50,6 +48,8 @@ data class CloudWebSessionState(
   val isPlayerExpanded: Boolean = true,
   val backgroundPlayEnabled: Boolean = true,
   val customFullscreenView: View? = null,
+  /** Bumped whenever the WebView is recreated (e.g. after a renderer crash) so hosts re-attach it. */
+  val webViewGeneration: Int = 0,
 )
 
 /**
@@ -129,27 +129,10 @@ object CloudWebPlaybackManager {
   private var appContext: Context? = null
   private var customViewCallback: WebChromeClient.CustomViewCallback? = null
   private var userRequestedPause: Boolean = false
-  private var audioFocusRequest: AudioFocusRequest? = null
+  private var lastForegroundKey: String? = null
+  private var lastRendererRecoveryAtMs: Long = 0L
 
   var onCloudMediaStarted: (() -> Unit)? = null
-
-  private val audioFocusListener = AudioManager.OnAudioFocusChangeListener { focusChange ->
-    when (focusChange) {
-      AudioManager.AUDIOFOCUS_LOSS -> {
-        pauseMediaPlayback()
-      }
-      AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
-        if (_state.value.isMediaPlaying) {
-          pauseMediaPlayback(keepUserPauseFalse = true)
-        }
-      }
-      AudioManager.AUDIOFOCUS_GAIN -> {
-        if (!userRequestedPause && _state.value.activeService != null) {
-          resumeMediaPlayback()
-        }
-      }
-    }
-  }
 
   private val backgroundGuardScript = """
     (function() {
@@ -241,15 +224,8 @@ object CloudWebPlaybackManager {
           if (!previous) {
             onCloudMediaStarted?.invoke()
           }
-          ctx?.let {
-            requestAudioFocus(it)
-            if (_state.value.backgroundPlayEnabled) {
-              CloudMediaForegroundService.startOrUpdate(it)
-            }
-          }
-        } else if (ctx != null && _state.value.backgroundPlayEnabled && _state.value.activeService != null) {
-          CloudMediaForegroundService.startOrUpdate(ctx)
         }
+        ctx?.let { syncForegroundService(it) }
       }
     }
   }
@@ -259,9 +235,10 @@ object CloudWebPlaybackManager {
     webView?.allowBackgroundPlayback = enabled
     _state.update { it.copy(backgroundPlayEnabled = enabled) }
     if (!enabled) {
+      lastForegroundKey = null
       CloudMediaForegroundService.stop(context)
-    } else if (_state.value.activeService != null) {
-      CloudMediaForegroundService.startOrUpdate(context)
+    } else {
+      syncForegroundService(context)
     }
   }
 
@@ -296,9 +273,7 @@ object CloudWebPlaybackManager {
       wv.loadUrl(initialUrl)
     }
 
-    if (_state.value.backgroundPlayEnabled) {
-      CloudMediaForegroundService.startOrUpdate(ctx)
-    }
+    syncForegroundService(ctx)
   }
 
   fun setPlayerExpanded(expanded: Boolean) {
@@ -377,21 +352,30 @@ object CloudWebPlaybackManager {
           }
           CookieManager.getInstance().flush()
         }
+
+        override fun onRenderProcessGone(view: WebView?, detail: RenderProcessGoneDetail?): Boolean {
+          // A heavy page crashed or was killed for memory. Returning true keeps WaveDeck alive
+          // instead of letting the whole app die with the WebView renderer.
+          handleRendererGone(view)
+          return true
+        }
       }
 
       webChromeClient = object : WebChromeClient() {
         override fun onProgressChanged(view: WebView?, newProgress: Int) {
-          _state.update { it.copy(pageProgress = newProgress / 100f) }
+          // Only publish coarse steps: every state change recomposes the whole app shell.
+          val next = newProgress / 100f
+          val current = _state.value.pageProgress
+          if (newProgress >= 100 || next < current || next - current >= 0.1f) {
+            _state.update { it.copy(pageProgress = next) }
+          }
         }
 
         override fun onReceivedTitle(view: WebView?, title: String?) {
           super.onReceivedTitle(view, title)
           if (!title.isNullOrBlank()) {
             _state.update { it.copy(pageTitle = title) }
-            val currentCtx = appContext
-            if (currentCtx != null && _state.value.backgroundPlayEnabled && _state.value.activeService != null) {
-              CloudMediaForegroundService.startOrUpdate(currentCtx)
-            }
+            appContext?.let { syncForegroundService(it) }
           }
         }
 
@@ -468,18 +452,8 @@ object CloudWebPlaybackManager {
         } else if (clean == "playing") {
           userRequestedPause = false
           _state.update { it.copy(isMediaPlaying = true) }
-          appContext?.let {
-            requestAudioFocus(it)
-            if (_state.value.backgroundPlayEnabled) {
-              CloudMediaForegroundService.startOrUpdate(it)
-            }
-          }
         }
-        appContext?.let {
-          if (_state.value.backgroundPlayEnabled && _state.value.activeService != null) {
-            CloudMediaForegroundService.startOrUpdate(it)
-          }
-        }
+        appContext?.let { syncForegroundService(it) }
       }
     }
   }
@@ -491,11 +465,7 @@ object CloudWebPlaybackManager {
     _state.update { it.copy(isMediaPlaying = false) }
     mainHandler.post {
       webView?.evaluateJavascript("window.__wavedeckPauseMedia && window.__wavedeckPauseMedia()", null)
-      appContext?.let {
-        if (_state.value.backgroundPlayEnabled && _state.value.activeService != null) {
-          CloudMediaForegroundService.startOrUpdate(it)
-        }
-      }
+      appContext?.let { syncForegroundService(it) }
     }
   }
 
@@ -511,7 +481,8 @@ object CloudWebPlaybackManager {
     val current = _state.value
     if (current.activeService == null || !current.backgroundPlayEnabled) return
 
-    CloudMediaForegroundService.startOrUpdate(context)
+    // Always re-post when leaving the app so the notification is guaranteed to exist.
+    syncForegroundService(context, force = true)
     val wasPlaying = current.isMediaPlaying
     if (wasPlaying && !userRequestedPause) {
       // Re-assert visibility & resume after 300ms in case YouTube/web player tried to pause on background
@@ -537,7 +508,7 @@ object CloudWebPlaybackManager {
     val ctx = context.applicationContext
     userRequestedPause = true
     dismissCustomFullscreenView()
-    abandonAudioFocus(ctx)
+    lastForegroundKey = null
     CloudMediaForegroundService.stop(ctx)
 
     mainHandler.post {
@@ -558,38 +529,61 @@ object CloudWebPlaybackManager {
     }
   }
 
-  private fun requestAudioFocus(context: Context) {
-    val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-      val req = audioFocusRequest ?: AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
-        .setAudioAttributes(
-          AudioAttributes.Builder()
-            .setUsage(AudioAttributes.USAGE_MEDIA)
-            .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-            .build(),
-        )
-        .setAcceptsDelayedFocusGain(true)
-        .setOnAudioFocusChangeListener(audioFocusListener, mainHandler)
-        .build()
-        .also { audioFocusRequest = it }
-      audioManager.requestAudioFocus(req)
-    } else {
-      @Suppress("DEPRECATION")
-      audioManager.requestAudioFocus(
-        audioFocusListener,
-        AudioManager.STREAM_MUSIC,
-        AudioManager.AUDIOFOCUS_GAIN,
-      )
-    }
+  /**
+   * Starts or refreshes the background-playback notification only when what it shows has
+   * changed. Page events fire constantly; re-posting the foreground notification on each one
+   * made the UI stutter.
+   *
+   * Audio focus is deliberately left to the WebView: Chromium requests focus itself when a page
+   * plays media. Requesting a second focus from WaveDeck took focus away from the WebView, which
+   * paused the stream right after it started.
+   */
+  private fun syncForegroundService(context: Context, force: Boolean = false) {
+    val current = _state.value
+    val service = current.activeService
+    if (!current.backgroundPlayEnabled || service == null) return
+    val key = "${service.id}|${current.pageTitle}|${current.isMediaPlaying}"
+    if (!force && key == lastForegroundKey) return
+    lastForegroundKey = key
+    CloudMediaForegroundService.startOrUpdate(context)
   }
 
-  private fun abandonAudioFocus(context: Context) {
-    val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-      audioFocusRequest?.let { audioManager.abandonAudioFocusRequest(it) }
-    } else {
-      @Suppress("DEPRECATION")
-      audioManager.abandonAudioFocus(audioFocusListener)
+  private fun handleRendererGone(view: WebView?) {
+    val ctx = appContext
+    val current = _state.value
+    val dead = view ?: webView
+    try {
+      (dead?.parent as? ViewGroup)?.removeView(dead)
+      dead?.destroy()
+    } catch (_: Throwable) {
     }
+    if (dead === webView) webView = null
+    customViewCallback = null
+
+    val now = SystemClock.elapsedRealtime()
+    val service = current.activeService
+    val recentlyRecovered = now - lastRendererRecoveryAtMs < RENDERER_RETRY_WINDOW_MS
+    if (ctx == null || service == null || recentlyRecovered) {
+      // Crashed again straight after a recovery: close the session instead of looping.
+      lastForegroundKey = null
+      ctx?.let { CloudMediaForegroundService.stop(it) }
+      _state.update { CloudWebSessionState(backgroundPlayEnabled = it.backgroundPlayEnabled) }
+      return
+    }
+    lastRendererRecoveryAtMs = now
+    val url = current.currentUrl.ifBlank { service.webUrl }
+    val fresh = getOrCreateWebView(ctx)
+    fresh.settings.userAgentString = if (current.isDesktopMode) DESKTOP_USER_AGENT else MOBILE_USER_AGENT
+    _state.update {
+      it.copy(
+        isMediaPlaying = false,
+        customFullscreenView = null,
+        pageProgress = 0.1f,
+        webViewGeneration = it.webViewGeneration + 1,
+      )
+    }
+    fresh.loadUrl(url)
   }
+
+  private const val RENDERER_RETRY_WINDOW_MS = 30_000L
 }
