@@ -359,7 +359,12 @@ private fun WaveDeckApp(
   val scrollThresholdPx = with(LocalDensity.current) { 18.dp.toPx() }
 
   LaunchedEffect(currentRoute, cloudState.isPlayerExpanded, cloudState.activeService?.id) {
-    isBottomBarVisible = true
+    // An open cloud app gets the whole screen: start with the bottom bar hidden.
+    // Scrolling the page up brings it back; minimize or Back restores it too.
+    val cloudAppOpen = currentRoute == ROUTE_STREAMING_HUB &&
+      cloudState.activeService != null &&
+      cloudState.isPlayerExpanded
+    isBottomBarVisible = !cloudAppOpen
     accumulatedScrollDelta = 0f
   }
 
