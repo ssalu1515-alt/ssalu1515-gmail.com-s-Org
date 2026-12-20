@@ -60,3 +60,15 @@ CONVEX_URL=https://<name>.convex.cloud
 
 For GitHub release builds, add the same two values as Actions secrets named
 `CLERK_PUBLISHABLE_KEY` and `CONVEX_URL`.
+
+## Current setup (done)
+
+- Clerk application: "My Application" (development instance `enabling-tetra-9594.clerk.accounts.dev`).
+  Android app `com.aistudio.wavedeck.fmxrqt` registered with the debug and release SHA-256 fingerprints.
+  Session token claim `aud: "convex"` added (what Clerk's Convex integration does).
+- Google sign-in uses Clerk's shared development credentials through the browser flow
+  (`CLERK_GOOGLE_ONE_TAP=false`). Native popup and "WaveDeck" branding on Google's page need your
+  own Google Cloud OAuth clients set in Clerk.
+- Convex project `wavedeck`, dev deployment `kindhearted-ocelot-935`
+  (`https://kindhearted-ocelot-935.convex.cloud`), with `CLERK_JWT_ISSUER_DOMAIN` set.
+  Push backend changes with `npx convex dev --once`.
