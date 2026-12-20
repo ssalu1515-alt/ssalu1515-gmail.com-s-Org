@@ -103,12 +103,12 @@ class CloudMediaForegroundService : Service() {
 
   private fun buildNotification(): Notification {
     val state = CloudWebPlaybackManager.state.value
-    val serviceName = state.activeService?.name ?: this.getString(R.string.cloud_stream)
+    val serviceName = state.activeService?.name ?: com.example.ui.localization.AppLocale.localized(this).getString(R.string.cloud_stream)
     val titleText = state.pageTitle.ifBlank { serviceName }
     val statusText = if (state.isMediaPlaying) {
-      this.getString(R.string.background_audio_video_active, serviceName)
+      com.example.ui.localization.AppLocale.localized(this).getString(R.string.background_audio_video_active, serviceName)
     } else {
-      this.getString(R.string.session_ready_in_background, serviceName)
+      com.example.ui.localization.AppLocale.localized(this).getString(R.string.session_ready_in_background, serviceName)
     }
 
     val openIntent = Intent(this, MainActivity::class.java).apply {
@@ -142,7 +142,7 @@ class CloudMediaForegroundService : Service() {
       PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 
-    val playPauseLabel = if (state.isMediaPlaying) this.getString(R.string.pause) else this.getString(R.string.play)
+    val playPauseLabel = if (state.isMediaPlaying) com.example.ui.localization.AppLocale.localized(this).getString(R.string.pause) else com.example.ui.localization.AppLocale.localized(this).getString(R.string.play)
     val playPauseIcon = if (state.isMediaPlaying) {
       android.R.drawable.ic_media_pause
     } else {
@@ -161,7 +161,7 @@ class CloudMediaForegroundService : Service() {
       .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
       .setContentIntent(openPendingIntent)
       .addAction(playPauseIcon, playPauseLabel, togglePendingIntent)
-      .addAction(android.R.drawable.ic_menu_close_clear_cancel, this.getString(R.string.stop), stopPendingIntent)
+      .addAction(android.R.drawable.ic_menu_close_clear_cancel, com.example.ui.localization.AppLocale.localized(this).getString(R.string.stop), stopPendingIntent)
       .build()
   }
 
@@ -172,10 +172,10 @@ class CloudMediaForegroundService : Service() {
       if (existing == null) {
         val channel = NotificationChannel(
           CHANNEL_ID,
-          this.getString(R.string.cloud_streaming_background_playback),
+          com.example.ui.localization.AppLocale.localized(this).getString(R.string.cloud_streaming_background_playback),
           NotificationManager.IMPORTANCE_LOW,
         ).apply {
-          description = this@CloudMediaForegroundService.getString(R.string.keeps_youtube_spotify_soundcloud_apple_music)
+          description = com.example.ui.localization.AppLocale.localized(this@CloudMediaForegroundService).getString(R.string.keeps_youtube_spotify_soundcloud_apple_music)
           setShowBadge(false)
         }
         manager.createNotificationChannel(channel)

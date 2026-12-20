@@ -281,6 +281,8 @@ class MainActivity : ComponentActivity() {
       }
 
       val strings = AppLocalization.current()
+      val shownLanguage = AppLocale.current(this@MainActivity).code
+      LaunchedEffect(shownLanguage) { viewModel.onLanguageShown(shownLanguage) }
       // Right-to-left layout comes from the app locale (supportsRtl), so Arabic mirrors automatically.
       // Carry over an Arabic choice saved by older versions, unless a language was picked since.
       LaunchedEffect(state.settings.language) {

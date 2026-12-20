@@ -209,7 +209,7 @@ class WaveDeckPlayerController(
             isBuffering = true,
             isReconnecting = true,
             reconnectAttempt = attempt,
-            errorMessage = context.getString(R.string.reconnecting_stream),
+            errorMessage = com.example.ui.localization.AppLocale.localized(context).getString(R.string.reconnecting_stream),
           )
         }
         reconnectJob?.cancel()
@@ -228,7 +228,7 @@ class WaveDeckPlayerController(
             isPlaying = false,
             isBuffering = false,
             isReconnecting = false,
-            errorMessage = error.localizedMessage ?: context.getString(R.string.unable_to_play_this_media_source),
+            errorMessage = error.localizedMessage ?: com.example.ui.localization.AppLocale.localized(context).getString(R.string.unable_to_play_this_media_source),
           )
         }
       }

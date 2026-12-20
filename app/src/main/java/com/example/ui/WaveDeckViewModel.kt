@@ -164,6 +164,10 @@ data class WaveDeckUiState(
 class WaveDeckViewModel(application: Application) : AndroidViewModel(application) {
 
   private val appContext = application.applicationContext
+
+  /** Context for user-facing text, in the app's current language. */
+  private val text: android.content.Context
+    get() = com.example.ui.localization.AppLocale.localized(appContext)
   private val prefsRepo = WaveDeckPreferencesRepository(appContext)
   private val eqEngine = EqualizerEngine()
 
@@ -614,7 +618,7 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
     unregisterRouteListener = HardwareDiagnosticsHelper.registerRouteListener(appContext) { updated ->
       diagnosticsFlow.value = updated
       viewModelScope.launch(Dispatchers.Default) {
-        compatibilityReportFlow.value = HardwareDiagnosticsHelper.buildCompatibilityReport(appContext)
+        compatibilityReportFlow.value = HardwareDiagnosticsHelper.buildCompatibilityReport(text)
       }
       applyDspAndHeadroom(latestSettings, updated)
     }
@@ -632,8 +636,8 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
         autoPlay = false,
       )
       val diagAndReport = withContext(Dispatchers.Default) {
-        val diag = HardwareDiagnosticsHelper.inspect(appContext)
-        val report = HardwareDiagnosticsHelper.buildCompatibilityReport(appContext)
+        val diag = HardwareDiagnosticsHelper.inspect(text)
+        val report = HardwareDiagnosticsHelper.buildCompatibilityReport(text)
         val secret = SecureCredentialStore.readSecret(appContext, "personal_broadcast_api_key")
         Triple(diag, report, secret)
       }
@@ -903,7 +907,7 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
       deviceVideoTracksFlow.value = result.videoTracks
       rebuildTrackList()
       if (showBanner) {
-        bannerMessageFlow.value = appContext.getString(R.string.mobile_scan_complete_songs_videos_found, result.audioTracks.size.toString(), result.videoTracks.size.toString())
+        bannerMessageFlow.value = text.getString(R.string.mobile_scan_complete_songs_videos_found, result.audioTracks.size.toString(), result.videoTracks.size.toString())
       }
     }
   }
@@ -928,7 +932,7 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
       deviceAudioTracksFlow.value = result.audioTracks
       deviceVideoTracksFlow.value = result.videoTracks
       rebuildTrackList()
-      bannerMessageFlow.value = appContext.getString(R.string.folder_synced_mobile_songs_mobile_videos, result.audioTracks.size.toString(), result.videoTracks.size.toString())
+      bannerMessageFlow.value = text.getString(R.string.folder_synced_mobile_songs_mobile_videos, result.audioTracks.size.toString(), result.videoTracks.size.toString())
     }
   }
 
@@ -946,7 +950,7 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
         uriString = uri.toString(),
         isVideo = isVideo,
         title = uri.lastPathSegment?.substringAfterLast('/')?.substringBeforeLast('.')
-          ?: if (isVideo) appContext.getString(R.string.mobile_video, index + 1) else appContext.getString(R.string.mobile_audio, index + 1),
+          ?: if (isVideo) text.getString(R.string.mobile_video, index + 1) else text.getString(R.string.mobile_audio, index + 1),
         addedAtMs = now + index,
       )
     }
@@ -974,16 +978,28 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
       if (addedTarget != null) {
         selectTrack(addedTarget, autoPlay = true)
       }
-      bannerMessageFlow.value = appContext.getString(if (isVideo) R.string.added_videos_from_mobile else R.string.added_audio_from_mobile, uris.size.toString())
+      bannerMessageFlow.value = text.getString(if (isVideo) R.string.added_videos_from_mobile else R.string.added_audio_from_mobile, uris.size.toString())
     }
   }
 
   fun getPlayer(): ExoPlayer = playerController.getOrCreatePlayer(latestSettings.lowLatencyMode)
 
+  private var shownLanguage: String? = null
+
+  /** The activity reports its language; after a switch, rebuild texts the view model keeps. */
+  fun onLanguageShown(language: String) {
+    val previous = shownLanguage
+    shownLanguage = language
+    if (previous != null && previous != language) {
+      refreshDiagnostics()
+      refreshDeviceMedia(showBanner = false)
+    }
+  }
+
   fun refreshDiagnostics() {
-    val updated = HardwareDiagnosticsHelper.inspect(appContext)
+    val updated = HardwareDiagnosticsHelper.inspect(text)
     diagnosticsFlow.value = updated
-    compatibilityReportFlow.value = HardwareDiagnosticsHelper.buildCompatibilityReport(appContext)
+    compatibilityReportFlow.value = HardwareDiagnosticsHelper.buildCompatibilityReport(text)
     applyDspAndHeadroom(latestSettings, updated)
   }
 
@@ -1155,7 +1171,7 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
 
   fun playRadioStation(station: RadioStation) {
     if (!SecureCredentialStore.isValidStreamUrl(station.streamUrl)) {
-      bannerMessageFlow.value = appContext.getString(R.string.invalid_radio_stream_url)
+      bannerMessageFlow.value = text.getString(R.string.invalid_radio_stream_url)
       return
     }
     activeRadioStationFlow.value = station
@@ -1189,20 +1205,20 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
   }
 
   fun shareRadioStation(station: RadioStation) {
-    val shareText = appContext.getString(R.string.listen_to_on_wavedeck, station.name, station.country, station.streamUrl)
+    val shareText = text.getString(R.string.listen_to_on_wavedeck, station.name, station.country, station.streamUrl)
     val intent = Intent(Intent.ACTION_SEND).apply {
       type = "text/plain"
       putExtra(Intent.EXTRA_SUBJECT, station.name)
       putExtra(Intent.EXTRA_TEXT, shareText)
       addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }
-    val chooser = Intent.createChooser(intent, appContext.getString(R.string.share_radio_station)).apply {
+    val chooser = Intent.createChooser(intent, text.getString(R.string.share_radio_station)).apply {
       addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }
     try {
       appContext.startActivity(chooser)
     } catch (_: Throwable) {
-      bannerMessageFlow.value = appContext.getString(R.string.no_share_app_available)
+      bannerMessageFlow.value = text.getString(R.string.no_share_app_available)
     }
   }
 
@@ -1210,7 +1226,7 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
     val updated = latestSettings.brokenStationIds + station.stationUuid
     viewModelScope.launch {
       prefsRepo.saveBrokenStationIds(updated)
-      bannerMessageFlow.value = appContext.getString(R.string.flagged_as_broken_and_hid_it, station.name)
+      bannerMessageFlow.value = text.getString(R.string.flagged_as_broken_and_hid_it, station.name)
     }
   }
 
@@ -1221,7 +1237,7 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
     personalApiKeyFlow.value = apiKey
     viewModelScope.launch {
       prefsRepo.savePersonalStation(config)
-      bannerMessageFlow.value = appContext.getString(R.string.saved_personal_24_7_station_settings)
+      bannerMessageFlow.value = text.getString(R.string.saved_personal_24_7_station_settings)
     }
   }
 
@@ -1231,7 +1247,7 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
     viewModelScope.launch {
       personalStatusFlow.value = personalStatusFlow.value.copy(
         isChecking = true,
-        message = appContext.getString(R.string.checking_server, cfg.serverType.label),
+        message = text.getString(R.string.checking_server, cfg.serverType.label),
       )
       personalStatusFlow.value = PersonalBroadcastRepository.checkLiveStatus(
         serverType = cfg.serverType,
@@ -1249,10 +1265,10 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
     }
     val station = RadioStation(
       stationUuid = "personal_station",
-      name = cfg.stationName.ifBlank { appContext.getString(R.string.my_24_7_station) },
-      country = if (cfg.isPublic) appContext.getString(R.string.public_broadcast) else appContext.getString(R.string.private_stream),
+      name = cfg.stationName.ifBlank { text.getString(R.string.my_24_7_station) },
+      country = if (cfg.isPublic) text.getString(R.string.public_broadcast) else text.getString(R.string.private_stream),
       countryCode = "",
-      language = appContext.getString(R.string.personal),
+      language = text.getString(R.string.personal),
       tags = cfg.genre,
       streamUrl = cfg.streamUrl,
       codec = "MP3",
@@ -1400,13 +1416,13 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
 
   private fun playFmStationOnFrequency(station: RadioStation, frequencyMhz: Double) {
     if (!SecureCredentialStore.isValidStreamUrl(station.streamUrl)) {
-      bannerMessageFlow.value = appContext.getString(R.string.invalid_fm_radio_stream_url)
+      bannerMessageFlow.value = text.getString(R.string.invalid_fm_radio_stream_url)
       return
     }
     consecutiveFmFailovers = 0
     activeRadioStationFlow.value = station
     val track = station.toMediaTrackItem().copy(
-      subtitle = "${formatFreq(frequencyMhz)} MHz FM · ${station.country.ifBlank { appContext.getString(R.string.tuner_audio_source_label_live_fm) }}",
+      subtitle = "${formatFreq(frequencyMhz)} MHz FM · ${station.country.ifBlank { text.getString(R.string.tuner_audio_source_label_live_fm) }}",
     )
     customStreamTracksFlow.update { current ->
       val withoutOld = current.filterNot { it.id == track.id }
@@ -1467,9 +1483,9 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
           val fallbackAudio = uiState.value.activeAudioTrack
           if (fallbackAudio != null) {
             selectTrack(fallbackAudio, autoPlay = true)
-            bannerMessageFlow.value = appContext.getString(R.string.offline_playing_on_mhz, fallbackAudio.title, formatFreq(frequencyMhz))
+            bannerMessageFlow.value = text.getString(R.string.offline_playing_on_mhz, fallbackAudio.title, formatFreq(frequencyMhz))
           } else {
-            bannerMessageFlow.value = appContext.getString(R.string.no_internet_connection_to_stream_live)
+            bannerMessageFlow.value = text.getString(R.string.no_internet_connection_to_stream_live)
           }
         }
       }
@@ -1477,7 +1493,7 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
       val fallbackAudio = uiState.value.activeAudioTrack
       if (fallbackAudio != null) {
         selectTrack(fallbackAudio, autoPlay = true)
-        bannerMessageFlow.value = appContext.getString(R.string.offline_playing_on_mhz, fallbackAudio.title, formatFreq(frequencyMhz))
+        bannerMessageFlow.value = text.getString(R.string.offline_playing_on_mhz, fallbackAudio.title, formatFreq(frequencyMhz))
       }
     }
   }
@@ -1597,7 +1613,7 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
     val next = candidates.firstOrNull { kotlin.math.abs(it - current) > 0.25 && it > current }
       ?: candidates.first()
     setFrequency(next)
-    bannerMessageFlow.value = appContext.getString(R.string.tuned_to_mhz_clear_slot, formatFreq(next))
+    bannerMessageFlow.value = text.getString(R.string.tuned_to_mhz_clear_slot, formatFreq(next))
   }
 
   fun loadSaudiArabiaPresets() {
@@ -1622,7 +1638,7 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
         poolOverride = stations,
         allowFetchIfEmpty = false,
       )
-      bannerMessageFlow.value = appContext.getString(R.string.loaded_saudi_arabia_fm_stations_tuned)
+      bannerMessageFlow.value = text.getString(R.string.loaded_saudi_arabia_fm_stations_tuned)
     }
   }
 
@@ -1659,7 +1675,7 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
     }
     viewModelScope.launch {
       prefsRepo.savePresets(updated)
-      bannerMessageFlow.value = appContext.getString(R.string.saved_mhz_to_preset, formatFreq(currentFreq), (slotIndex + 1).toString())
+      bannerMessageFlow.value = text.getString(R.string.saved_mhz_to_preset, formatFreq(currentFreq), (slotIndex + 1).toString())
     }
   }
 
@@ -1710,7 +1726,7 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
           sleepTimerMinutesFlow.value = if (remaining > 0) remaining else null
         }
         playerController.pause()
-        bannerMessageFlow.value = appContext.getString(R.string.sleep_timer_finished_playback_paused)
+        bannerMessageFlow.value = text.getString(R.string.sleep_timer_finished_playback_paused)
       }
     }
   }
@@ -1789,15 +1805,15 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
     }
     val item = MediaTrackItem(
       id = UUID.randomUUID().toString(),
-      title = Uri.parse(trimmed).lastPathSegment?.takeIf { it.isNotBlank() } ?: appContext.getString(R.string.network_stream),
+      title = Uri.parse(trimmed).lastPathSegment?.takeIf { it.isNotBlank() } ?: text.getString(R.string.network_stream),
       subtitle = trimmed,
       uriString = trimmed,
       isVideo = isVideo,
       isLiveRadio = !isVideo,
-      artist = appContext.getString(R.string.live_stream),
-      album = appContext.getString(R.string.network_url),
-      genre = if (isVideo) appContext.getString(R.string.video_stream) else appContext.getString(R.string.audio_stream),
-      durationLabel = appContext.getString(R.string.live),
+      artist = text.getString(R.string.live_stream),
+      album = text.getString(R.string.network_url),
+      genre = if (isVideo) text.getString(R.string.video_stream) else text.getString(R.string.audio_stream),
+      durationLabel = text.getString(R.string.live),
       artworkResId = R.drawable.img_deck_hero,
     )
     customStreamTracksFlow.update { current -> listOf(item) + current }
@@ -1965,9 +1981,9 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
       prefsRepo.saveLowLatencyMode(next)
       playerController.getOrCreatePlayer(next)
       bannerMessageFlow.value = if (next) {
-        appContext.getString(R.string.low_latency_buffer_250_ms_active)
+        text.getString(R.string.low_latency_buffer_250_ms_active)
       } else {
-        appContext.getString(R.string.standard_media_buffering_active)
+        text.getString(R.string.standard_media_buffering_active)
       }
     }
   }
@@ -2069,7 +2085,7 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
    */
   fun saveCustomNamedPreset(name: String) {
     val presets = latestSettings.customEqPresets
-    val trimmedName = name.trim().ifBlank { CustomEqPresetOps.uniqueName(presets, appContext.getString(R.string.custom_preset)) }
+    val trimmedName = name.trim().ifBlank { CustomEqPresetOps.uniqueName(presets, text.getString(R.string.custom_preset)) }
     val existingSameName = CustomEqPresetOps.findByName(presets, trimmedName)
     if (existingSameName != null) {
       updateCustomEqPreset(existingSameName.id, existingSameName.name, overwriteWithCurrentSettings = true)
@@ -2079,7 +2095,7 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
     activeCustomEqPresetIdFlow.value = newPreset.id
     viewModelScope.launch {
       prefsRepo.upsertCustomEqPreset(newPreset, makeActive = true)
-      bannerMessageFlow.value = appContext.getString(R.string.saved_custom_preset, trimmedName)
+      bannerMessageFlow.value = text.getString(R.string.saved_custom_preset, trimmedName)
     }
   }
 
@@ -2091,7 +2107,7 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
     activeCustomEqPresetIdFlow.value = newPreset.id
     viewModelScope.launch {
       prefsRepo.upsertCustomEqPreset(newPreset, makeActive = true)
-      bannerMessageFlow.value = appContext.getString(R.string.saved_new_preset, uniqueName)
+      bannerMessageFlow.value = text.getString(R.string.saved_new_preset, uniqueName)
     }
   }
 
@@ -2115,13 +2131,13 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
     viewModelScope.launch {
       if (overwriteWithCurrentSettings) {
         prefsRepo.upsertCustomEqPreset(updatedPreset, makeActive = true)
-        bannerMessageFlow.value = appContext.getString(R.string.saved_changes_to, finalName)
+        bannerMessageFlow.value = text.getString(R.string.saved_changes_to, finalName)
       } else {
         prefsRepo.upsertCustomEqPreset(updatedPreset, makeActive = false)
         bannerMessageFlow.value = if (finalName != requested) {
-          appContext.getString(R.string.renamed_to_that_name_was_already, finalName)
+          text.getString(R.string.renamed_to_that_name_was_already, finalName)
         } else {
-          appContext.getString(R.string.renamed_preset_to, finalName)
+          text.getString(R.string.renamed_preset_to, finalName)
         }
       }
     }
@@ -2136,7 +2152,7 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
         return
       }
     }
-    saveCustomPresetAsCopy(appContext.getString(R.string.custom_preset))
+    saveCustomPresetAsCopy(text.getString(R.string.custom_preset))
   }
 
   fun applyCustomEqPreset(preset: CustomEqPreset) {
@@ -2164,7 +2180,7 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
       prefsRepo.saveVirtualizerStrength(preset.virtualizerStrength)
       prefsRepo.saveWarmthBoostPct(preset.warmthBoost)
       prefsRepo.saveClarityBoostPct(preset.clarityBoost)
-      bannerMessageFlow.value = appContext.getString(R.string.loaded_preset, preset.name)
+      bannerMessageFlow.value = text.getString(R.string.loaded_preset, preset.name)
     }
   }
 
@@ -2175,7 +2191,7 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
     }
     viewModelScope.launch {
       prefsRepo.deleteCustomEqPreset(id)
-      bannerMessageFlow.value = if (name != null) appContext.getString(R.string.deleted_preset, name) else appContext.getString(R.string.deleted_custom_preset)
+      bannerMessageFlow.value = if (name != null) text.getString(R.string.deleted_preset, name) else text.getString(R.string.deleted_custom_preset)
     }
   }
 
@@ -2237,7 +2253,7 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
     applyCurrentDspOverrides(speakerProfile = profile)
     viewModelScope.launch {
       prefsRepo.saveSpeakerProfile(profile)
-      bannerMessageFlow.value = appContext.getString(R.string.tuning_active, appContext.getString(profile.labelRes))
+      bannerMessageFlow.value = text.getString(R.string.tuning_active, text.getString(profile.labelRes))
     }
   }
 
@@ -2251,9 +2267,9 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
     viewModelScope.launch {
       prefsRepo.saveBassGuardEnabled(next)
       bannerMessageFlow.value = if (next) {
-        appContext.getString(R.string.anti_clip_bass_guard_on_protects)
+        text.getString(R.string.anti_clip_bass_guard_on_protects)
       } else {
-        appContext.getString(R.string.anti_clip_bass_guard_off_uncapped)
+        text.getString(R.string.anti_clip_bass_guard_off_uncapped)
       }
     }
   }
@@ -2281,7 +2297,7 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
         targetLoudness = 350
         targetAntiWhine = false
         targetBassGuard = true
-        message = appContext.getString(R.string.old_low_speaker_boost_active_clean)
+        message = text.getString(R.string.old_low_speaker_boost_active_clean)
       }
       QuickSoundMode.DEEP_BASS_CLEAN -> {
         targetPreset = EqPreset.DEEP_BASS
@@ -2293,7 +2309,7 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
         targetLoudness = if (diagnosticsFlow.value.isExternalCarRoute) 0 else 250
         targetAntiWhine = diagnosticsFlow.value.isExternalCarRoute
         targetBassGuard = true
-        message = appContext.getString(R.string.deep_bass_clean_active_heavy_chest)
+        message = text.getString(R.string.deep_bass_clean_active_heavy_chest)
       }
       QuickSoundMode.HIFI_CRISP -> {
         targetPreset = EqPreset.HIFI_STUDIO
@@ -2305,7 +2321,7 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
         targetLoudness = 0
         targetAntiWhine = false
         targetBassGuard = true
-        message = appContext.getString(R.string.hi_fi_studio_crisp_active_wide)
+        message = text.getString(R.string.hi_fi_studio_crisp_active_wide)
       }
       QuickSoundMode.CAR_CLEAN_SAFE -> {
         targetPreset = EqPreset.CAR_CLEAN
@@ -2317,7 +2333,7 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
         targetLoudness = 0
         targetAntiWhine = true
         targetBassGuard = true
-        message = appContext.getString(R.string.car_clean_safe_active_zero_aux)
+        message = text.getString(R.string.car_clean_safe_active_zero_aux)
       }
     }
 
@@ -2402,9 +2418,9 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
         prefsRepo.saveLoudnessGain(0)
       }
       bannerMessageFlow.value = if (next) {
-        appContext.getString(R.string.car_anti_whine_active_82_headroom)
+        text.getString(R.string.car_anti_whine_active_82_headroom)
       } else {
-        appContext.getString(R.string.car_anti_whine_disabled_full_gain)
+        text.getString(R.string.car_anti_whine_disabled_full_gain)
       }
     }
   }
@@ -2464,7 +2480,7 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
       cloudSyncReady = false
       prefsRepo.clearAllUserData()
       personalApiKeyFlow.value = ""
-      bannerMessageFlow.value = appContext.getString(R.string.cleared_saved_stations_presets_and_encrypted)
+      bannerMessageFlow.value = text.getString(R.string.cleared_saved_stations_presets_and_encrypted)
     }
   }
 
@@ -2473,9 +2489,9 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
     viewModelScope.launch {
       prefsRepo.saveKeepScreenAwake(next)
       bannerMessageFlow.value = if (next) {
-        appContext.getString(R.string.screen_will_stay_awake_while_driving)
+        text.getString(R.string.screen_will_stay_awake_while_driving)
       } else {
-        appContext.getString(R.string.normal_screen_timeout_restored)
+        text.getString(R.string.normal_screen_timeout_restored)
       }
     }
   }
@@ -2532,9 +2548,9 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
       prefsRepo.saveLoudnessGain(targetLoudness)
       prefsRepo.saveAntiWhineEnabled(targetAntiWhine)
       bannerMessageFlow.value = if (isCarExternal) {
-        appContext.getString(R.string.car_clean_eq_active_anti_whine)
+        text.getString(R.string.car_clean_eq_active_anti_whine)
       } else {
-        appContext.getString(R.string.speaker_cabin_boost_active_6_5)
+        text.getString(R.string.speaker_cabin_boost_active_6_5)
       }
     }
   }
@@ -2619,7 +2635,7 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
     }
     val opened = AppUpdateChecker.openUrlInBrowser(appContext, url)
     if (!opened) {
-      bannerMessageFlow.value = appContext.getString(R.string.unable_to_open_update_link_in)
+      bannerMessageFlow.value = text.getString(R.string.unable_to_open_update_link_in)
     }
   }
 
@@ -2630,8 +2646,8 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
   fun signInWithGoogle(onResult: (Boolean, String) -> Unit) {
     viewModelScope.launch {
       WaveDeckCloud.signInWithGoogle()
-        .onSuccess { onResult(true, appContext.getString(R.string.signed_in_with_google)) }
-        .onFailure { onResult(false, it.message ?: appContext.getString(R.string.google_sign_in_failed)) }
+        .onSuccess { onResult(true, text.getString(R.string.signed_in_with_google)) }
+        .onFailure { onResult(false, it.message ?: text.getString(R.string.google_sign_in_failed)) }
     }
   }
 
@@ -2642,10 +2658,10 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
       WaveDeckCloud.deleteAccount()
         .onSuccess {
           prefsRepo.saveUserAccount(UserAccount())
-          bannerMessageFlow.value = appContext.getString(R.string.your_wavedeck_account_and_cloud_backup)
-          onResult(true, appContext.getString(R.string.account_deleted))
+          bannerMessageFlow.value = text.getString(R.string.your_wavedeck_account_and_cloud_backup)
+          onResult(true, text.getString(R.string.account_deleted))
         }
-        .onFailure { onResult(false, it.message ?: appContext.getString(R.string.account_deletion_failed)) }
+        .onFailure { onResult(false, it.message ?: text.getString(R.string.account_deletion_failed)) }
     }
   }
 
@@ -2653,8 +2669,8 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
     viewModelScope.launch {
       cloudSyncReady = false
       WaveDeckCloud.signOut()
-        .onSuccess { bannerMessageFlow.value = appContext.getString(R.string.signed_out_of_wavedeck) }
-        .onFailure { bannerMessageFlow.value = it.message ?: appContext.getString(R.string.sign_out_failed) }
+        .onSuccess { bannerMessageFlow.value = text.getString(R.string.signed_out_of_wavedeck) }
+        .onFailure { bannerMessageFlow.value = it.message ?: text.getString(R.string.sign_out_failed) }
     }
   }
 
@@ -2735,10 +2751,10 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
       cloudSyncReady = true
       val restored = merged.size - local.size
       if (restored > 0) {
-        bannerMessageFlow.value = appContext.resources.getQuantityString(R.plurals.restored_eq_presets, restored, restored.toString())
+        bannerMessageFlow.value = text.resources.getQuantityString(R.plurals.restored_eq_presets, restored, restored.toString())
       }
     } catch (t: Throwable) {
-      bannerMessageFlow.value = appContext.getString(R.string.cloud_unreachable, t.message ?: appContext.getString(R.string.network_error))
+      bannerMessageFlow.value = text.getString(R.string.cloud_unreachable, t.message ?: text.getString(R.string.network_error))
     }
   }
 
@@ -2748,9 +2764,9 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
       prefsRepo.saveCloudBackgroundPlay(next)
       CloudWebPlaybackManager.setBackgroundPlayEnabled(appContext, next)
       bannerMessageFlow.value = if (next) {
-        appContext.getString(R.string.background_audio_video_enabled_for_all)
+        text.getString(R.string.background_audio_video_enabled_for_all)
       } else {
-        appContext.getString(R.string.cloud_background_playback_disabled)
+        text.getString(R.string.cloud_background_playback_disabled)
       }
     }
   }
@@ -2760,9 +2776,9 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
     viewModelScope.launch {
       prefsRepo.saveCloudAutoPip(next)
       bannerMessageFlow.value = if (next) {
-        appContext.getString(R.string.auto_picture_in_picture_enabled_when)
+        text.getString(R.string.auto_picture_in_picture_enabled_when)
       } else {
-        appContext.getString(R.string.auto_picture_in_picture_disabled_pure)
+        text.getString(R.string.auto_picture_in_picture_disabled_pure)
       }
     }
   }
@@ -2782,7 +2798,7 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
       }
     }
     if (cleanName.length < 2) {
-      onResult(false, appContext.getString(R.string.app_name_must_be_at_least))
+      onResult(false, text.getString(R.string.app_name_must_be_at_least))
       return
     }
     if (!SecureCredentialStore.isValidStreamUrl(normalizedUrl)) {
@@ -2793,14 +2809,14 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
       id = "custom_${UUID.randomUUID().toString().take(8)}",
       name = cleanName,
       url = normalizedUrl,
-      category = appContext.getString(R.string.added_cloud_app),
+      category = text.getString(R.string.added_cloud_app),
       defaultDesktopMode = defaultDesktopMode,
     )
     val updated = latestSettings.customCloudApps + item
     viewModelScope.launch {
       prefsRepo.saveCustomCloudApps(updated)
-      bannerMessageFlow.value = appContext.getString(R.string.added_to_cloud_hub_with_background, cleanName)
-      onResult(true, appContext.getString(R.string.added, cleanName))
+      bannerMessageFlow.value = text.getString(R.string.added_to_cloud_hub_with_background, cleanName)
+      onResult(true, text.getString(R.string.added, cleanName))
     }
   }
 
@@ -2808,7 +2824,7 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
     val updated = latestSettings.customCloudApps.filterNot { it.id == id }
     viewModelScope.launch {
       prefsRepo.saveCustomCloudApps(updated)
-      bannerMessageFlow.value = appContext.getString(R.string.removed_custom_cloud_app)
+      bannerMessageFlow.value = text.getString(R.string.removed_custom_cloud_app)
     }
   }
 

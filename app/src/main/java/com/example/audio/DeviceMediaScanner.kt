@@ -95,7 +95,7 @@ object DeviceMediaScanner {
     linkedFolderUris: Set<String>,
     pickedEntries: List<PickedMediaEntry>,
   ): DeviceMediaScanResult {
-    labelContext = context.applicationContext
+    labelContext = com.example.ui.localization.AppLocale.localized(context)
     val resolver = context.contentResolver
     val audioResult = mutableListOf<MediaTrackItem>()
     val videoResult = mutableListOf<MediaTrackItem>()

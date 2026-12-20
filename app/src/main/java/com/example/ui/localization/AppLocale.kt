@@ -57,6 +57,30 @@ object AppLocale {
     activity.recreate()
   }
 
+  @Volatile private var cached: Pair<String, Context>? = null
+
+  /**
+   * A context whose resources use the app's chosen language. Use it for text built outside
+   * activities (view model messages, services, scanners): the application context can keep the
+   * language the process started with after the user switches languages.
+   */
+  fun localized(context: Context): Context {
+    val app = context.applicationContext ?: context
+    val tag = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+      app.getSystemService(LocaleManager::class.java).applicationLocales.toLanguageTags()
+    } else {
+      app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, null).orEmpty()
+    }
+    if (tag.isEmpty()) return app
+    cached?.let { (t, ctx) -> if (t == tag) return ctx }
+    val locale = Locale.forLanguageTag(tag.substringBefore(','))
+    val config = Configuration(app.resources.configuration).apply {
+      setLocale(locale)
+      setLayoutDirection(locale)
+    }
+    return app.createConfigurationContext(config).also { cached = tag to it }
+  }
+
   /** Below Android 13, apply the saved language to [base]. Call from attachBaseContext. */
   fun wrap(base: Context): Context {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) return base

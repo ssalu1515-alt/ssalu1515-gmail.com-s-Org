@@ -62,7 +62,7 @@ object WaveDeckCloud {
   fun initialize(app: Application) {
     appRef = app
     if (!isClerkConfigured) {
-      _initError.value = appRef.getString(R.string.sign_in_is_not_set_up_2)
+      _initError.value = com.example.ui.localization.AppLocale.localized(appRef).getString(R.string.sign_in_is_not_set_up_2)
       return
     }
     try {
@@ -72,7 +72,7 @@ object WaveDeckCloud {
         convex = createClerkConvexClient(BuildConfig.CONVEX_URL.trim(), app)
       }
     } catch (t: Throwable) {
-      _initError.value = appRef.getString(R.string.sign_in_failed_to_start, t.message ?: t.javaClass.simpleName)
+      _initError.value = com.example.ui.localization.AppLocale.localized(appRef).getString(R.string.sign_in_failed_to_start, t.message ?: t.javaClass.simpleName)
     }
   }
 
@@ -99,7 +99,7 @@ object WaveDeckCloud {
   /** Opens Google's account picker and signs in (or signs up) through Clerk. */
   suspend fun signInWithGoogle(): Result<Unit> {
     if (!isClerkConfigured || _initError.value != null) {
-      return Result.failure(IllegalStateException(_initError.value ?: appRef.getString(R.string.sign_in_is_not_set_up_3)))
+      return Result.failure(IllegalStateException(_initError.value ?: com.example.ui.localization.AppLocale.localized(appRef).getString(R.string.sign_in_is_not_set_up_3)))
     }
     // Native popup needs a Google Web client ID in Clerk; the browser flow works without one.
     val result = if (useGoogleOneTap) {
@@ -113,7 +113,7 @@ object WaveDeckCloud {
         IllegalStateException(
           result.error?.errors?.firstOrNull()?.let { it.longMessage ?: it.message }
             ?: result.throwable?.message
-            ?: appRef.getString(R.string.google_sign_in_was_cancelled_or),
+            ?: com.example.ui.localization.AppLocale.localized(appRef).getString(R.string.google_sign_in_was_cancelled_or),
         ),
       )
     }
@@ -124,7 +124,7 @@ object WaveDeckCloud {
     return when (val result = Clerk.auth.signOut()) {
       is ClerkResult.Success -> Result.success(Unit)
       is ClerkResult.Failure -> Result.failure(
-        IllegalStateException(result.throwable?.message ?: appRef.getString(R.string.sign_out_failed_2)),
+        IllegalStateException(result.throwable?.message ?: com.example.ui.localization.AppLocale.localized(appRef).getString(R.string.sign_out_failed_2)),
       )
     }
   }
@@ -136,13 +136,13 @@ object WaveDeckCloud {
    */
   suspend fun deleteAccount(): Result<Unit> {
     if (!isClerkConfigured || _initError.value != null) {
-      return Result.failure(IllegalStateException(appRef.getString(R.string.sign_in_is_not_set_up_3)))
+      return Result.failure(IllegalStateException(com.example.ui.localization.AppLocale.localized(appRef).getString(R.string.sign_in_is_not_set_up_3)))
     }
-    val user = Clerk.user ?: return Result.failure(IllegalStateException(appRef.getString(R.string.you_re_not_signed_in)))
+    val user = Clerk.user ?: return Result.failure(IllegalStateException(com.example.ui.localization.AppLocale.localized(appRef).getString(R.string.you_re_not_signed_in)))
     return try {
       if (isConvexConfigured) {
         val client = authedConvex()
-          ?: return Result.failure(IllegalStateException(appRef.getString(R.string.couldn_t_reach_wavedeck_cloud)))
+          ?: return Result.failure(IllegalStateException(com.example.ui.localization.AppLocale.localized(appRef).getString(R.string.couldn_t_reach_wavedeck_cloud)))
         client.mutation<String?>("users:deleteMe")
       }
       when (val result = user.delete()) {
@@ -155,12 +155,12 @@ object WaveDeckCloud {
           IllegalStateException(
             result.error?.errors?.firstOrNull()?.let { it.longMessage ?: it.message }
               ?: result.throwable?.message
-              ?: appRef.getString(R.string.account_deletion_failed_2),
+              ?: com.example.ui.localization.AppLocale.localized(appRef).getString(R.string.account_deletion_failed_2),
           ),
         )
       }
     } catch (t: Throwable) {
-      Result.failure(IllegalStateException(t.message ?: appRef.getString(R.string.account_deletion_failed_2), t))
+      Result.failure(IllegalStateException(t.message ?: com.example.ui.localization.AppLocale.localized(appRef).getString(R.string.account_deletion_failed_2), t))
     }
   }
 
