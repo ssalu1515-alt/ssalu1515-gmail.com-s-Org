@@ -2,6 +2,7 @@ package com.example
 
 import androidx.compose.ui.res.stringResource
 import com.example.R
+import android.net.Uri
 import android.content.Context
 import com.example.model.AppLanguage
 import com.example.ui.localization.AppLocale
@@ -436,6 +437,10 @@ private fun WaveDeckApp(
     }
     // Cloud apps (third-party streaming sites) are left out of the Google Play build.
     if (BuildConfig.PLAY_STORE_BUILD) return
+    service.androidPackage?.let { pkg ->
+      openInstalledAppOrStore(context, pkg)
+      return
+    }
     CloudWebPlaybackManager.launchService(context, service, url)
   }
 
@@ -1267,5 +1272,20 @@ private fun MiniTransportStrip(
         }
       }
     }
+  }
+}
+
+/** Opens an installed app, or its Google Play page when it is not installed. */
+private fun openInstalledAppOrStore(context: Context, packageName: String) {
+  val launch = context.packageManager.getLaunchIntentForPackage(packageName)
+  val intent = launch ?: Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$packageName"))
+  intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+  try {
+    context.startActivity(intent)
+  } catch (_: android.content.ActivityNotFoundException) {
+    context.startActivity(
+      Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=$packageName"))
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+    )
   }
 }

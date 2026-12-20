@@ -114,12 +114,14 @@
     <string name="cloud">السحابة</string>
     <string name="cloud_background_playback_disabled">تم إيقاف التشغيل السحابي في الخلفية.</string>
     <string name="cloud_cat_soundcloud">مبدعون ومقاطع DJ</string>
+    <string name="cloud_cat_video_app">تطبيق مشغّل فيديو</string>
     <string name="cloud_cat_web_player">مشغّل ويب للجوال</string>
     <string name="cloud_cat_youtube">فيديو وموسيقى</string>
     <string name="cloud_desc_apple_music">استمع إلى الألبومات وقوائم التشغيل والمقاطع المجسّمة والمحطات مباشرة داخل WaveDeck مع تسجيل الدخول بحساب Apple ID.</string>
     <string name="cloud_desc_custom">تطبيق سحابي مخصص (%1$s) بعرض الجوال وتشغيل الصوت والفيديو في الخلفية.</string>
     <string name="cloud_desc_soundcloud">اكتشف مقاطع DJ والإيقاعات الإلكترونية وأعمال الفنانين المستقلين داخل التطبيق.</string>
     <string name="cloud_desc_spotify">استمع إلى ملايين الأغاني والألبومات وقوائم رحلات الطريق مباشرة داخل WaveDeck مع الصوت في الخلفية.</string>
+    <string name="cloud_desc_video_lite">يفتح تطبيق Video Lite على هذا الهاتف. غير مثبّت؟ تُفتح صفحته في Google Play.</string>
     <string name="cloud_desc_youtube">شاهد فيديوهات YouTube والموسيقى المباشرة والقنوات وقوائم التشغيل داخل التطبيق مع التشغيل في الخلفية وتسجيل الدخول عبر Google.</string>
     <string name="cloud_session_active">%1$s · جلسة سحابية نشطة</string>
     <string name="cloud_stream">بث سحابي</string>

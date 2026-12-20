@@ -34,6 +34,8 @@ data class CloudServiceDescriptor(
   val badgeColorHex: Long,
   val defaultDesktopMode: Boolean = false,
   val isCustom: Boolean = false,
+  /** Set for installed Android apps: the tile opens this app (or its Play page) instead of a web player. */
+  val androidPackage: String? = null,
 )
 
 data class CloudWebSessionState(

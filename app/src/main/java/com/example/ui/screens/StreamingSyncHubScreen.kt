@@ -77,6 +77,9 @@ import com.example.audio.CloudWebSessionState
 import com.example.model.CustomCloudApp
 import com.example.ui.WaveDeckUiState
 
+/** Video Lite (Google Play package); declared in the manifest <queries> so it can be opened. */
+const val VIDEO_LITE_PACKAGE = "com.videolite"
+
 fun buildAllCloudServices(customApps: List<CustomCloudApp>): List<CloudServiceDescriptor> {
   val builtIn = listOf(
     CloudServiceDescriptor(
@@ -122,6 +125,18 @@ fun buildAllCloudServices(customApps: List<CustomCloudApp>): List<CloudServiceDe
       badgeColorHex = 0xFFFA243CL,
       defaultDesktopMode = false,
       isCustom = false,
+    ),
+    CloudServiceDescriptor(
+      id = "video_lite",
+      name = "Video Lite",
+      category = "Video Player App",
+      description = "Opens the Video Lite app on this phone.",
+      webUrl = "https://play.google.com/store/apps/details?id=$VIDEO_LITE_PACKAGE",
+      searchUrl = "https://play.google.com/store/apps/details?id=$VIDEO_LITE_PACKAGE",
+      badgeColorHex = 0xFFE5262BL,
+      defaultDesktopMode = false,
+      isCustom = false,
+      androidPackage = VIDEO_LITE_PACKAGE,
     ),
   )
 
@@ -574,10 +589,10 @@ fun StreamingSyncHubScreen(
       items(services, key = { it.id }) { service ->
         StreamingServiceCard(
           service = service,
-          isAuthenticated = isAuthenticated,
+          isAuthenticated = isAuthenticated || service.androidPackage != null,
           isRunning = cloudState.activeService?.id == service.id,
           onLaunch = {
-            if (isAuthenticated) {
+            if (isAuthenticated || service.androidPackage != null) {
               onLaunchService(service, service.webUrl)
             } else {
               onNavigateToAuth()
@@ -771,11 +786,17 @@ private fun StreamingServiceCard(
               modifier = Modifier.size(16.dp),
             )
             Spacer(modifier = Modifier.width(4.dp))
-            Text(if (!isAuthenticated) stringResource(R.string.unlock) else if (isRunning) stringResource(R.string.open) else stringResource(R.string.play))
+            Text(
+              when {
+                !isAuthenticated -> stringResource(R.string.unlock)
+                isRunning || service.androidPackage != null -> stringResource(R.string.open)
+                else -> stringResource(R.string.play)
+              },
+            )
           }
         }
 
-        if (isAuthenticated && !service.isCustom) {
+        if (isAuthenticated && !service.isCustom && service.androidPackage == null) {
           OutlinedButton(
             onClick = onSearch,
             modifier = Modifier
@@ -922,6 +943,7 @@ private fun cloudServiceCategory(service: CloudServiceDescriptor): String = when
   "youtube" -> stringResource(R.string.cloud_cat_youtube)
   "spotify", "applemusic", "apple_music" -> stringResource(R.string.cloud_cat_web_player)
   "soundcloud" -> stringResource(R.string.cloud_cat_soundcloud)
+  "video_lite" -> stringResource(R.string.cloud_cat_video_app)
   else -> if (service.isCustom) stringResource(R.string.added_cloud_app) else service.category
 }
 
@@ -931,5 +953,6 @@ private fun cloudServiceDescription(service: CloudServiceDescriptor): String = w
   "spotify" -> stringResource(R.string.cloud_desc_spotify)
   "soundcloud" -> stringResource(R.string.cloud_desc_soundcloud)
   "applemusic", "apple_music" -> stringResource(R.string.cloud_desc_apple_music)
+  "video_lite" -> stringResource(R.string.cloud_desc_video_lite)
   else -> if (service.isCustom) stringResource(R.string.cloud_desc_custom, service.webUrl) else service.description
 }

@@ -12,6 +12,11 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- Lets the Cloud hub open the Video Lite app when it is installed. -->
+    <queries>
+        <package android:name="com.videolite" />
+    </queries>
+
     <application
         android:name=".WaveDeckApplication"
         android:allowBackup="true"

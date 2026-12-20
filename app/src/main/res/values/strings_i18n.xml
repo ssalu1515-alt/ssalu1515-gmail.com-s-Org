@@ -114,12 +114,14 @@
     <string name="cloud">Cloud</string>
     <string name="cloud_background_playback_disabled">Cloud background playback disabled.</string>
     <string name="cloud_cat_soundcloud">Creator &amp; DJ Sets</string>
+    <string name="cloud_cat_video_app">Video Player App</string>
     <string name="cloud_cat_web_player">Mobile Web Player</string>
     <string name="cloud_cat_youtube">Video &amp; Music Player</string>
     <string name="cloud_desc_apple_music">Listen to albums, playlists, spatial tracks, and stations directly inside WaveDeck with Apple ID sign-in.</string>
     <string name="cloud_desc_custom">Custom added cloud app (%1$s) with mobile view and background audio &amp; video playback.</string>
     <string name="cloud_desc_soundcloud">Discover underground sets, DJ mixes, electronic beats, and independent artist tracks in-app.</string>
     <string name="cloud_desc_spotify">Stream millions of songs, albums, and road trip playlists directly inside WaveDeck with background audio.</string>
+    <string name="cloud_desc_video_lite">Opens the Video Lite app on this phone. Not installed yet? Opens its Google Play page.</string>
     <string name="cloud_desc_youtube">Watch and stream YouTube videos, live music, channels, and playlists in-app with background play &amp; Google login.</string>
     <string name="cloud_session_active">%1$s · Cloud session active</string>
     <string name="cloud_stream">Cloud Stream</string>
