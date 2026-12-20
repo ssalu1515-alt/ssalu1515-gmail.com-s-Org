@@ -30,7 +30,6 @@ for advertising, and is encrypted in transit (HTTPS).
 - **Internet radio**: station searches go to the public Radio Browser directory; streams are played
   directly from each station's server.
 - **Microphone**: used only during Live Mic Check, on your phone. Audio is not recorded or uploaded.
-- **Cloud apps**: websites you open in the Cloud hub run under their own privacy policies.
 - WaveDeck has no ads and no analytics trackers.
 
 ## Deleting your account

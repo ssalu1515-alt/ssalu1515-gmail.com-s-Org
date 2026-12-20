@@ -30,6 +30,7 @@ for Play installs. The upload key's SHA-1 is
 - [x] In-app account deletion (Account → Delete account) removes the Convex data and the Clerk account
 - [x] Release bundle signed with the upload key
 - [x] Developer credit: SA Brothers
+- [x] Cloud apps hub (third-party streaming sites) hidden in the Play build: no Cloud tab, no launches
 
 ## Still to do before submitting
 
@@ -48,9 +49,7 @@ for Play installs. The upload key's SHA-1 is
 6. **`READ_MEDIA_AUDIO` declaration**: WaveDeck keeps this permission to list the phone's music.
    Play Console will ask why; answer that WaveDeck is a music player that plays the user's local
    audio files.
-7. **Cloud apps hub**: shows third-party streaming sites in a WebView. Listing those services by
-   name/logo risks rejection for impersonation or intellectual property. Decide before submitting.
-8. **Content rating questionnaire**, target audience (not children), ads declaration (no ads).
-9. **Store listing**: icon 512×512, feature graphic 1024×500, at least 2 phone screenshots, short
+7. **Content rating questionnaire**, target audience (not children), ads declaration (no ads).
+8. **Store listing**: icon 512×512, feature graphic 1024×500, at least 2 phone screenshots, short
    description (≤80 chars), full description (≤4000 chars).
-10. **Payments profile**, if WaveDeck will sell a Pro upgrade (Google Play Billing).
+9. **Payments profile**, if WaveDeck will sell a Pro upgrade (Google Play Billing).

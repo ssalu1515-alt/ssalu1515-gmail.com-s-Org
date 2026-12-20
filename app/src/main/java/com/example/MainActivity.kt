@@ -419,6 +419,8 @@ private fun WaveDeckApp(
     ) {
       notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
+    // Cloud apps (third-party streaming sites) are left out of the Google Play build.
+    if (BuildConfig.PLAY_STORE_BUILD) return
     CloudWebPlaybackManager.launchService(context, service, url)
   }
 
@@ -429,7 +431,7 @@ private fun WaveDeckApp(
     BottomNavItem(ROUTE_VIDEO, strings.navVideo, Icons.Rounded.VideoLibrary, Icons.Outlined.VideoLibrary),
     BottomNavItem(ROUTE_STREAMING_HUB, "Cloud", Icons.Rounded.LibraryMusic, Icons.Outlined.LibraryMusic),
     BottomNavItem(ROUTE_EQUALIZER, strings.navEq, Icons.Rounded.GraphicEq, Icons.Outlined.GraphicEq),
-  )
+  ).filterNot { BuildConfig.PLAY_STORE_BUILD && it.route == ROUTE_STREAMING_HUB }
 
   fun navigateTo(route: String) {
     navController.navigate(route) {
@@ -442,7 +444,7 @@ private fun WaveDeckApp(
   }
 
   LaunchedEffect(openCloudTrigger) {
-    if (openCloudTrigger > 0) {
+    if (openCloudTrigger > 0 && !BuildConfig.PLAY_STORE_BUILD) {
       CloudWebPlaybackManager.setPlayerExpanded(true)
       navigateTo(ROUTE_STREAMING_HUB)
     }
@@ -905,6 +907,11 @@ private fun WaveDeckApp(
                 )
               }
               composable(ROUTE_STREAMING_HUB) {
+                if (BuildConfig.PLAY_STORE_BUILD) {
+                  // Not in the Play build: leave if anything ever routes here.
+                  LaunchedEffect(Unit) { navController.popBackStack() }
+                  return@composable
+                }
                 StreamingSyncHubScreen(
                   state = state,
                   cloudState = cloudState,

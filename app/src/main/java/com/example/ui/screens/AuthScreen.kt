@@ -44,6 +44,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.example.BuildConfig
 import com.example.R
 import com.example.data.WaveDeckCloud
 import com.example.ui.WaveDeckUiState
@@ -205,7 +206,11 @@ fun AuthScreen(
         }
       } else {
         Text(
-          text = "Sign in to use the Cloud hub and back up your EQ presets.",
+          text = if (BuildConfig.PLAY_STORE_BUILD) {
+            "Sign in to back up your EQ presets and restore them on any phone."
+          } else {
+            "Sign in to use the Cloud hub and back up your EQ presets."
+          },
           style = MaterialTheme.typography.bodyLarge,
           textAlign = TextAlign.Center,
         )
