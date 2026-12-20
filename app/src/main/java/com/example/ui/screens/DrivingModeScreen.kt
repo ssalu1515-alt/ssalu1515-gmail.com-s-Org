@@ -60,7 +60,7 @@ fun DrivingModeScreen(
   BackHandler(onBack = onExit)
 
   val activeTrack = state.activeTrack
-  val freqText = String.format(Locale.US, "%.1f MHz", state.settings.frequencyMhz)
+  val freqText = String.format(Locale.US, "\u2066%.1f MHz\u2069", state.settings.frequencyMhz)
   val isFavorite = if (activeTrack?.isLiveRadio == true) {
     val radioUuid = activeTrack.id.removePrefix("radio_")
     state.settings.favoriteRadioStations.any { it.stationUuid == radioUuid }

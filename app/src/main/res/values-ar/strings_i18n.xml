@@ -89,7 +89,7 @@
     <string name="car_bluetooth_a2dp_steering_wheel_controls">بلوتوث السيارة (A2DP / أزرار المقود)</string>
     <string name="car_bluetooth_le">بلوتوث السيارة LE</string>
     <string name="car_charger_aux_ground_loop_tip">نصيحة شاحن السيارة وحلقة AUX الأرضية</string>
-    <string name="car_clean_eq_active_anti_whine">معادل السيارة النظيف نشط (منع الصفير وجهارة 0 dB لصوت السيارة).</string>
+    <string name="car_clean_eq_active_anti_whine">معادل السيارة النظيف نشط (منع الصفير وجهارة ⁦0 dB⁩ لصوت السيارة).</string>
     <string name="car_clean_safe_active_zero_aux">وضع السيارة النظيف والآمن نشط: بلا صفير AUX/FM وصوت متوازن في المقصورة.</string>
     <string name="car_connect_wizard">معالج توصيل السيارة</string>
     <string name="car_music_deck">مشغّل موسيقى السيارة</string>
@@ -131,7 +131,7 @@
     <string name="connect_to_your_car">التوصيل بسيارتك</string>
     <string name="connect_your_phone_to_the_car">وصّل هاتفك بمنفذ USB للبيانات في السيارة بكابل جيد.</string>
     <string name="connected_now">متصل الآن (%1$s).</string>
-    <string name="connected_to_wi_fi_low_latency">متصل بشبكة Wi-Fi · بث منخفض التأخير 250 ms نشط.</string>
+    <string name="connected_to_wi_fi_low_latency">متصل بشبكة Wi-Fi · بث منخفض التأخير ⁦250 ms⁩ نشط.</string>
     <string name="connecting_to_regional_fm_directory">جارٍ الاتصال بدليل FM الإقليمي...</string>
     <string name="connection_troubleshooting_support">استكشاف أخطاء الاتصال والدعم</string>
     <string name="continue_with_google">المتابعة باستخدام Google</string>
@@ -208,8 +208,8 @@
     <string name="eq_preset_label_rock_live">روك وحفلات</string>
     <string name="eq_preset_label_vocal">صوتي</string>
     <string name="exit_fullscreen_video">الخروج من ملء الشاشة</string>
-    <string name="external_12v_aux_fm_transmitter">مُرسِل FM خارجي 12V / AUX (%1$s)</string>
-    <string name="external_12v_aux_usb_fm_modulator">مُرسِل FM خارجي 12V / AUX / USB</string>
+    <string name="external_12v_aux_fm_transmitter">مُرسِل FM خارجي ⁦12V⁩ / AUX (%1$s)</string>
+    <string name="external_12v_aux_usb_fm_modulator">مُرسِل FM خارجي ⁦12V⁩ / AUX / USB</string>
     <string name="external_hardware_required">يحتاج عتادًا خارجيًا</string>
     <string name="favorite">مفضلة</string>
     <string name="favorites">المفضلة (%1$s)</string>
@@ -237,17 +237,17 @@
     <string name="google_sign_in_failed">فشل تسجيل الدخول عبر Google</string>
     <string name="google_sign_in_was_cancelled_or">تم إلغاء تسجيل الدخول عبر Google أو فشل.</string>
     <string name="got_it">فهمت</string>
-    <string name="hardware_250ms_buffer">عتاد + مخزن 250ms</string>
+    <string name="hardware_250ms_buffer">عتاد + مخزن ⁦250ms⁩</string>
     <string name="hardware_matrix">مصفوفة العتاد</string>
     <string name="hardware_status_details">تفاصيل حالة العتاد</string>
     <string name="hd_video">فيديو HD</string>
-    <string name="hd_video_250ms">فيديو HD · 250ms</string>
-    <string name="hearing_a_peeeee_whine_on_car" formatted="false">• تسمع صفير «بيييي» في AUX/FM بالسيارة؟ أبقِ منع الصفير مفعّلًا (هامش 82%، جهارة 0 dB)، وافصل شاحن السيارة 12V عن هاتفك أثناء اختبار AUX، أو استخدم عازل حلقة أرضية 3.5mm بنحو 8 دولارات.\n• لا يمكن بث FM من الهاتف وحده؟ هواتف Android لا توفر واجهة عامة لبث FM؛ استخدم بلوتوث السيارة أو AUX أو USB-C أو تعزيز المقصورة أو محوّل FM خارجي 12V/AUX.\n• إشارة الجوال ضعيفة؟ فعّل بث الراديو منخفض البيانات أعلاه؛ ويعيد WaveDeck أيضًا محاولة البث المنقطع تلقائيًا.</string>
+    <string name="hd_video_250ms">فيديو HD · ⁦250ms⁩</string>
+    <string name="hearing_a_peeeee_whine_on_car" formatted="false">• تسمع صفير «بيييي» في AUX/FM بالسيارة؟ أبقِ منع الصفير مفعّلًا (هامش 82%، جهارة ⁦0 dB⁩)، وافصل شاحن السيارة ⁦12V⁩ عن هاتفك أثناء اختبار AUX، أو استخدم عازل حلقة أرضية ⁦3.5mm⁩ بنحو 8 دولارات.\n• لا يمكن بث FM من الهاتف وحده؟ هواتف Android لا توفر واجهة عامة لبث FM؛ استخدم بلوتوث السيارة أو AUX أو USB-C أو تعزيز المقصورة أو محوّل FM خارجي ⁦12V⁩/AUX.\n• إشارة الجوال ضعيفة؟ فعّل بث الراديو منخفض البيانات أعلاه؛ ويعيد WaveDeck أيضًا محاولة البث المنقطع تلقائيًا.</string>
     <string name="hi_fi_studio_crisp_active_wide">استوديو Hi-Fi النقي نشط: صوت محيطي واسع وتفاصيل حادة.</string>
     <string name="host_a_json_file_versioncode_versionname">استضف ملف JSON ‏(versionCode وversionName وnotes وdownloadUrl) ليتمكن المستخدمون من البحث عن إصدارات جديدة بلمسة واحدة.</string>
     <string name="hub_overview">نظرة عامة</string>
-    <string name="hz_frames">%1$s Hz · %2$s إطار</string>
-    <string name="hz_frames_buf">%1$s Hz · %2$s إطار/مخزن</string>
+    <string name="hz_frames">⁦%1$s Hz⁩ · %2$s إطار</string>
+    <string name="hz_frames_buf">⁦%1$s Hz⁩ · %2$s إطار/مخزن</string>
     <string name="in_app_streaming_account_hub">مركز البث والحساب داخل التطبيق</string>
     <string name="installed_v_build">المثبّت: v%1$s (إصدار %2$s)</string>
     <string name="instant_bass_clarity_presets_tuned_for">إعدادات فورية للجهير والوضوح مضبوطة للسماعات القديمة أو الضعيفة أو القوية.</string>
@@ -256,9 +256,9 @@
     <string name="invalid_fm_radio_stream_url">رابط بث FM غير صالح.</string>
     <string name="invalid_radio_stream_url">رابط بث الراديو غير صالح.</string>
     <string name="is_already_used_by_another_preset">الاسم «%1$s» مستخدم لإعداد آخر. سيُضاف رقم ليبقى الاسم فريدًا.</string>
-    <string name="keep_car_anti_whine_filter_on" formatted="false">أبقِ فلتر منع صفير السيارة مفعّلًا (هامش 82%، جهارة 0 dB) وارفع الصوت من مسجّل السيارة.</string>
-    <string name="keep_car_anti_whine_on_82" formatted="false">أبقِ منع صفير السيارة مفعّلًا (هامش 82%، جهارة 0 dB). إذا ظللت تسمع صفيرًا خفيفًا أثناء الشحن، فافصل شاحن الولاعة عن الهاتف أثناء تشغيل AUX أو أضف عازل ضوضاء حلقة أرضية 3.5mm بنحو 8 دولارات، وارفع الصوت من مسجّل السيارة بدل رفع جهارة الهاتف لأقصى حد.</string>
-    <string name="keep_car_anti_whine_on_if">أبقِ منع الصفير مفعّلًا؛ إذا سبب الشحن من 12V أزيزًا، فافصل الشاحن أو استخدم عازل حلقة أرضية 3.5mm.</string>
+    <string name="keep_car_anti_whine_filter_on" formatted="false">أبقِ فلتر منع صفير السيارة مفعّلًا (هامش 82%، جهارة ⁦0 dB⁩) وارفع الصوت من مسجّل السيارة.</string>
+    <string name="keep_car_anti_whine_on_82" formatted="false">أبقِ منع صفير السيارة مفعّلًا (هامش 82%، جهارة ⁦0 dB⁩). إذا ظللت تسمع صفيرًا خفيفًا أثناء الشحن، فافصل شاحن الولاعة عن الهاتف أثناء تشغيل AUX أو أضف عازل ضوضاء حلقة أرضية ⁦3.5mm⁩ بنحو 8 دولارات، وارفع الصوت من مسجّل السيارة بدل رفع جهارة الهاتف لأقصى حد.</string>
+    <string name="keep_car_anti_whine_on_if">أبقِ منع الصفير مفعّلًا؛ إذا سبب الشحن من ⁦12V⁩ أزيزًا، فافصل الشاحن أو استخدم عازل حلقة أرضية ⁦3.5mm⁩.</string>
     <string name="keep_screen_awake_enabled_for_one">أبقِ خيار إبقاء الشاشة مضاءة مفعّلًا للتحكم بوضع القيادة بلمسة واحدة.</string>
     <string name="keep_screen_awake_on_dash_boost">إبقاء الشاشة مضاءة على لوحة القيادة وتحسين وضوح سماعة الهاتف</string>
     <string name="keep_youtube_spotify_soundcloud_apple_music">استمر في تشغيل YouTube وSpotify وSoundCloud وApple Music والتطبيقات المضافة عبر تبويبات WaveDeck والتطبيقات الأخرى وعند إطفاء الشاشة.</string>
@@ -270,7 +270,7 @@
     <string name="lightweight_low_ram_mode">وضع خفيف / ذاكرة منخفضة</string>
     <string name="link_your_downloads_or_movies_folder">اربط مجلد التنزيلات أو الأفلام مرة واحدة لعرض كل الفيديوهات الحالية والجديدة تلقائيًا، أو اختر فيديوهات من معرض الصور.</string>
     <string name="listen_live">استماع مباشر</string>
-    <string name="listen_now_250_ms_low_latency">استمع الآن (250 ms منخفض التأخير)</string>
+    <string name="listen_now_250_ms_low_latency">استمع الآن (⁦250 ms⁩ منخفض التأخير)</string>
     <string name="listen_to_on_wavedeck">استمع إلى %1$s (%2$s) على WaveDeck: %3$s</string>
     <string name="live">مباشر</string>
     <string name="live_broadcast_mic_check">فحص الميكروفون للبث المباشر</string>
@@ -278,19 +278,19 @@
     <string name="live_fm">FM مباشر</string>
     <string name="live_fm_stations">محطات FM مباشرة</string>
     <string name="live_host_microphone_check">فحص ميكروفون المذيع المباشر</string>
-    <string name="live_radio_250ms">راديو مباشر · 250ms</string>
+    <string name="live_radio_250ms">راديو مباشر · ⁦250ms⁩</string>
     <string name="live_stream">بث مباشر</string>
     <string name="load">تحميل</string>
     <string name="load_ksa_fm">تحميل محطات FM السعودية</string>
     <string name="loaded_preset">تم تحميل الإعداد «%1$s»</string>
     <string name="loaded_saudi_arabia_fm_stations_tuned">تم تحميل محطات FM السعودية والضبط على 102.0 ميغاهرتز.</string>
     <string name="loading_worldwide_live_radio_directory">جارٍ تحميل دليل الإذاعات العالمية المباشرة...</string>
-    <string name="locked_at_0_db_while_car">مقفل على 0 dB أثناء تفعيل منع الصفير لتجنب صرير AUX/FM</string>
+    <string name="locked_at_0_db_while_car">مقفل على ⁦0 dB⁩ أثناء تفعيل منع الصفير لتجنب صرير AUX/FM</string>
     <string name="long_press_to_save_current_frequency">اضغط مطولًا لحفظ التردد الحالي</string>
     <string name="low_bandwidth_radio_streaming">بث راديو منخفض البيانات</string>
-    <string name="low_latency_250ms">تأخير منخفض · 250ms</string>
+    <string name="low_latency_250ms">تأخير منخفض · ⁦250ms⁩</string>
     <string name="low_latency_audio_pipeline">مسار صوت منخفض التأخير</string>
-    <string name="low_latency_buffer_250_ms_active">مخزن منخفض التأخير (250 ms) نشط.</string>
+    <string name="low_latency_buffer_250_ms_active">مخزن منخفض التأخير (⁦250 ms⁩) نشط.</string>
     <string name="low_latency_path">مسار منخفض التأخير</string>
     <string name="match_any_87_5_108_0">اضبط أي مُرسِل FM بين 87.5 و108.0 ميغاهرتز على مسجّل سيارتك وعلى قرص تردد WaveDeck مع تفعيل هامش منع الصفير.</string>
     <string name="media_filter_label_all">الكل</string>
@@ -333,7 +333,7 @@
     <string name="next_track">المقطع التالي</string>
     <string name="no_accessible_oem_fm_receiver_api">لا توجد واجهة استقبال FM متاحة من الشركة المصنعة. راديو الإنترنت العالمي يعمل عبر Wi-Fi أو بيانات الجوال بدلًا من ذلك.</string>
     <string name="no_adapter_car_cabin_mode">وضع مقصورة السيارة بلا محوّل</string>
-    <string name="no_bluetooth_no_cable_and_no">لا بلوتوث ولا كابل ولا محوّل FM؟ ثبّت هاتفك على لوحة القيادة وفعّل تعزيز المقصورة (+8.5 dB جهارة + معادل الطريق السريع) لتشغيل الموسيقى والفيديو بوضوح من هاتفك.</string>
+    <string name="no_bluetooth_no_cable_and_no">لا بلوتوث ولا كابل ولا محوّل FM؟ ثبّت هاتفك على لوحة القيادة وفعّل تعزيز المقصورة (⁦+8.5 dB⁩ جهارة + معادل الطريق السريع) لتشغيل الموسيقى والفيديو بوضوح من هاتفك.</string>
     <string name="no_custom_presets_match">لا توجد إعدادات مخصصة تطابق «%1$s»</string>
     <string name="no_extra_gear_0">دون معدات إضافية (0$)</string>
     <string name="no_favorite_radio_stations_yet">لا توجد محطات راديو مفضلة بعد</string>
@@ -382,11 +382,11 @@
     <string name="picture_in_picture">صورة داخل صورة</string>
     <string name="platform_note_this_project_is_built">ملاحظة: هذا التطبيق مبني أصلًا لنظام Android ‏(Kotlin وJetpack Compose). بث FM إلى السيارة دون بلوتوث أو كابلات يحتاج إلى مُرسِل FM خارجي متصل بخرج الصوت.</string>
     <string name="play">تشغيل</string>
-    <string name="play_all_music">تشغيل كل الموسيقى</string>
-    <string name="play_all_videos">تشغيل كل الفيديوهات</string>
+    <string name="play_all_music">تشغيل الكل</string>
+    <string name="play_all_videos">تشغيل الكل</string>
     <string name="play_cloud_stream">تشغيل البث السحابي</string>
     <string name="play_deck_audio">تشغيل صوت المشغّل</string>
-    <string name="play_fm_radio">تشغيل راديو FM</string>
+    <string name="play_fm_radio">تشغيل الراديو</string>
     <string name="play_original_youtube_spotify_soundcloud_apple">شغّل YouTube وSpotify وSoundCloud وApple Music الأصلية والتطبيقات السحابية المخصصة مباشرة داخل WaveDeck مع صوت وفيديو في الخلفية. أنشئ حسابًا أو سجّل الدخول لفتح جميع المنصات.</string>
     <string name="play_stream">تشغيل البث</string>
     <string name="play_video">تشغيل الفيديو</string>
@@ -394,10 +394,10 @@
     <string name="playing">قيد التشغيل</string>
     <string name="playing_in_background">%1$s · يعمل في الخلفية</string>
     <string name="playing_through_bluetooth_aux_fm_adapter">يعمل عبر %1$s (بلوتوث / AUX / محوّل FM)</string>
-    <string name="plug_a_3_5mm_aux_cable">وصّل كابل AUX ‏3.5mm (أو محوّل USB-C إلى 3.5mm إذا لم يكن في هاتفك منفذ سماعة).</string>
+    <string name="plug_a_3_5mm_aux_cable">وصّل كابل AUX ‏⁦3.5mm⁩ (أو محوّل USB-C إلى ⁦3.5mm⁩ إذا لم يكن في هاتفك منفذ سماعة).</string>
     <string name="plug_into_the_car_s_aux">وصّل بمنفذ AUX في السيارة أو محوّل الكاسيت، أو اقرن البلوتوث مرة واحدة — يكتشف WaveDeck مسار الصوت تلقائيًا ويُبقي هامش منع الصفير نشطًا.</string>
-    <string name="plug_your_phone_or_usb_c">وصّل هاتفك (أو محوّل USB-C إلى 3.5mm) بمنفذ AUX-IN في السيارة.</string>
-    <string name="prefer_96_kbps_radio_streams_on">تفضيل محطات ≤96 kbps على شبكات الجوال الضعيفة</string>
+    <string name="plug_your_phone_or_usb_c">وصّل هاتفك (أو محوّل USB-C إلى ⁦3.5mm⁩) بمنفذ AUX-IN في السيارة.</string>
+    <string name="prefer_96_kbps_radio_streams_on">تفضيل محطات ⁦≤96 kbps⁩ على شبكات الجوال الضعيفة</string>
     <string name="preset_name">اسم الإعداد</string>
     <string name="presets_saved_on_this_phone_stay">الإعدادات المحفوظة على هذا الهاتف ستبقى. لا يمكن التراجع عن ذلك.</string>
     <string name="prevents_bass_buzz_and_cone_distortion">تمنع طنين الجهير وتشوّه السماعات القديمة أو الضعيفة مع الحفاظ على القوة.</string>
@@ -459,7 +459,7 @@
     <string name="respects_explicit_microphone_permission_before_a">يحترم إذن الميكروفون الصريح قبل التفعيل.</string>
     <string name="retry_directory">إعادة تحميل الدليل</string>
     <string name="running_in_background">%1$s · يعمل في الخلفية</string>
-    <string name="same_250_ms_low_latency_engine">نفس محرك 250 ms منخفض التأخير، مع تفضيل البث الأخف ≤96k</string>
+    <string name="same_250_ms_low_latency_engine">نفس محرك ⁦250 ms⁩ منخفض التأخير، مع تفضيل البث الأخف ⁦≤96k⁩</string>
     <string name="save_as">حفظ باسم...</string>
     <string name="save_as_new_preset_copy">حفظ كنسخة جديدة</string>
     <string name="save_changes">حفظ التغييرات</string>
@@ -511,7 +511,7 @@
     <string name="sleep_timer">مؤقت النوم</string>
     <string name="sleep_timer_finished_playback_paused">انتهى مؤقت النوم · تم إيقاف التشغيل مؤقتًا.</string>
     <string name="sound_profiles">ملفات الصوت (%1$s)</string>
-    <string name="speaker_cabin_boost_active_6_5">تعزيز مقصورة السماعة نشط (+6.5 dB جهارة، دفء قوي ووضوح).</string>
+    <string name="speaker_cabin_boost_active_6_5">تعزيز مقصورة السماعة نشط (⁦+6.5 dB⁩ جهارة، دفء قوي ووضوح).</string>
     <string name="speaker_calibration">معايرة السماعات</string>
     <string name="speaker_profile_label_balanced">عادي</string>
     <string name="speaker_profile_label_car_cabin">مقصورة السيارة</string>
@@ -542,7 +542,7 @@
     <string name="stop_playback_and_close_player">إيقاف التشغيل وإغلاق المشغّل</string>
     <string name="stops_high_pitched_aux_fm_peeee">يوقف أزيز «بيييي» الحاد في AUX/FM وتشويه المضخم</string>
     <string name="stream_error_tap_for_next_station">خطأ في البث · اضغط &gt; للمحطة التالية</string>
-    <string name="stream_kbps_clicks">البث: %1$s %2$s kbps · النقرات: %3$s</string>
+    <string name="stream_kbps_clicks">البث: %1$s ⁦%2$s kbps⁩ · النقرات: %3$s</string>
     <string name="stream_quality">جودة البث</string>
     <string name="stream_url">رابط البث</string>
     <string name="studio_sound_speaker_eq">صوت الاستوديو ومعادل السماعات</string>
@@ -550,21 +550,21 @@
     <string name="sync_folder">مزامنة مجلد</string>
     <string name="synced_folder">مجلد متزامن</string>
     <string name="system_output">خرج النظام</string>
-    <string name="t_12v_cigarette_lighter_or_usb_c">مُرسِل FM عبر ولاعة 12V أو USB-C</string>
+    <string name="t_12v_cigarette_lighter_or_usb_c">مُرسِل FM عبر ولاعة ⁦12V⁩ أو USB-C</string>
     <string name="t_1_select_your_vehicle_stereo_type">1. اختر نوع مسجّل سيارتك</string>
     <string name="t_24_7_autodj_rotation_queue_selected">قائمة تشغيل AutoDJ على مدار الساعة (%1$s محدد)</string>
     <string name="t_24_7_server_broadcasting_icecast_azuracast">البث على مدار الساعة عبر الخادم (Icecast / AzuraCast) يستمر من خادمك السحابي حتى عندما يكون هاتفك في وضع السكون. وهو منفصل عن بث FM الفعلي قصير المدى.</string>
-    <string name="t_250_ms_playback_buffer_for_responsive">مخزن تشغيل 250 ms لتحكم سريع الاستجابة في السيارة</string>
-    <string name="t_250ms_buffer_active">مخزن 250ms نشط</string>
+    <string name="t_250_ms_playback_buffer_for_responsive">مخزن تشغيل ⁦250 ms⁩ لتحكم سريع الاستجابة في السيارة</string>
+    <string name="t_250ms_buffer_active">مخزن ⁦250ms⁩ نشط</string>
     <string name="t_2_recommended_connection_steps">2. خطوات التوصيل المقترحة</string>
-    <string name="t_3_5mm_aux_cable_or_cassette">كابل AUX ‏3.5mm أو محوّل كاسيت</string>
-    <string name="t_3_5mm_aux_cassette_adapter_car">AUX ‏3.5mm / محوّل كاسيت / بلوتوث السيارة</string>
-    <string name="t_3_5mm_aux_line_out">AUX ‏3.5mm / خرج خطي</string>
+    <string name="t_3_5mm_aux_cable_or_cassette">كابل AUX ‏⁦3.5mm⁩ أو محوّل كاسيت</string>
+    <string name="t_3_5mm_aux_cassette_adapter_car">AUX ‏⁦3.5mm⁩ / محوّل كاسيت / بلوتوث السيارة</string>
+    <string name="t_3_5mm_aux_line_out">AUX ‏⁦3.5mm⁩ / خرج خطي</string>
     <string name="t_3d_stereo_surround">صوت محيطي ثلاثي الأبعاد</string>
     <string name="t_5_band_dsp_equalizer">معادل DSP بخمسة نطاقات</string>
     <string name="t_5_band_precision_frequency_sculpting">نحت دقيق للترددات بخمسة نطاقات</string>
     <string name="tags">الوسوم: %1$s</string>
-    <string name="tap_cabin_boost_on_the_tuner">اضغط «تعزيز المقصورة» في تبويب الموالف (+6.5 dB جهارة ومعادل الطريق السريع).</string>
+    <string name="tap_cabin_boost_on_the_tuner">اضغط «تعزيز المقصورة» في تبويب الموالف (⁦+6.5 dB⁩ جهارة ومعادل الطريق السريع).</string>
     <string name="tap_clear_channel_on_wavedeck_tuner">اضغط «قناة صافية» في موالف WaveDeck لاختيار تردد هادئ (الحالي %1$s).</string>
     <string name="tap_play_to_play_built_in">اضغط تشغيل لسماع الصوت المدمج على %1$s</string>
     <string name="tap_the_heart_icon_on_any">اضغط على أيقونة القلب في أي فيديو لحفظه في المفضلة.</string>
@@ -575,12 +575,12 @@
     <string name="text_size">حجم النص</string>
     <string name="this_clears_your_saved_radio_favorites">سيؤدي هذا إلى مسح محطات الراديو المفضلة والمحطات الأخيرة ومحطات FM المحفوظة وتفضيلات المعادل ومفاتيح البث المشفّرة في Keystore.</string>
     <string name="this_permanently_deletes_your_wavedeck_account">سيؤدي هذا إلى حذف حساب WaveDeck الخاص بك وإعدادات المعادل المحفوظة فيه نهائيًا. </string>
-    <string name="to_hear_audio_through_an_older">لسماع الصوت عبر راديو FM في سيارة قديمة، ركّب محوّل إرسال FM صغيرًا في منفذ 12V أو منفذ USB-C/AUX في الهاتف، واضبط تردده على تردد موالف WaveDeck.</string>
+    <string name="to_hear_audio_through_an_older">لسماع الصوت عبر راديو FM في سيارة قديمة، ركّب محوّل إرسال FM صغيرًا في منفذ ⁦12V⁩ أو منفذ USB-C/AUX في الهاتف، واضبط تردده على تردد موالف WaveDeck.</string>
     <string name="toggle_light_or_dark_cockpit_theme">التبديل بين السمة الفاتحة والداكنة</string>
     <string name="tune_eq">ضبط المعادل</string>
     <string name="tune_frequency_down">خفض التردد</string>
     <string name="tune_frequency_up">رفع التردد</string>
-    <string name="tune_your_car_s_fm_radio">اضبط راديو FM في سيارتك ومُرسِل FM ‏12V/USB-C على %1$s.</string>
+    <string name="tune_your_car_s_fm_radio">اضبط راديو FM في سيارتك ومُرسِل FM ‏⁦12V⁩/USB-C على %1$s.</string>
     <string name="tuned_to_mhz_clear_slot">تم الضبط على تردد صافٍ %1$s ميغاهرتز.</string>
     <string name="tuner_audio_source_label_deck_audio">صوت المشغّل</string>
     <string name="tuner_audio_source_label_live_fm">FM مباشر</string>
@@ -592,7 +592,7 @@
     <string name="ui_driving_mode">وضع القيادة</string>
     <string name="ui_exit_driving_mode">إنهاء وضع القيادة</string>
     <string name="ui_hardware_report">تقرير العتاد</string>
-    <string name="ui_low_bandwidth_mode">وضع توفير البيانات (&lt;=96 kbps)</string>
+    <string name="ui_low_bandwidth_mode">وضع توفير البيانات (&lt;=⁦96 kbps⁩)</string>
     <string name="ui_nav_audio">الصوت</string>
     <string name="ui_nav_eq">المعادل</string>
     <string name="ui_nav_radio">الراديو</string>
@@ -631,7 +631,7 @@
     <string name="use_desktop_web_player_mode">استخدام وضع مشغّل سطح المكتب</string>
     <string name="use_your_car_steering_wheel_next">استخدم أزرار التالي/السابق/الإيقاف في مقود سيارتك أو وضع القيادة.</string>
     <string name="v_build">v%1$s (إصدار %2$s) · </string>
-    <string name="vehicle_stereo_type_label_aux_cassette">AUX ‏3.5mm أو مشغّل كاسيت</string>
+    <string name="vehicle_stereo_type_label_aux_cassette">AUX ‏⁦3.5mm⁩ أو مشغّل كاسيت</string>
     <string name="vehicle_stereo_type_label_bluetooth">مسجّل سيارة بلوتوث</string>
     <string name="vehicle_stereo_type_label_fm_only">مسجّل FM/AM عادي</string>
     <string name="vehicle_stereo_type_label_usb_android_auto">صوت USB / Android Auto</string>
@@ -672,7 +672,7 @@
     <string name="wi_fi_worldwide_radio_streaming">Wi-Fi وبث الإذاعات العالمية</string>
     <string name="widens_stereo_soundstage_on_phone_car">يوسّع المسرح الصوتي على الهاتف والسيارة والسماعات</string>
     <string name="will_be_removed_this_can_t">سيُحذف «%1$s». لا يمكن التراجع عن ذلك.</string>
-    <string name="wired_3_5mm_aux_line_output">AUX سلكي 3.5mm / خرج خطي</string>
+    <string name="wired_3_5mm_aux_line_output">AUX سلكي ⁦3.5mm⁩ / خرج خطي</string>
     <string name="wired_aux_headset_output_detected_right">تم اكتشاف خرج AUX / سماعة سلكية الآن مع حماية منع الصفير.</string>
     <string name="worldwide_live_radio">إذاعات العالم المباشرة</string>
     <string name="xl">كبير جدًا</string>

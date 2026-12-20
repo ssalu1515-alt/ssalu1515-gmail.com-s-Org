@@ -1182,7 +1182,7 @@ private fun MiniTransportStrip(
 ) {
   AnimatedVisibility(visible = visible) {
     val active = state.activeTrack ?: return@AnimatedVisibility
-    val freqText = String.format(Locale.US, "%.1f MHz", state.settings.frequencyMhz)
+    val freqText = String.format(Locale.US, "\u2066%.1f MHz\u2069", state.settings.frequencyMhz)
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val outlineVariant = MaterialTheme.colorScheme.outlineVariant
     val glassShape = remember(floatingGlass) {

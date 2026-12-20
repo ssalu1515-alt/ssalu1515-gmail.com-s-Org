@@ -387,7 +387,7 @@ fun PersonalBroadcastScreen(
               FilterChip(
                 selected = bitrateKbps == br,
                 onClick = { bitrateKbps = br },
-                label = { Text("$br kbps") },
+                label = { Text("\u2066$br kbps\u2069") },
               )
             }
           }

@@ -523,7 +523,7 @@ Row(
               onClick = { onSelectRegion(itemRegion) },
               label = {
                 Text(
-                  "${itemRegion.uiLabel()} (${itemRegion.minFreqMhz}–${itemRegion.maxFreqMhz})",
+                  "${itemRegion.uiLabel()} (\u2066${itemRegion.minFreqMhz}–${itemRegion.maxFreqMhz}\u2069)",
                   style = MaterialTheme.typography.labelMedium,
                 )
               },

@@ -1180,7 +1180,7 @@ fun EqualizerScreen(
             } else {
               stringResource(R.string.clean_output_boost_for_quiet_tracks)
             },
-            valueText = String.format(Locale.US, "+%.1f dB", localLoudness / 100f),
+            valueText = String.format(Locale.US, "\u2066+%.1f dB\u2069", localLoudness / 100f),
             value = localLoudness.toFloat(),
             valueRange = 0f..1000f,
             enabled = eqEnabled && !antiWhine,
@@ -1226,7 +1226,7 @@ fun EqualizerScreen(
           )
           localBands.forEachIndexed { idx, band ->
             val dbValue = band.levelMb / 100f
-            val dbText = String.format(Locale.US, "%+.1f dB", dbValue)
+            val dbText = String.format(Locale.US, "\u2066%+.1f dB\u2069", dbValue)
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
               Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -1552,8 +1552,8 @@ private fun EqResponseCurveCanvas(
 private fun formatFrequencyLabel(hz: Int): String {
   return if (hz >= 1000) {
     val khz = hz / 1000f
-    if (khz % 1f == 0f) "${khz.toInt()} kHz" else String.format(Locale.US, "%.1f kHz", khz)
+    if (khz % 1f == 0f) "\u2066${khz.toInt()} kHz\u2069" else String.format(Locale.US, "\u2066%.1f kHz\u2069", khz)
   } else {
-    "$hz Hz"
+    "\u2066$hz Hz\u2069"
   }
 }
