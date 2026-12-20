@@ -16,8 +16,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.CloudDone
+import androidx.compose.material.icons.rounded.DeleteForever
 import androidx.compose.material.icons.rounded.Logout
 import androidx.compose.material.icons.rounded.Security
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -27,7 +29,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -53,16 +57,58 @@ fun AuthScreen(
   state: WaveDeckUiState,
   onSignInWithGoogle: ((Boolean, String) -> Unit) -> Unit,
   onSignOut: () -> Unit,
+  onDeleteAccount: ((Boolean, String) -> Unit) -> Unit,
   onBack: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   BackHandler(onBack = onBack)
 
   val account = state.settings.userAccount
-  val signInAvailable = WaveDeckCloud.isClerkConfigured && WaveDeckCloud.initError.value == null
+  val initError by WaveDeckCloud.initError.collectAsState()
+  val signInAvailable = WaveDeckCloud.isClerkConfigured && initError == null
   var isSubmitting by remember { mutableStateOf(false) }
   var statusMessage by remember { mutableStateOf<String?>(null) }
   var isError by remember { mutableStateOf(false) }
+  var showDeleteConfirm by remember { mutableStateOf(false) }
+
+  if (showDeleteConfirm) {
+    AlertDialog(
+      onDismissRequest = { if (!isSubmitting) showDeleteConfirm = false },
+      icon = { Icon(Icons.Rounded.DeleteForever, contentDescription = null) },
+      title = { Text("Delete your account?") },
+      text = {
+        Text(
+          "This permanently deletes your WaveDeck account and the EQ presets backed up to it. " +
+            "Presets saved on this phone stay. This can't be undone.",
+        )
+      },
+      confirmButton = {
+        TextButton(
+          onClick = {
+            isSubmitting = true
+            statusMessage = null
+            onDeleteAccount { success, message ->
+              isSubmitting = false
+              showDeleteConfirm = false
+              isError = !success
+              statusMessage = message
+            }
+          },
+          enabled = !isSubmitting,
+          modifier = Modifier.testTag("auth_delete_account_confirm"),
+        ) {
+          if (isSubmitting) {
+            CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
+          } else {
+            Text("Delete", color = MaterialTheme.colorScheme.error)
+          }
+        }
+      },
+      dismissButton = {
+        TextButton(onClick = { showDeleteConfirm = false }, enabled = !isSubmitting) { Text("Cancel") }
+      },
+    )
+  }
 
   Column(
     modifier = modifier
@@ -143,6 +189,20 @@ fun AuthScreen(
           Spacer(Modifier.size(8.dp))
           Text("Sign out")
         }
+
+        TextButton(
+          onClick = { showDeleteConfirm = true },
+          modifier = Modifier.fillMaxWidth().testTag("auth_delete_account_button"),
+        ) {
+          Icon(
+            Icons.Rounded.DeleteForever,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.error,
+            modifier = Modifier.size(18.dp),
+          )
+          Spacer(Modifier.size(8.dp))
+          Text("Delete account", color = MaterialTheme.colorScheme.error)
+        }
       } else {
         Text(
           text = "Sign in to use the Cloud hub and back up your EQ presets.",
@@ -187,7 +247,7 @@ fun AuthScreen(
 
         if (!signInAvailable) {
           Text(
-            text = WaveDeckCloud.initError.value ?: "Sign-in is not set up in this build.",
+            text = initError ?: "Sign-in is not set up in this build.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.error,
             textAlign = TextAlign.Center,

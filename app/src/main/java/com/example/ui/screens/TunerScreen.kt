@@ -817,7 +817,8 @@ fun TunerScreen(
               style = MaterialTheme.typography.titleMedium,
             )
             Text(
-              text = "v${BuildConfig.VERSION_NAME} (Build ${BuildConfig.VERSION_CODE}) · Check Google Play or release feed",
+              text = "v${BuildConfig.VERSION_NAME} (Build ${BuildConfig.VERSION_CODE}) · " +
+                if (BuildConfig.PLAY_STORE_BUILD) "Updates through Google Play" else "Check Google Play or release feed",
               style = MaterialTheme.typography.bodyMedium,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

@@ -47,3 +47,25 @@ export const me = query({
     return { name: user.name, email: user.email, imageUrl: user.imageUrl };
   },
 });
+
+/**
+ * Deletes everything WaveDeck stores for the signed-in user: their EQ preset backup and their
+ * profile. Only the caller's own rows, found from the verified token, are touched.
+ * (Google Play requires in-app account deletion.)
+ */
+export const deleteMe = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const user = await currentUser(ctx);
+    if (!user) return null;
+    const presets = await ctx.db
+      .query("eqPresets")
+      .withIndex("by_user", (q) => q.eq("userId", user._id))
+      .collect();
+    for (const row of presets) {
+      await ctx.db.delete(row._id);
+    }
+    await ctx.db.delete(user._id);
+    return null;
+  },
+});

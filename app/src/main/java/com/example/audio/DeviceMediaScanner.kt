@@ -1,10 +1,8 @@
 package com.example.audio
 
-import android.Manifest
 import android.content.ContentResolver
 import android.content.ContentUris
 import android.content.Context
-import android.content.pm.PackageManager
 import android.database.ContentObserver
 import android.net.Uri
 import android.os.Build
@@ -13,7 +11,6 @@ import android.os.Looper
 import android.provider.DocumentsContract
 import android.provider.MediaStore
 import android.provider.OpenableColumns
-import androidx.core.content.ContextCompat
 import com.example.R
 import com.example.model.MediaTrackItem
 import java.util.Locale
@@ -40,21 +37,13 @@ object DeviceMediaScanner {
     "mp4", "mkv", "webm", "mov", "3gp", "m4v", "avi", "ts",
   )
 
-  fun hasAudioPermission(context: Context): Boolean {
-    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-      ContextCompat.checkSelfPermission(
-        context,
-        Manifest.permission.READ_MEDIA_AUDIO,
-      ) == PackageManager.PERMISSION_GRANTED
-    } else {
-      // On Android 6-12 we use zero-permission SAF folder sync & MediaStore accessible entries
-      false
-    }
-  }
-
-  fun requiresRuntimeAudioPermission(): Boolean {
-    return Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-  }
+  /**
+   * WaveDeck holds no storage or media permission (Play policy, see CLAUDE.md). Songs come from
+   * folders the user links and files the user picks with the system picker, plus anything
+   * MediaStore shows an app without a permission.
+   */
+  @Suppress("UNUSED_PARAMETER")
+  fun hasAudioPermission(context: Context): Boolean = false
 
   fun registerMediaObserver(
     context: Context,
@@ -104,7 +93,7 @@ object DeviceMediaScanner {
       if (isVideo) videoResult.add(track) else audioResult.add(track)
     }
 
-    // 1. Query MediaStore Audio (captures all phone music + newly downloaded MP3/M4A/AAC when READ_MEDIA_AUDIO granted)
+    // 1. Query MediaStore Audio (whatever is visible to the app without a media permission)
     queryMediaStoreAudio(resolver).forEach { addTrack(it, isVideo = false) }
 
     // 2. Query accessible MediaStore Videos

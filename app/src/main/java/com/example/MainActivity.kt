@@ -781,7 +781,7 @@ private fun WaveDeckApp(
                   onToggleFavorite = { viewModel.toggleFavoriteTrack(it) },
                   onPlayAllAudio = { viewModel.playAllAudio() },
                   onShuffleAllAudio = { viewModel.shuffleAllAudio() },
-                  onAudioPermissionResult = { viewModel.onAudioPermissionUpdated() },
+                  onPickAudio = { uris -> viewModel.addPickedMediaUris(uris, isVideo = false) },
                   onLinkFolderUri = { uri -> viewModel.addLinkedFolderTree(uri) },
                   onRefreshDeviceMedia = { viewModel.refreshDeviceMedia(showBanner = true) },
                 )
@@ -900,6 +900,7 @@ private fun WaveDeckApp(
                   onSignOut = {
                     viewModel.signOut()
                   },
+                  onDeleteAccount = { onResult -> viewModel.deleteAccount(onResult) },
                   onBack = { navController.popBackStack() },
                 )
               }

@@ -104,8 +104,9 @@ fun AppUpdateSheet(
         Text("Check Google Play for Updates")
       }
 
-      // Custom Release JSON Feed Check (for direct APK / GitHub distribution)
-      Card(
+      // Custom Release JSON Feed Check (for direct APK / GitHub distribution).
+      // Not in Play builds: Play apps must update through Play only.
+      if (!BuildConfig.PLAY_STORE_BUILD) Card(
         colors = CardDefaults.cardColors(
           containerColor = MaterialTheme.colorScheme.surfaceContainer,
         ),

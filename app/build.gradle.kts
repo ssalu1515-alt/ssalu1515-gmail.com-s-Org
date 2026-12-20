@@ -21,6 +21,17 @@ android {
     versionCode = System.getenv("WAVEDECK_VERSION_CODE")?.toIntOrNull() ?: 1
     versionName = System.getenv("WAVEDECK_VERSION_NAME") ?: "1.0"
 
+    // Google Play build switch. Play policy forbids apps that update themselves outside Play, so a
+    // Play build drops the GitHub APK update feed. App bundles (.aab, the format Play requires)
+    // are Play builds automatically; APKs (phone installs, GitHub releases) are not.
+    // Override either way with -Pwavedeck.distribution=play|github.
+    val distribution = (project.findProperty("wavedeck.distribution") as String?)?.trim()?.lowercase()
+      ?: if (gradle.startParameter.taskNames.any { it.contains("bundle", ignoreCase = true) }) "play" else "github"
+    require(distribution == "play" || distribution == "github") {
+      "wavedeck.distribution must be 'play' or 'github', not '$distribution'"
+    }
+    buildConfigField("boolean", "PLAY_STORE_BUILD", (distribution == "play").toString())
+
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
 

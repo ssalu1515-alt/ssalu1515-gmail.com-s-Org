@@ -1,6 +1,5 @@
 package com.example.ui.screens
 
-import android.Manifest
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -91,17 +90,18 @@ fun MediaDeckScreen(
   onToggleFavorite: (String) -> Unit,
   onPlayAllAudio: () -> Unit,
   onShuffleAllAudio: () -> Unit,
-  onAudioPermissionResult: () -> Unit,
+  onPickAudio: (List<Uri>) -> Unit,
   onLinkFolderUri: (Uri) -> Unit,
   onRefreshDeviceMedia: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   var showUrlDialog by remember { mutableStateOf(false) }
 
-  val audioPermissionLauncher = rememberLauncherForActivityResult(
-    contract = ActivityResultContracts.RequestPermission(),
-  ) {
-    onAudioPermissionResult()
+  // System file picker: the user chooses songs, so no storage/media permission is needed.
+  val audioPickerLauncher = rememberLauncherForActivityResult(
+    contract = ActivityResultContracts.OpenMultipleDocuments(),
+  ) { uris ->
+    if (uris.isNotEmpty()) onPickAudio(uris)
   }
 
   val folderSyncLauncher = rememberLauncherForActivityResult(
@@ -275,7 +275,8 @@ fun MediaDeckScreen(
       val favAudioCount = state.tracks.count {
         !it.isVideo && !it.isLiveRadio && state.settings.favoriteTrackIds.contains(it.id)
       }
-      val needsAudioPerm = DeviceMediaScanner.requiresRuntimeAudioPermission() && !state.hasAudioPermission
+      val hasLinkedAudio = state.settings.linkedFolderUris.isNotEmpty() ||
+        state.settings.pickedMediaEntries.any { !it.isVideo }
 
       Column(
         modifier = Modifier
@@ -326,18 +327,18 @@ fun MediaDeckScreen(
             verticalArrangement = Arrangement.spacedBy(8.dp),
           ) {
             Text(
-              text = if (needsAudioPerm) {
-                "Show All Mobile Songs & New Downloads"
-              } else {
+              text = if (hasLinkedAudio) {
                 "Mobile Music & Downloads Synced"
+              } else {
+                "Add Your Mobile Songs"
               },
               style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
             )
             Text(
-              text = if (needsAudioPerm) {
-                "Allow audio access once to list all MP3/M4A/AAC songs and new downloads automatically, or link your Downloads/Music folder."
+              text = if (hasLinkedAudio) {
+                "New songs saved in your linked folders appear here automatically. Pick songs or link another folder any time."
               } else {
-                "New songs downloaded to your phone appear automatically here. Link Downloads/Music if a custom folder is missing."
+                "Link your Music or Download folder once and new songs appear automatically, or pick individual songs."
               },
               style = MaterialTheme.typography.bodySmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -346,18 +347,14 @@ fun MediaDeckScreen(
               modifier = Modifier.fillMaxWidth(),
               horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-              if (needsAudioPerm) {
-                Button(
-                  onClick = {
-                    audioPermissionLauncher.launch(Manifest.permission.READ_MEDIA_AUDIO)
-                  },
-                  modifier = Modifier
-                    .weight(1f)
-                    .height(48.dp)
-                    .testTag("grant_audio_permission_button"),
-                ) {
-                  Text("Allow Mobile Audio", maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
+              Button(
+                onClick = { audioPickerLauncher.launch(arrayOf("audio/*")) },
+                modifier = Modifier
+                  .weight(1f)
+                  .height(48.dp)
+                  .testTag("pick_audio_files_button"),
+              ) {
+                Text("Pick Songs", maxLines = 1, overflow = TextOverflow.Ellipsis)
               }
               OutlinedButton(
                 onClick = { folderSyncLauncher.launch(null) },

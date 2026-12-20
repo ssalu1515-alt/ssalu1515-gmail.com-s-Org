@@ -2556,6 +2556,10 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
   }
 
   fun checkForUpdates(feedUrl: String) {
+    if (BuildConfig.PLAY_STORE_BUILD) {
+      AppUpdateChecker.openPlayStore(appContext)
+      return
+    }
     val trimmed = feedUrl.trim()
     viewModelScope.launch {
       prefsRepo.saveUpdateFeedUrl(trimmed)
@@ -2575,6 +2579,7 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
    */
   private fun autoCheckForUpdateOnLaunch() {
     if (BuildConfig.DEBUG) return
+    if (BuildConfig.PLAY_STORE_BUILD) return
     if (AppUpdateChecker.isInstalledFromPlayStore(appContext)) return
     viewModelScope.launch {
       val savedFeed = prefsRepo.settingsFlow.first().updateFeedUrl
@@ -2606,6 +2611,11 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
   }
 
   fun openUpdateDownloadUrl(url: String) {
+    // Play builds update only through Google Play.
+    if (BuildConfig.PLAY_STORE_BUILD) {
+      AppUpdateChecker.openPlayStore(appContext)
+      return
+    }
     val opened = AppUpdateChecker.openUrlInBrowser(appContext, url)
     if (!opened) {
       bannerMessageFlow.value = "Unable to open update link in browser."
@@ -2621,6 +2631,20 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
       WaveDeckCloud.signInWithGoogle()
         .onSuccess { onResult(true, "Signed in with Google") }
         .onFailure { onResult(false, it.message ?: "Google sign-in failed") }
+    }
+  }
+
+  /** Permanently deletes the Google account's WaveDeck data and Clerk account. */
+  fun deleteAccount(onResult: (Boolean, String) -> Unit) {
+    viewModelScope.launch {
+      cloudSyncReady = false
+      WaveDeckCloud.deleteAccount()
+        .onSuccess {
+          prefsRepo.saveUserAccount(UserAccount())
+          bannerMessageFlow.value = "Your WaveDeck account and cloud backup were deleted"
+          onResult(true, "Account deleted")
+        }
+        .onFailure { onResult(false, it.message ?: "Account deletion failed") }
     }
   }
 

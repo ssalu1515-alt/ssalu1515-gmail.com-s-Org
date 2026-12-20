@@ -4,6 +4,7 @@ import android.app.Application
 import com.clerk.api.Clerk
 import com.clerk.api.network.serialization.ClerkResult
 import com.clerk.api.user.User
+import com.clerk.api.user.delete
 import com.clerk.convex.createClerkConvexClient
 import com.example.BuildConfig
 import dev.convex.android.AuthState
@@ -114,7 +115,42 @@ object WaveDeckCloud {
     }
   }
 
-  private suspend fun authedConvex(): ConvexClientWithAuth<String>? {
+  /**
+   * Permanently deletes the account: first the user's WaveDeck data in Convex (while the session
+   * can still prove who they are), then the Clerk account itself, which also ends the session.
+   * Requires "Allow users to delete their accounts" in the Clerk dashboard (on by default).
+   */
+  suspend fun deleteAccount(): Result<Unit> {
+    if (!isClerkConfigured || _initError.value != null) {
+      return Result.failure(IllegalStateException("Sign-in is not set up."))
+    }
+    val user = Clerk.user ?: return Result.failure(IllegalStateException("You're not signed in."))
+    return try {
+      if (isConvexConfigured) {
+        val client = authedConvex()
+          ?: return Result.failure(IllegalStateException("Couldn't reach WaveDeck cloud."))
+        client.mutation<String?>("users:deleteMe")
+      }
+      when (val result = user.delete()) {
+        is ClerkResult.Success -> {
+          // The session is gone with the account; make sure the app forgets it too.
+          runCatching { Clerk.auth.signOut() }
+          Result.success(Unit)
+        }
+        is ClerkResult.Failure -> Result.failure(
+          IllegalStateException(
+            result.error?.errors?.firstOrNull()?.let { it.longMessage ?: it.message }
+              ?: result.throwable?.message
+              ?: "Account deletion failed.",
+          ),
+        )
+      }
+    } catch (t: Throwable) {
+      Result.failure(IllegalStateException(t.message ?: "Account deletion failed.", t))
+    }
+  }
+
+  private suspend fun authedConvex():ConvexClientWithAuth<String>? {
     val client = convex ?: return null
     withTimeout(AUTH_WAIT_MS) {
       client.authState.filterIsInstance<AuthState.Authenticated<String>>().first()
