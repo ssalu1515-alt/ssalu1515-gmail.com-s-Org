@@ -179,7 +179,11 @@ fun AuthScreen(
 
         InfoRow(
           icon = { Icon(Icons.Rounded.CloudDone, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
-          text = "Your EQ presets are backed up to your account and restored on any phone you sign into.",
+          text = if (WaveDeckCloud.isConvexConfigured) {
+            "Your EQ presets are backed up to your account and restored on any phone you sign into."
+          } else {
+            "EQ preset backup isn't switched on in this build yet. Your presets stay saved on this phone."
+          },
         )
 
         OutlinedButton(
