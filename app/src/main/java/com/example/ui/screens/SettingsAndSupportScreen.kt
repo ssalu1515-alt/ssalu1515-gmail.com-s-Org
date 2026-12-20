@@ -428,6 +428,30 @@ fun SettingsAndSupportScreen(
         Text("Back")
       }
     }
+
+    // Developer credit
+    item {
+      Column(
+        modifier = Modifier
+          .widthIn(max = 640.dp)
+          .fillMaxWidth()
+          .padding(top = 8.dp, bottom = 24.dp)
+          .testTag("developer_credit"),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+      ) {
+        Text(
+          text = "Developed by SA Brothers",
+          style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+          text = "WaveDeck v${BuildConfig.VERSION_NAME}",
+          style = MaterialTheme.typography.labelSmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+        )
+      }
+    }
   }
 }
 
