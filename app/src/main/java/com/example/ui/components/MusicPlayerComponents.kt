@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -70,6 +71,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.ui.localization.*
 import com.example.model.MediaTrackItem
 import com.example.model.RepeatModeOption
 import java.util.Locale
@@ -124,7 +126,7 @@ fun AudioNowPlayingStage(
     ) {
       Image(
         painter = painterResource(id = artworkId),
-        contentDescription = activeTrack?.title ?: "Album cover art",
+        contentDescription = activeTrack?.title ?: stringResource(R.string.album_cover_art),
         contentScale = ContentScale.Crop,
         modifier = Modifier.fillMaxSize(),
       )
@@ -160,7 +162,7 @@ fun AudioNowPlayingStage(
           modifier = Modifier.size(14.dp),
         )
         Text(
-          text = if (lowLatencyMode) "LOW LATENCY · 250ms" else "STANDARD BUFFER",
+          text = if (lowLatencyMode) stringResource(R.string.low_latency_250ms) else stringResource(R.string.standard_buffer),
           style = MaterialTheme.typography.labelSmall,
           color = Color.White,
         )
@@ -199,6 +201,7 @@ fun MusicPlayerTransportBar(
   onCycleRepeatMode: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
+  ForceLtr {
   Row(
     modifier = modifier.fillMaxWidth(),
     horizontalArrangement = Arrangement.SpaceEvenly,
@@ -212,7 +215,7 @@ fun MusicPlayerTransportBar(
     ) {
       Icon(
         imageVector = Icons.Rounded.Shuffle,
-        contentDescription = if (shuffleEnabled) "Shuffle on" else "Shuffle off",
+        contentDescription = if (shuffleEnabled) stringResource(R.string.shuffle_on) else stringResource(R.string.shuffle_off),
         tint = if (shuffleEnabled) {
           MaterialTheme.colorScheme.primary
         } else {
@@ -229,7 +232,7 @@ fun MusicPlayerTransportBar(
     ) {
       Icon(
         imageVector = Icons.Rounded.SkipPrevious,
-        contentDescription = "Previous track",
+        contentDescription = stringResource(R.string.previous_track),
         modifier = Modifier.size(28.dp),
       )
     }
@@ -246,7 +249,7 @@ fun MusicPlayerTransportBar(
     ) {
       Icon(
         imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-        contentDescription = if (isPlaying) "Pause" else "Play",
+        contentDescription = if (isPlaying) stringResource(R.string.pause) else stringResource(R.string.play),
         modifier = Modifier.size(34.dp),
       )
     }
@@ -259,7 +262,7 @@ fun MusicPlayerTransportBar(
     ) {
       Icon(
         imageVector = Icons.Rounded.SkipNext,
-        contentDescription = "Next track",
+        contentDescription = stringResource(R.string.next_track),
         modifier = Modifier.size(28.dp),
       )
     }
@@ -282,10 +285,11 @@ fun MusicPlayerTransportBar(
       }
       Icon(
         imageVector = repeatIcon,
-        contentDescription = repeatMode.label,
+        contentDescription = repeatMode.uiLabel(),
         tint = repeatTint,
       )
     }
+  }
   }
 }
 
@@ -314,16 +318,16 @@ fun MusicUtilityControlsRow(
             modifier = Modifier.size(16.dp),
           )
         },
-        label = { Text("Speed $speedText") },
+        label = { Text(stringResource(R.string.speed, speedText)) },
         modifier = Modifier.testTag("playback_speed_chip"),
       )
     }
 
     item {
       val timerText = if (sleepTimerMinutesLeft != null) {
-        "Sleep ${sleepTimerMinutesLeft}m"
+        stringResource(R.string.sleep_m, sleepTimerMinutesLeft)
       } else {
-        "Sleep Timer"
+        stringResource(R.string.sleep_timer)
       }
       AssistChip(
         onClick = onCycleSleepTimer,
@@ -357,7 +361,7 @@ fun MusicUtilityControlsRow(
             modifier = Modifier.size(16.dp),
           )
         },
-        label = { Text("Stream URL") },
+        label = { Text(stringResource(R.string.stream_url)) },
         modifier = Modifier.testTag("add_stream_url_button"),
       )
     }
@@ -415,7 +419,7 @@ fun MusicLibraryTrackRow(
         } else {
           Icon(
             imageVector = Icons.Rounded.Videocam,
-            contentDescription = "Video",
+            contentDescription = stringResource(R.string.video),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
           )
         }
@@ -429,7 +433,7 @@ fun MusicLibraryTrackRow(
           ) {
             Icon(
               imageVector = if (isPlaying) Icons.Rounded.GraphicEq else Icons.Rounded.MusicNote,
-              contentDescription = if (isPlaying) "Playing" else "Ready",
+              contentDescription = if (isPlaying) stringResource(R.string.playing) else stringResource(R.string.ready),
               tint = Color.White,
               modifier = Modifier.size(22.dp),
             )
@@ -505,7 +509,7 @@ fun MusicLibraryTrackRow(
       ) {
         Icon(
           imageVector = if (isFavorite) Icons.Rounded.Favorite else Icons.Outlined.FavoriteBorder,
-          contentDescription = if (isFavorite) "Remove from favorites" else "Add to favorites",
+          contentDescription = if (isFavorite) stringResource(R.string.remove_from_favorites) else stringResource(R.string.add_to_favorites),
           tint = if (isFavorite) {
             MaterialTheme.colorScheme.error
           } else {

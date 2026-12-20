@@ -1,5 +1,6 @@
 package com.example.audio
 
+import com.example.R
 import android.content.Context
 import android.net.Uri
 import androidx.annotation.OptIn
@@ -208,7 +209,7 @@ class WaveDeckPlayerController(
             isBuffering = true,
             isReconnecting = true,
             reconnectAttempt = attempt,
-            errorMessage = "Reconnecting stream...",
+            errorMessage = context.getString(R.string.reconnecting_stream),
           )
         }
         reconnectJob?.cancel()
@@ -227,7 +228,7 @@ class WaveDeckPlayerController(
             isPlaying = false,
             isBuffering = false,
             isReconnecting = false,
-            errorMessage = error.localizedMessage ?: "Unable to play this media source.",
+            errorMessage = error.localizedMessage ?: context.getString(R.string.unable_to_play_this_media_source),
           )
         }
       }

@@ -1,5 +1,9 @@
 package com.example.ui.screens
 
+import androidx.compose.ui.res.stringResource
+import com.example.R
+import androidx.compose.ui.platform.LocalContext
+import com.example.ui.localization.*
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -81,9 +85,9 @@ fun SettingsAndSupportScreen(
   if (showClearConfirm) {
     AlertDialog(
       onDismissRequest = { showClearConfirm = false },
-      title = { Text("Delete Saved Data & Keys?") },
+      title = { Text(stringResource(R.string.delete_saved_data_keys)) },
       text = {
-        Text("This clears your saved radio favorites, recent stations, FM presets, EQ preferences, and Keystore-encrypted broadcast keys.")
+        Text(stringResource(R.string.this_clears_your_saved_radio_favorites))
       },
       confirmButton = {
         Button(
@@ -93,12 +97,12 @@ fun SettingsAndSupportScreen(
           },
           colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
         ) {
-          Text("Delete All")
+          Text(stringResource(R.string.delete_all))
         }
       },
       dismissButton = {
         TextButton(onClick = { showClearConfirm = false }) {
-          Text("Cancel")
+          Text(stringResource(R.string.cancel))
         }
       },
     )
@@ -139,7 +143,7 @@ fun SettingsAndSupportScreen(
         ) {
           Icon(imageVector = Icons.Rounded.SystemUpdate, contentDescription = null, modifier = Modifier.size(18.dp))
           Spacer(modifier = Modifier.width(6.dp))
-          Text("Updates", maxLines = 1)
+          Text(stringResource(R.string.updates), maxLines = 1)
         }
       }
     }
@@ -164,7 +168,7 @@ fun SettingsAndSupportScreen(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
           ) {
             Icon(imageVector = Icons.Rounded.Palette, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-            Text("Display Theme & Text Size", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
+            Text(stringResource(R.string.display_theme_text_size), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
           }
 
           Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -172,15 +176,15 @@ fun SettingsAndSupportScreen(
               FilterChip(
                 selected = state.settings.themeMode == mode,
                 onClick = { onSelectThemeMode(mode) },
-                label = { Text(mode.label) },
+                label = { Text(mode.uiLabel()) },
                 modifier = Modifier.testTag("theme_mode_${mode.name}"),
               )
             }
           }
 
-          Text("Text Size", style = MaterialTheme.typography.labelLarge)
+          Text(stringResource(R.string.text_size), style = MaterialTheme.typography.labelLarge)
           Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(1.0f to "Standard", 1.15f to "Large", 1.3f to "XL").forEach { (scale, label) ->
+            listOf(1.0f to stringResource(R.string.standard), 1.15f to stringResource(R.string.large), 1.3f to stringResource(R.string.xl)).forEach { (scale, label) ->
               FilterChip(
                 selected = kotlin.math.abs(state.settings.textScale - scale) < 0.05f,
                 onClick = { onSelectTextScale(scale) },
@@ -212,12 +216,13 @@ fun SettingsAndSupportScreen(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
           ) {
             Icon(imageVector = Icons.Rounded.Language, contentDescription = null, tint = MaterialTheme.colorScheme.secondary)
-            Text("Language (LTR & RTL)", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
+            Text(stringResource(R.string.language_ltr_rtl), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
           }
+          val currentLanguage = AppLocale.current(LocalContext.current)
           LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(AppLanguage.entries) { lang ->
+            items(AppLocale.supported) { lang ->
               FilterChip(
-                selected = state.settings.language == lang,
+                selected = currentLanguage == lang,
                 onClick = { onSelectLanguage(lang) },
                 label = { Text(lang.nativeName) },
                 modifier = Modifier.testTag("lang_chip_${lang.code}"),
@@ -243,23 +248,23 @@ fun SettingsAndSupportScreen(
             .padding(16.dp),
           verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-          Text("Performance & Older Device Options", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
+          Text(stringResource(R.string.performance_older_device_options), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
 
           SettingSwitchRow(
-            title = "Low-Bandwidth Radio Streaming",
-            subtitle = "Prefer <=96 kbps radio streams on weak cellular connections",
+            title = stringResource(R.string.low_bandwidth_radio_streaming),
+            subtitle = stringResource(R.string.prefer_96_kbps_radio_streams_on),
             checked = state.settings.lowBandwidthRadio,
             onToggle = onToggleLowBandwidthRadio,
           )
           SettingSwitchRow(
-            title = "Reduced Motion",
-            subtitle = "Minimizes animated spectrum bars and transitions",
+            title = stringResource(R.string.reduced_motion),
+            subtitle = stringResource(R.string.minimizes_animated_spectrum_bars_and_transitions),
             checked = state.settings.reducedMotion,
             onToggle = onToggleReducedMotion,
           )
           SettingSwitchRow(
-            title = "Lightweight / Low-RAM Mode",
-            subtitle = "Optimized visuals and lower memory footprint for older phones",
+            title = stringResource(R.string.lightweight_low_ram_mode),
+            subtitle = stringResource(R.string.optimized_visuals_and_lower_memory_footprint),
             checked = state.settings.lowPerformanceMode,
             onToggle = onToggleLowPerfMode,
           )
@@ -296,7 +301,7 @@ fun SettingsAndSupportScreen(
               Text(strings.hardwareReport, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
             }
             TextButton(onClick = onRefreshCompatibility) {
-              Text("Re-Scan")
+              Text(stringResource(R.string.re_scan))
             }
           }
 
@@ -326,7 +331,7 @@ fun SettingsAndSupportScreen(
                     shape = MaterialTheme.shapes.small,
                   ) {
                     Text(
-                      text = cap.status.label,
+                      text = cap.status.uiLabel(),
                       style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                       modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                     )
@@ -364,10 +369,10 @@ fun SettingsAndSupportScreen(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
           ) {
             Icon(imageVector = Icons.Rounded.HelpOutline, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary)
-            Text("Connection Troubleshooting & Support", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
+            Text(stringResource(R.string.connection_troubleshooting_support), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
           }
           Text(
-            text = "• Hearing a 'peeeee' whine on car AUX/FM? Keep Car Anti-Whine ON (82% headroom, 0 dB loudness), unplug the 12V car charger from your phone while testing AUX, or use a $8 3.5mm ground-loop isolator.\n• No FM radio transmit from phone alone? Android phones lack a public FM RF transmit API; use Car Bluetooth, AUX, USB-C, Cabin Boost, or an external 12V/AUX FM modulator.\n• Weak mobile signal? Turn on Low-Bandwidth Radio Streaming above; WaveDeck also automatically retries dropped live streams.",
+            text = stringResource(R.string.hearing_a_peeeee_whine_on_car),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
@@ -395,10 +400,10 @@ fun SettingsAndSupportScreen(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
           ) {
             Icon(imageVector = Icons.Rounded.PrivacyTip, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-            Text("Privacy, Security & Terms (v${BuildConfig.VERSION_NAME})", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
+            Text(stringResource(R.string.privacy_security_terms_v, BuildConfig.VERSION_NAME), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
           }
           Text(
-            text = "WaveDeck stores preferences locally in DataStore and encrypts broadcast API keys with Android Keystore AES-256-GCM. Radio directory searches connect directly to Radio Browser HTTPS mirrors without tracking profiles. Microphone access is strictly opt-in during Live Mic Check.",
+            text = stringResource(R.string.wavedeck_stores_preferences_locally_in_datastore),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
@@ -411,7 +416,7 @@ fun SettingsAndSupportScreen(
           ) {
             Icon(imageVector = Icons.Rounded.DeleteForever, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(8.dp))
-            Text("Delete Saved Preferences & Keys")
+            Text(stringResource(R.string.delete_saved_preferences_keys))
           }
         }
       }
@@ -425,7 +430,7 @@ fun SettingsAndSupportScreen(
           .fillMaxWidth()
           .height(48.dp),
       ) {
-        Text("Back")
+        Text(stringResource(R.string.back))
       }
     }
 
@@ -441,12 +446,12 @@ fun SettingsAndSupportScreen(
         verticalArrangement = Arrangement.spacedBy(2.dp),
       ) {
         Text(
-          text = "Developed by SA Brothers",
+          text = stringResource(R.string.developed_by_sa_brothers),
           style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
-          text = "WaveDeck v${BuildConfig.VERSION_NAME}",
+          text = stringResource(R.string.wavedeck_v, BuildConfig.VERSION_NAME),
           style = MaterialTheme.typography.labelSmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
         )

@@ -1,5 +1,8 @@
 package com.example.ui.screens
 
+import androidx.compose.ui.res.stringResource
+import com.example.R
+import com.example.ui.localization.ForceLtr
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -133,10 +136,10 @@ fun DrivingModeScreen(
         ) {
           Text(
             text = when {
-              state.playback.isReconnecting -> "RECONNECTING..."
-              activeTrack?.isLiveRadio == true -> "LIVE RADIO · 250ms"
-              activeTrack?.isVideo == true -> "VIDEO AUDIO"
-              else -> "CAR MUSIC DECK"
+              state.playback.isReconnecting -> stringResource(R.string.reconnecting)
+              activeTrack?.isLiveRadio == true -> stringResource(R.string.live_radio_250ms)
+              activeTrack?.isVideo == true -> stringResource(R.string.video_audio)
+              else -> stringResource(R.string.car_music_deck)
             },
             style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
             color = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -145,7 +148,7 @@ fun DrivingModeScreen(
         }
 
         Text(
-          text = activeTrack?.title ?: "Ready to Play",
+          text = activeTrack?.title ?: stringResource(R.string.ready_to_play),
           style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold),
           textAlign = TextAlign.Center,
           maxLines = 2,
@@ -156,7 +159,7 @@ fun DrivingModeScreen(
         Text(
           text = state.playback.liveMetadataTitle
             ?: activeTrack?.artist
-            ?: "WaveDeck Cockpit",
+            ?: stringResource(R.string.wavedeck_cockpit),
           style = MaterialTheme.typography.titleMedium,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
           textAlign = TextAlign.Center,
@@ -173,7 +176,8 @@ fun DrivingModeScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
       ) {
-        Row(
+        ForceLtr {
+Row(
           modifier = Modifier.fillMaxWidth(),
           horizontalArrangement = Arrangement.SpaceEvenly,
           verticalAlignment = Alignment.CenterVertically,
@@ -186,7 +190,7 @@ fun DrivingModeScreen(
           ) {
             Icon(
               imageVector = Icons.Rounded.SkipPrevious,
-              contentDescription = "Previous",
+              contentDescription = stringResource(R.string.previous),
               modifier = Modifier.size(38.dp),
             )
           }
@@ -203,7 +207,7 @@ fun DrivingModeScreen(
           ) {
             Icon(
               imageVector = if (state.playback.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-              contentDescription = if (state.playback.isPlaying) "Pause" else "Play",
+              contentDescription = if (state.playback.isPlaying) stringResource(R.string.pause) else stringResource(R.string.play),
               modifier = Modifier.size(54.dp),
             )
           }
@@ -216,11 +220,12 @@ fun DrivingModeScreen(
           ) {
             Icon(
               imageVector = Icons.Rounded.SkipNext,
-              contentDescription = "Next",
+              contentDescription = stringResource(R.string.next),
               modifier = Modifier.size(38.dp),
             )
           }
         }
+}
 
         Surface(
           onClick = onToggleFavoriteActive,
@@ -245,7 +250,7 @@ fun DrivingModeScreen(
             )
             Spacer(modifier = Modifier.width(10.dp))
             Text(
-              text = if (isFavorite) "Saved to Favorites" else "Save Current to Favorites",
+              text = if (isFavorite) stringResource(R.string.saved_to_favorites) else stringResource(R.string.save_current_to_favorites),
               style = MaterialTheme.typography.titleMedium,
             )
           }

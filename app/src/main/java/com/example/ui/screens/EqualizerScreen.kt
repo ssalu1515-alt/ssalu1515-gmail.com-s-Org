@@ -1,5 +1,8 @@
 package com.example.ui.screens
 
+import androidx.compose.ui.res.stringResource
+import com.example.R
+import com.example.ui.localization.*
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -258,14 +261,14 @@ fun EqualizerScreen(
               )
               Column {
                 Text(
-                  text = "Studio Sound & Speaker EQ",
+                  text = stringResource(R.string.studio_sound_speaker_eq),
                   style = MaterialTheme.typography.titleLarge,
                 )
                 Text(
                   text = when {
-                    !eqEnabled -> "Bypassed · Flat Output"
-                    state.isDspAttached -> "DSP Active · ${speakerProfile.label} · ${state.settings.eqPreset.label}"
-                    else -> "Ready (${speakerProfile.label}) · Play audio to engage DSP"
+                    !eqEnabled -> stringResource(R.string.bypassed_flat_output)
+                    state.isDspAttached -> stringResource(R.string.dsp_active, speakerProfile.uiLabel(), state.settings.eqPreset.uiLabel())
+                    else -> stringResource(R.string.ready_play_audio_to_engage_dsp, speakerProfile.uiLabel())
                   },
                   style = MaterialTheme.typography.bodyMedium,
                   color = if (state.isDspAttached && eqEnabled) {
@@ -297,12 +300,12 @@ fun EqualizerScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
           ) {
             Text(
-              text = "Cyan: Final speaker output curve",
+              text = stringResource(R.string.cyan_final_speaker_output_curve),
               style = MaterialTheme.typography.labelSmall,
               color = MaterialTheme.colorScheme.secondary,
             )
             Text(
-              text = if (bassGuard) "Bass Guard ON" else "Uncapped Bass",
+              text = if (bassGuard) stringResource(R.string.bass_guard_on) else stringResource(R.string.uncapped_bass),
               style = MaterialTheme.typography.labelSmall,
               color = if (bassGuard) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary,
             )
@@ -341,11 +344,11 @@ fun EqualizerScreen(
             )
             Column {
               Text(
-                text = "One-Tap Speaker Boosters",
+                text = stringResource(R.string.one_tap_speaker_boosters),
                 style = MaterialTheme.typography.titleMedium,
               )
               Text(
-                text = "Instant bass & clarity presets tuned for old/weak or high-power speakers.",
+                text = stringResource(R.string.instant_bass_clarity_presets_tuned_for),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
@@ -398,7 +401,7 @@ fun EqualizerScreen(
                       verticalArrangement = Arrangement.spacedBy(3.dp),
                     ) {
                       Text(
-                        text = mode.label,
+                        text = mode.uiLabel(),
                         style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                         color = if (isActive) {
                           MaterialTheme.colorScheme.onPrimaryContainer
@@ -409,7 +412,7 @@ fun EqualizerScreen(
                         overflow = TextOverflow.Ellipsis,
                       )
                       Text(
-                        text = mode.subtitle,
+                        text = mode.uiSubtitle(),
                         style = MaterialTheme.typography.labelSmall,
                         color = if (isActive) {
                           MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
@@ -448,7 +451,7 @@ fun EqualizerScreen(
             modifier = Modifier.size(18.dp),
           )
           Text(
-            text = "Speaker Calibration",
+            text = stringResource(R.string.speaker_calibration),
             style = MaterialTheme.typography.titleMedium,
           )
         }
@@ -459,7 +462,7 @@ fun EqualizerScreen(
               selected = selected,
               enabled = eqEnabled,
               onClick = { onSelectSpeakerProfile(profile) },
-              label = { Text(profile.label) },
+              label = { Text(profile.uiLabel()) },
               colors = FilterChipDefaults.filterChipColors(
                 selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                 selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -469,7 +472,7 @@ fun EqualizerScreen(
           }
         }
         Text(
-          text = speakerProfile.subtitle,
+          text = speakerProfile.uiSubtitle(),
           style = MaterialTheme.typography.bodySmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -501,7 +504,7 @@ fun EqualizerScreen(
               modifier = Modifier.size(18.dp),
             )
             Text(
-              text = "Sound Profiles (${EqPreset.entries.size - 1})",
+              text = stringResource(R.string.sound_profiles, EqPreset.entries.size - 1),
               style = MaterialTheme.typography.titleMedium,
             )
           }
@@ -529,7 +532,7 @@ fun EqualizerScreen(
                 modifier = Modifier.size(16.dp),
               )
               Spacer(modifier = Modifier.width(4.dp))
-              Text("Reset", style = MaterialTheme.typography.labelMedium)
+              Text(stringResource(R.string.reset), style = MaterialTheme.typography.labelMedium)
             }
             if (state.activeCustomEqPreset != null) {
               FilledTonalButton(
@@ -548,7 +551,7 @@ fun EqualizerScreen(
                 )
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
-                  if (hasUnsavedPresetChanges) "Save Changes" else "Re-save",
+                  if (hasUnsavedPresetChanges) stringResource(R.string.save_changes) else stringResource(R.string.re_save),
                   style = MaterialTheme.typography.labelMedium,
                 )
               }
@@ -565,7 +568,7 @@ fun EqualizerScreen(
               )
               Spacer(modifier = Modifier.width(4.dp))
               Text(
-                if (state.activeCustomEqPreset != null) "Save As..." else "Save Custom",
+                if (state.activeCustomEqPreset != null) stringResource(R.string.save_as) else stringResource(R.string.save_custom),
                 style = MaterialTheme.typography.labelMedium,
               )
             }
@@ -582,7 +585,7 @@ fun EqualizerScreen(
                 isDraggingBand = false
                 onSelectPreset(preset)
               },
-              label = { Text(preset.label) },
+              label = { Text(preset.uiLabel()) },
               colors = FilterChipDefaults.filterChipColors(
                 selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
                 selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -605,7 +608,7 @@ fun EqualizerScreen(
             verticalAlignment = Alignment.CenterVertically,
           ) {
             Text(
-              text = "Your Saved Presets (${state.settings.customEqPresets.size})",
+              text = stringResource(R.string.your_saved_presets, state.settings.customEqPresets.size),
               style = MaterialTheme.typography.titleSmall,
             )
             if (customPresetSearchQuery.isNotBlank()) {
@@ -617,7 +620,7 @@ fun EqualizerScreen(
             } else {
               state.activeCustomEqPreset?.let { active ->
                 Text(
-                  text = "Active: ${active.name}",
+                  text = stringResource(R.string.active, active.name),
                   style = MaterialTheme.typography.labelSmall,
                   color = MaterialTheme.colorScheme.primary,
                 )
@@ -629,7 +632,7 @@ fun EqualizerScreen(
             OutlinedTextField(
               value = customPresetSearchQuery,
               onValueChange = { customPresetSearchQuery = it },
-              placeholder = { Text("Search your ${state.settings.customEqPresets.size} saved presets...") },
+              placeholder = { Text(stringResource(R.string.search_your_saved_presets, state.settings.customEqPresets.size)) },
               leadingIcon = {
                 Icon(
                   imageVector = Icons.Rounded.Search,
@@ -645,7 +648,7 @@ fun EqualizerScreen(
                   ) {
                     Icon(
                       imageVector = Icons.Rounded.Close,
-                      contentDescription = "Clear search",
+                      contentDescription = stringResource(R.string.clear_search),
                       modifier = Modifier.size(16.dp),
                     )
                   }
@@ -677,7 +680,7 @@ fun EqualizerScreen(
                   modifier = Modifier.size(20.dp),
                 )
                 Text(
-                  text = "Save unlimited custom EQ presets! Dial in your frequencies, bass, and warmth below, then tap 'Save Custom' to name and store your settings.",
+                  text = stringResource(R.string.save_unlimited_custom_eq_presets_dial),
                   style = MaterialTheme.typography.bodySmall,
                   color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -685,7 +688,7 @@ fun EqualizerScreen(
             }
           } else if (filteredCustomPresets.isEmpty()) {
             Text(
-              text = "No custom presets match \"$customPresetSearchQuery\"",
+              text = stringResource(R.string.no_custom_presets_match, customPresetSearchQuery),
               style = MaterialTheme.typography.bodySmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
               modifier = Modifier.padding(vertical = 4.dp),
@@ -708,7 +711,7 @@ fun EqualizerScreen(
                     ) {
                       Icon(
                         imageVector = Icons.Rounded.Edit,
-                        contentDescription = "Edit or re-save ${cp.name}",
+                        contentDescription = stringResource(R.string.edit_or_re_save, cp.name),
                         modifier = Modifier
                           .size(16.dp)
                           .clickable {
@@ -719,7 +722,7 @@ fun EqualizerScreen(
                       )
                       Icon(
                         imageVector = Icons.Rounded.Delete,
-                        contentDescription = "Delete ${cp.name}",
+                        contentDescription = stringResource(R.string.delete_2, cp.name),
                         modifier = Modifier
                           .size(16.dp)
                           .clickable { presetPendingDelete = cp },
@@ -774,20 +777,20 @@ fun EqualizerScreen(
               )
               Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                  text = "Active Preset: ${activePreset.name}",
+                  text = stringResource(R.string.active_preset, activePreset.name),
                   style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                   color = MaterialTheme.colorScheme.onSurface,
                 )
                 if (hasUnsavedPresetChanges) {
                   Text(
-                    text = "Unsaved changes",
+                    text = stringResource(R.string.unsaved_changes),
                     style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
                     color = MaterialTheme.colorScheme.tertiary,
                     modifier = Modifier.testTag("active_preset_unsaved_label"),
                   )
                 } else {
                   Text(
-                    text = "Saved · Speaker: ${activePreset.speakerProfile.label} · Bass ${activePreset.bassBoost / 10}% · Warmth ${activePreset.warmthBoost}%",
+                    text = stringResource(R.string.saved_speaker_bass_warmth, activePreset.speakerProfile.uiLabel(), activePreset.bassBoost / 10, activePreset.warmthBoost),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                   )
@@ -814,7 +817,7 @@ fun EqualizerScreen(
                 )
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
-                  if (hasUnsavedPresetChanges) "Save Changes" else "Re-save",
+                  if (hasUnsavedPresetChanges) stringResource(R.string.save_changes) else stringResource(R.string.re_save),
                   style = MaterialTheme.typography.labelMedium,
                 )
               }
@@ -833,7 +836,7 @@ fun EqualizerScreen(
                   modifier = Modifier.size(16.dp),
                 )
                 Spacer(modifier = Modifier.width(4.dp))
-                Text("Edit", style = MaterialTheme.typography.labelMedium)
+                Text(stringResource(R.string.edit), style = MaterialTheme.typography.labelMedium)
               }
             }
           }
@@ -848,18 +851,18 @@ fun EqualizerScreen(
         }
         AlertDialog(
           onDismissRequest = { showSaveDialog = false },
-          title = { Text("Save Custom Equalizer Preset") },
+          title = { Text(stringResource(R.string.save_custom_equalizer_preset)) },
           text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
               Text(
-                text = "Save unlimited equalizer presets with unique names to match your car, speakers, or music genres.",
+                text = stringResource(R.string.save_unlimited_equalizer_presets_with_unique),
                 style = MaterialTheme.typography.bodyMedium,
               )
               OutlinedTextField(
                 value = presetNameInput,
                 onValueChange = { presetNameInput = it },
-                label = { Text("Preset Name") },
-                placeholder = { Text("e.g. Bass Boost Pro, Old Speaker Warmth") },
+                label = { Text(stringResource(R.string.preset_name)) },
+                placeholder = { Text(stringResource(R.string.e_g_bass_boost_pro_old)) },
                 singleLine = true,
                 modifier = Modifier
                   .fillMaxWidth()
@@ -872,7 +875,7 @@ fun EqualizerScreen(
                   modifier = Modifier.fillMaxWidth(),
                 ) {
                   Text(
-                    text = "A preset named '${existingMatch.name}' already exists. Saving will update and re-save it with your current slider settings.",
+                    text = stringResource(R.string.a_preset_named_already_exists_saving, existingMatch.name),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onTertiaryContainer,
                     modifier = Modifier.padding(8.dp),
@@ -882,20 +885,21 @@ fun EqualizerScreen(
             }
           },
           confirmButton = {
+            val defaultPresetName = stringResource(R.string.custom_preset)
             Button(
               onClick = {
-                onSaveCustomPresetName(presetNameInput.ifBlank { "Custom Preset" })
+                onSaveCustomPresetName(presetNameInput.ifBlank { defaultPresetName })
                 showSaveDialog = false
                 presetNameInput = ""
               },
               modifier = Modifier.testTag("save_custom_preset_confirm_button"),
             ) {
-              Text(if (existingMatch != null) "Update & Re-save" else "Save Preset")
+              Text(if (existingMatch != null) stringResource(R.string.update_re_save) else stringResource(R.string.save_preset))
             }
           },
           dismissButton = {
             OutlinedButton(onClick = { showSaveDialog = false }) {
-              Text("Cancel")
+              Text(stringResource(R.string.cancel))
             }
           },
         )
@@ -910,17 +914,17 @@ fun EqualizerScreen(
             showEditDialog = false
             presetToEdit = null
           },
-          title = { Text("Edit & Re-save Preset") },
+          title = { Text(stringResource(R.string.edit_re_save_preset)) },
           text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
               Text(
-                text = "Modify '${target.name}'. You can re-save it with your current equalizer adjustments, save as a new copy, or update the name only:",
+                text = stringResource(R.string.modify_you_can_re_save_it, target.name),
                 style = MaterialTheme.typography.bodyMedium,
               )
               OutlinedTextField(
                 value = editPresetNameInput,
                 onValueChange = { editPresetNameInput = it },
-                label = { Text("Preset Name") },
+                label = { Text(stringResource(R.string.preset_name)) },
                 singleLine = true,
                 modifier = Modifier
                   .fillMaxWidth()
@@ -931,7 +935,7 @@ fun EqualizerScreen(
               }
               if (nameClash != null) {
                 Text(
-                  text = "'${nameClash.name}' is already used by another preset. A number will be added to keep names unique.",
+                  text = stringResource(R.string.is_already_used_by_another_preset, nameClash.name),
                   style = MaterialTheme.typography.bodySmall,
                   color = MaterialTheme.colorScheme.tertiary,
                 )
@@ -953,14 +957,15 @@ fun EqualizerScreen(
                   modifier = Modifier.size(18.dp),
                 )
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Save Current Sliders to This Preset")
+                Text(stringResource(R.string.save_current_sliders_to_this_preset))
               }
 
+              val copySuggestion = stringResource(R.string.copy, target.name)
               OutlinedButton(
                 onClick = {
                   val typed = editPresetNameInput.trim()
                   val copyName = if (typed.isBlank() || typed.equals(target.name.trim(), ignoreCase = true)) {
-                    "${target.name} Copy"
+                    copySuggestion
                   } else {
                     typed
                   }
@@ -978,7 +983,7 @@ fun EqualizerScreen(
                   modifier = Modifier.size(18.dp),
                 )
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Save as New Preset Copy")
+                Text(stringResource(R.string.save_as_new_preset_copy))
               }
             }
           },
@@ -991,7 +996,7 @@ fun EqualizerScreen(
               },
               modifier = Modifier.testTag("save_edited_preset_confirm_button"),
             ) {
-              Text("Save Name Only")
+              Text(stringResource(R.string.save_name_only))
             }
           },
           dismissButton = {
@@ -1001,7 +1006,7 @@ fun EqualizerScreen(
                 presetToEdit = null
               },
             ) {
-              Text("Cancel")
+              Text(stringResource(R.string.cancel))
             }
           },
         )
@@ -1013,8 +1018,8 @@ fun EqualizerScreen(
       if (toDelete != null) {
         AlertDialog(
           onDismissRequest = { presetPendingDelete = null },
-          title = { Text("Delete preset?") },
-          text = { Text("'${toDelete.name}' will be removed. This can't be undone.") },
+          title = { Text(stringResource(R.string.delete_preset)) },
+          text = { Text(stringResource(R.string.will_be_removed_this_can_t, toDelete.name)) },
           confirmButton = {
             Button(
               onClick = {
@@ -1023,12 +1028,12 @@ fun EqualizerScreen(
               },
               modifier = Modifier.testTag("confirm_delete_preset_button"),
             ) {
-              Text("Delete")
+              Text(stringResource(R.string.delete))
             }
           },
           dismissButton = {
             OutlinedButton(onClick = { presetPendingDelete = null }) {
-              Text("Cancel")
+              Text(stringResource(R.string.cancel))
             }
           },
         )
@@ -1053,7 +1058,7 @@ fun EqualizerScreen(
           verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
           Text(
-            text = "Bass, Clarity & Spatial Enhancement",
+            text = stringResource(R.string.bass_clarity_spatial_enhancement),
             style = MaterialTheme.typography.titleMedium,
           )
 
@@ -1061,11 +1066,11 @@ fun EqualizerScreen(
           DspEffectSlider(
             icon = Icons.Rounded.Speaker,
             iconTint = MaterialTheme.colorScheme.primary,
-            title = "Dynamic Bass Boost",
+            title = stringResource(R.string.dynamic_bass_boost),
             subtitle = if (bassGuard && effectiveBassStrength < localBassBoost) {
-              "Active cap ${effectiveBassStrength / 10}% (${speakerProfile.label} rattle guard)"
+              stringResource(R.string.active_cap_rattle_guard, effectiveBassStrength / 10, speakerProfile.uiLabel())
             } else {
-              "Deep sub-bass drive"
+              stringResource(R.string.deep_sub_bass_drive)
             },
             valueText = "${localBassBoost / 10}%",
             value = localBassBoost.toFloat(),
@@ -1091,8 +1096,8 @@ fun EqualizerScreen(
           DspEffectSlider(
             icon = Icons.Rounded.Whatshot,
             iconTint = MaterialTheme.colorScheme.primary,
-            title = "Punchy Bass Warmth",
-            subtitle = "Boosts 120–300 Hz punch so old/small speakers sound rich without buzzing",
+            title = stringResource(R.string.punchy_bass_warmth),
+            subtitle = stringResource(R.string.boosts_120_300_hz_punch_so),
             valueText = "$localWarmth%",
             value = localWarmth.toFloat(),
             valueRange = 0f..100f,
@@ -1117,8 +1122,8 @@ fun EqualizerScreen(
           DspEffectSlider(
             icon = Icons.Rounded.Hearing,
             iconTint = MaterialTheme.colorScheme.secondary,
-            title = "Vocal & Treble Clarity",
-            subtitle = "Lifts voice presence and crisp detail through muffled speakers",
+            title = stringResource(R.string.vocal_treble_clarity),
+            subtitle = stringResource(R.string.lifts_voice_presence_and_crisp_detail),
             valueText = "$localClarity%",
             value = localClarity.toFloat(),
             valueRange = 0f..100f,
@@ -1143,8 +1148,8 @@ fun EqualizerScreen(
           DspEffectSlider(
             icon = Icons.Rounded.SurroundSound,
             iconTint = MaterialTheme.colorScheme.tertiary,
-            title = "3D Stereo Surround",
-            subtitle = "Widens stereo soundstage on phone, car, and headphones",
+            title = stringResource(R.string.t_3d_stereo_surround),
+            subtitle = stringResource(R.string.widens_stereo_soundstage_on_phone_car),
             valueText = "${localVirtualizer / 10}%",
             value = localVirtualizer.toFloat(),
             valueRange = 0f..1000f,
@@ -1169,11 +1174,11 @@ fun EqualizerScreen(
           DspEffectSlider(
             icon = Icons.AutoMirrored.Rounded.VolumeUp,
             iconTint = MaterialTheme.colorScheme.secondary,
-            title = "Cabin Loudness Gain",
+            title = stringResource(R.string.cabin_loudness_gain),
             subtitle = if (antiWhine) {
-              "Locked at 0 dB while Car Anti-Whine is ON to prevent AUX/FM squeal"
+              stringResource(R.string.locked_at_0_db_while_car)
             } else {
-              "Clean output boost for quiet tracks or weak phone speakers"
+              stringResource(R.string.clean_output_boost_for_quiet_tracks)
             },
             valueText = String.format(Locale.US, "+%.1f dB", localLoudness / 100f),
             value = localLoudness.toFloat(),
@@ -1216,7 +1221,7 @@ fun EqualizerScreen(
           verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
           Text(
-            text = "5-Band Precision Frequency Sculpting",
+            text = stringResource(R.string.t_5_band_precision_frequency_sculpting),
             style = MaterialTheme.typography.titleMedium,
           )
           localBands.forEachIndexed { idx, band ->
@@ -1316,11 +1321,11 @@ fun EqualizerScreen(
               )
               Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                  text = "Anti-Clip Bass Guard",
+                  text = stringResource(R.string.anti_clip_bass_guard),
                   style = MaterialTheme.typography.titleMedium,
                 )
                 Text(
-                  text = "Prevents bass buzz and cone distortion on old or weak speakers while preserving punch.",
+                  text = stringResource(R.string.prevents_bass_buzz_and_cone_distortion),
                   style = MaterialTheme.typography.bodySmall,
                   color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -1351,11 +1356,11 @@ fun EqualizerScreen(
               )
               Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                  text = "Car Anti-Whine Filter",
+                  text = stringResource(R.string.car_anti_whine_filter),
                   style = MaterialTheme.typography.titleMedium,
                 )
                 Text(
-                  text = "Notches 3–14 kHz whine, disables Loudness clipping, and sets 82% clean headroom.",
+                  text = stringResource(R.string.notches_3_14_khz_whine_disables),
                   style = MaterialTheme.typography.bodySmall,
                   color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

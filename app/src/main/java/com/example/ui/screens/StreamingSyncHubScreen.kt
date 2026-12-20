@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -201,7 +202,7 @@ fun StreamingSyncHubScreen(
           FilterChip(
             selected = true,
             onClick = {},
-            label = { Text("Hub Overview") },
+            label = { Text(stringResource(R.string.hub_overview)) },
             leadingIcon = {
               Icon(
                 imageVector = Icons.Rounded.Stream,
@@ -236,7 +237,7 @@ fun StreamingSyncHubScreen(
           FilterChip(
             selected = false,
             onClick = { onSetShowAddDialog(true) },
-            label = { Text("Add App") },
+            label = { Text(stringResource(R.string.add_app)) },
             leadingIcon = {
               Icon(
                 imageVector = Icons.Rounded.Add,
@@ -287,7 +288,7 @@ fun StreamingSyncHubScreen(
                 ) {}
                 Column(modifier = Modifier.weight(1f)) {
                   Text(
-                    text = "${runningService.name} · Running in Background",
+                    text = stringResource(R.string.running_in_background, runningService.name),
                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                   )
@@ -311,7 +312,7 @@ fun StreamingSyncHubScreen(
                 ) {
                   Icon(imageVector = Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
                   Spacer(modifier = Modifier.width(6.dp))
-                  Text("Open Player")
+                  Text(stringResource(R.string.open_player))
                 }
 
                 OutlinedButton(
@@ -320,7 +321,7 @@ fun StreamingSyncHubScreen(
                 ) {
                   Icon(
                     imageVector = if (cloudState.isMediaPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                    contentDescription = if (cloudState.isMediaPlaying) "Pause" else "Play",
+                    contentDescription = if (cloudState.isMediaPlaying) stringResource(R.string.pause) else stringResource(R.string.play),
                     modifier = Modifier.size(18.dp),
                   )
                 }
@@ -335,7 +336,7 @@ fun StreamingSyncHubScreen(
                   ) {
                     Icon(
                       imageVector = Icons.Rounded.PictureInPictureAlt,
-                      contentDescription = "Picture in Picture",
+                      contentDescription = stringResource(R.string.picture_in_picture),
                       modifier = Modifier.size(18.dp),
                     )
                   }
@@ -348,7 +349,7 @@ fun StreamingSyncHubScreen(
                   ),
                   modifier = Modifier.testTag("bg_card_stop_button"),
                 ) {
-                  Icon(imageVector = Icons.Rounded.Stop, contentDescription = "Stop", modifier = Modifier.size(18.dp))
+                  Icon(imageVector = Icons.Rounded.Stop, contentDescription = stringResource(R.string.stop), modifier = Modifier.size(18.dp))
                 }
               }
             }
@@ -401,14 +402,14 @@ fun StreamingSyncHubScreen(
                   userAccount.authProvider == "google" -> {
                     Image(
                       painter = painterResource(id = R.drawable.ic_google_logo),
-                      contentDescription = "Google Account",
+                      contentDescription = stringResource(R.string.google_account),
                       modifier = Modifier.size(28.dp),
                     )
                   }
                   userAccount.authProvider == "apple" -> {
                     Image(
                       painter = painterResource(id = R.drawable.ic_apple_logo),
-                      contentDescription = "Apple ID",
+                      contentDescription = stringResource(R.string.apple_id),
                       modifier = Modifier.size(28.dp),
                     )
                   }
@@ -426,9 +427,9 @@ fun StreamingSyncHubScreen(
 
             Text(
               text = if (isAuthenticated) {
-                "Cloud Streaming & Background Hub · ${userAccount.displayName}"
+                stringResource(R.string.cloud_streaming_background_hub, userAccount.displayName)
               } else {
-                "In-App Streaming & Account Hub"
+                stringResource(R.string.in_app_streaming_account_hub)
               },
               style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
               textAlign = TextAlign.Center,
@@ -436,9 +437,9 @@ fun StreamingSyncHubScreen(
 
             Text(
               text = if (isAuthenticated) {
-                "Signed in as ${userAccount.email}. Play YouTube, Spotify, SoundCloud, Apple Music, or any custom cloud app in-app with uninterrupted background audio & video."
+                stringResource(R.string.signed_in_as_play_youtube_spotify, userAccount.email)
               } else {
-                "Play original YouTube, Spotify, SoundCloud, Apple Music, and custom cloud apps directly inside WaveDeck with background audio & video. Sign up or sign in to unlock all platforms."
+                stringResource(R.string.play_original_youtube_spotify_soundcloud_apple)
               },
               style = MaterialTheme.typography.bodyMedium,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -459,7 +460,7 @@ fun StreamingSyncHubScreen(
                 ) {
                   Icon(imageVector = Icons.Rounded.AccountCircle, contentDescription = null, modifier = Modifier.size(18.dp))
                   Spacer(modifier = Modifier.width(6.dp))
-                  Text("Account")
+                  Text(stringResource(R.string.account))
                 }
 
                 Button(
@@ -471,7 +472,7 @@ fun StreamingSyncHubScreen(
                 ) {
                   Icon(imageVector = Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                   Spacer(modifier = Modifier.width(6.dp))
-                  Text("Add Cloud App")
+                  Text(stringResource(R.string.add_cloud_app))
                 }
               }
             } else {
@@ -484,7 +485,7 @@ fun StreamingSyncHubScreen(
               ) {
                 Icon(imageVector = Icons.Rounded.Lock, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Sign Up / Sign In Required")
+                Text(stringResource(R.string.sign_up_sign_in_required))
               }
             }
           }
@@ -510,7 +511,7 @@ fun StreamingSyncHubScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
           ) {
             Text(
-              text = "Background Audio & Video Playback",
+              text = stringResource(R.string.background_audio_video_playback),
               style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
             )
 
@@ -523,11 +524,11 @@ fun StreamingSyncHubScreen(
             ) {
               Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
                 Text(
-                  text = "Background Play for All Cloud Apps",
+                  text = stringResource(R.string.background_play_for_all_cloud_apps),
                   style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                 )
                 Text(
-                  text = "Keep YouTube, Spotify, SoundCloud, Apple Music & added apps playing across WaveDeck tabs, other apps, and screen off.",
+                  text = stringResource(R.string.keep_youtube_spotify_soundcloud_apple_music),
                   style = MaterialTheme.typography.bodySmall,
                   color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -549,11 +550,11 @@ fun StreamingSyncHubScreen(
               ) {
                 Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
                   Text(
-                    text = "Auto Picture-in-Picture on Home",
+                    text = stringResource(R.string.auto_picture_in_picture_on_home),
                     style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                   )
                   Text(
-                    text = "Float active cloud video in a PiP window over Maps or other apps when leaving WaveDeck.",
+                    text = stringResource(R.string.float_active_cloud_video_in_a),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                   )
@@ -672,7 +673,7 @@ private fun StreamingServiceCard(
             shape = CircleShape,
           ) {
             Text(
-              text = service.category,
+              text = cloudServiceCategory(service),
               style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
               color = badgeColor,
               modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
@@ -685,7 +686,7 @@ private fun StreamingServiceCard(
               shape = CircleShape,
             ) {
               Text(
-                text = "Active",
+                text = stringResource(R.string.active_2),
                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
@@ -708,7 +709,7 @@ private fun StreamingServiceCard(
                 )
                 Spacer(modifier = Modifier.width(3.dp))
                 Text(
-                  text = "Bg Play",
+                  text = stringResource(R.string.bg_play),
                   style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                   color = MaterialTheme.colorScheme.primary,
                 )
@@ -724,7 +725,7 @@ private fun StreamingServiceCard(
           overflow = TextOverflow.Ellipsis,
         )
         Text(
-          text = service.description,
+          text = cloudServiceDescription(service),
           style = MaterialTheme.typography.bodySmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
           maxLines = 2,
@@ -744,7 +745,7 @@ private fun StreamingServiceCard(
             ) {
               Icon(
                 imageVector = Icons.Rounded.DeleteOutline,
-                contentDescription = "Remove ${service.name}",
+                contentDescription = stringResource(R.string.remove, service.name),
                 tint = MaterialTheme.colorScheme.error,
                 modifier = Modifier.size(18.dp),
               )
@@ -770,7 +771,7 @@ private fun StreamingServiceCard(
               modifier = Modifier.size(16.dp),
             )
             Spacer(modifier = Modifier.width(4.dp))
-            Text(if (!isAuthenticated) "Unlock" else if (isRunning) "Open" else "Play")
+            Text(if (!isAuthenticated) stringResource(R.string.unlock) else if (isRunning) stringResource(R.string.open) else stringResource(R.string.play))
           }
         }
 
@@ -788,7 +789,7 @@ private fun StreamingServiceCard(
               modifier = Modifier.size(14.dp),
             )
             Spacer(modifier = Modifier.width(4.dp))
-            Text("Search", style = MaterialTheme.typography.labelSmall)
+            Text(stringResource(R.string.search), style = MaterialTheme.typography.labelSmall)
           }
         }
       }
@@ -818,7 +819,7 @@ fun AddCloudAppDialog(
     onDismissRequest = onDismiss,
     title = {
       Text(
-        text = "Add Cloud Audio / Video App",
+        text = stringResource(R.string.add_cloud_audio_video_app),
         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
       )
     },
@@ -828,7 +829,7 @@ fun AddCloudAppDialog(
         verticalArrangement = Arrangement.spacedBy(10.dp),
       ) {
         Text(
-          text = "Any added cloud streaming site runs inside WaveDeck with persistent login and background audio/video.",
+          text = stringResource(R.string.any_added_cloud_streaming_site_runs),
           style = MaterialTheme.typography.bodySmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -854,7 +855,7 @@ fun AddCloudAppDialog(
             nameText = it
             errorText = null
           },
-          label = { Text("App Name (e.g. Mixcloud)") },
+          label = { Text(stringResource(R.string.app_name_e_g_mixcloud)) },
           singleLine = true,
           modifier = Modifier.fillMaxWidth().testTag("custom_cloud_name_input"),
         )
@@ -881,7 +882,7 @@ fun AddCloudAppDialog(
             onCheckedChange = { desktopMode = it },
           )
           Text(
-            text = "Use Desktop Web Player Mode",
+            text = stringResource(R.string.use_desktop_web_player_mode),
             style = MaterialTheme.typography.bodySmall,
           )
         }
@@ -904,13 +905,31 @@ fun AddCloudAppDialog(
         },
         modifier = Modifier.testTag("confirm_add_cloud_app_button"),
       ) {
-        Text("Add App")
+        Text(stringResource(R.string.add_app))
       }
     },
     dismissButton = {
       TextButton(onClick = onDismiss) {
-        Text("Cancel")
+        Text(stringResource(R.string.cancel))
       }
     },
   )
+}
+
+/** Translated category for built-in services; custom apps keep the name the user typed. */
+@Composable
+private fun cloudServiceCategory(service: CloudServiceDescriptor): String = when (service.id) {
+  "youtube" -> stringResource(R.string.cloud_cat_youtube)
+  "spotify", "applemusic", "apple_music" -> stringResource(R.string.cloud_cat_web_player)
+  "soundcloud" -> stringResource(R.string.cloud_cat_soundcloud)
+  else -> if (service.isCustom) stringResource(R.string.added_cloud_app) else service.category
+}
+
+@Composable
+private fun cloudServiceDescription(service: CloudServiceDescriptor): String = when (service.id) {
+  "youtube" -> stringResource(R.string.cloud_desc_youtube)
+  "spotify" -> stringResource(R.string.cloud_desc_spotify)
+  "soundcloud" -> stringResource(R.string.cloud_desc_soundcloud)
+  "applemusic", "apple_music" -> stringResource(R.string.cloud_desc_apple_music)
+  else -> if (service.isCustom) stringResource(R.string.cloud_desc_custom, service.webUrl) else service.description
 }

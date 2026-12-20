@@ -1,8 +1,5 @@
 <resources>
-    <string name="app_name">WaveDeck</string>
-    <string name="nav_tuner">Tuner</string>
-    <string name="nav_media">Media</string>
-    <string name="nav_equalizer">Equalizer</string>
+    <string name="app_name" translatable="false">WaveDeck</string>
     <string name="hardware_check_title">FM RF Hardware Status</string>
     <string name="hardware_no_tx_badge">No Internal FM TX Chip</string>
     <string name="hardware_no_tx_detail">Standard Android and iOS devices lack an internal FM radio transmitter chip and OS broadcast API. This app provides a real low-latency audio/video engine, hardware equalizer, and an FM tuner companion for external RF transmitters or car audio setups.</string>

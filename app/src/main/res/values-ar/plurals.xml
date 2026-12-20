@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="restored_eq_presets">
+        <item quantity="zero">لم تتم استعادة أي إعداد معادل من حسابك</item>
+        <item quantity="one">تمت استعادة إعداد معادل واحد من حسابك</item>
+        <item quantity="two">تمت استعادة إعدادَي معادل من حسابك</item>
+        <item quantity="few">تمت استعادة %1$s إعدادات معادل من حسابك</item>
+        <item quantity="many">تمت استعادة %1$s إعدادًا للمعادل من حسابك</item>
+        <item quantity="other">تمت استعادة %1$s إعداد معادل من حسابك</item>
+    </plurals>
+</resources>

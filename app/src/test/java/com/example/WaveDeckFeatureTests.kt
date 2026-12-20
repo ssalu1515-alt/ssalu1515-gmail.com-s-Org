@@ -128,6 +128,7 @@ class WaveDeckFeatureTests {
       isExternalCarRoute = false,
     )
     val fmPlans = HardwareDiagnosticsHelper.recommendCarConnectionPlans(
+      context = org.robolectric.RuntimeEnvironment.getApplication(),
       stereoType = VehicleStereoType.FM_ONLY,
       diagnostics = diag,
       frequencyMhz = 102.0,

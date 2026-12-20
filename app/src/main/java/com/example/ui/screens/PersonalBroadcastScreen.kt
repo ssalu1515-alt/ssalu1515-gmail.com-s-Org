@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import androidx.compose.ui.res.stringResource
+import com.example.R
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.pm.PackageManager
@@ -129,10 +131,10 @@ fun PersonalBroadcastScreen(
   if (showMicConsentDialog) {
     AlertDialog(
       onDismissRequest = { showMicConsentDialog = false },
-      title = { Text("Live Broadcast Mic Check") },
+      title = { Text(stringResource(R.string.live_broadcast_mic_check)) },
       text = {
         Text(
-          "WaveDeck only accesses your microphone while this Live Mic Check is active to show input levels before going live on Icecast/AzuraCast. Audio is never uploaded silently or recorded in the background.",
+          stringResource(R.string.wavedeck_only_accesses_your_microphone_while),
         )
       },
       confirmButton = {
@@ -150,12 +152,12 @@ fun PersonalBroadcastScreen(
             }
           },
         ) {
-          Text("Allow & Start")
+          Text(stringResource(R.string.allow_start))
         }
       },
       dismissButton = {
         TextButton(onClick = { showMicConsentDialog = false }) {
-          Text("Cancel")
+          Text(stringResource(R.string.cancel))
         }
       },
     )
@@ -190,7 +192,7 @@ fun PersonalBroadcastScreen(
             tint = MaterialTheme.colorScheme.onSecondaryContainer,
           )
           Text(
-            text = "24/7 Server Broadcasting (Icecast / AzuraCast) streams continuously from your cloud server even when your phone sleeps. It is separate from short-range physical FM radio transmission.",
+            text = stringResource(R.string.t_24_7_server_broadcasting_icecast_azuracast),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSecondaryContainer,
           )
@@ -230,7 +232,7 @@ fun PersonalBroadcastScreen(
                 tint = MaterialTheme.colorScheme.primary,
               )
               Text(
-                text = stationName.ifBlank { "My 24/7 Station" },
+                text = stationName.ifBlank { stringResource(R.string.my_24_7_station) },
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
               )
             }
@@ -243,7 +245,7 @@ fun PersonalBroadcastScreen(
               shape = MaterialTheme.shapes.small,
             ) {
               Text(
-                text = if (liveStatus.isLive) "ON AIR · ${liveStatus.listeners} listeners" else "STANDBY",
+                text = if (liveStatus.isLive) stringResource(R.string.on_air_listeners, liveStatus.listeners) else stringResource(R.string.standby),
                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
               )
@@ -257,7 +259,7 @@ fun PersonalBroadcastScreen(
           )
           if (liveStatus.currentTrackTitle.isNotBlank()) {
             Text(
-              text = "Now Spinning: ${liveStatus.currentTrackTitle}",
+              text = stringResource(R.string.now_spinning, liveStatus.currentTrackTitle),
               style = MaterialTheme.typography.labelLarge,
               color = MaterialTheme.colorScheme.secondary,
             )
@@ -281,7 +283,7 @@ fun PersonalBroadcastScreen(
                 Icon(imageVector = Icons.Rounded.CheckCircle, contentDescription = null, modifier = Modifier.size(18.dp))
               }
               Spacer(modifier = Modifier.width(6.dp))
-              Text("Check Server")
+              Text(stringResource(R.string.check_server))
             }
             Button(
               onClick = onListenPersonalStream,
@@ -293,7 +295,7 @@ fun PersonalBroadcastScreen(
             ) {
               Icon(imageVector = Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
               Spacer(modifier = Modifier.width(6.dp))
-              Text("Listen Live")
+              Text(stringResource(R.string.listen_live))
             }
           }
         }
@@ -316,7 +318,7 @@ fun PersonalBroadcastScreen(
           verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
           Text(
-            text = "Station Identity & Server Settings",
+            text = stringResource(R.string.station_identity_server_settings),
             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
           )
 
@@ -333,28 +335,28 @@ fun PersonalBroadcastScreen(
           OutlinedTextField(
             value = stationName,
             onValueChange = { stationName = it },
-            label = { Text("Station Name") },
+            label = { Text(stringResource(R.string.station_name)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
           )
           OutlinedTextField(
             value = genre,
             onValueChange = { genre = it },
-            label = { Text("Primary Genre") },
+            label = { Text(stringResource(R.string.primary_genre)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
           )
           OutlinedTextField(
             value = tagline,
             onValueChange = { tagline = it },
-            label = { Text("Station Slogan / Description") },
+            label = { Text(stringResource(R.string.station_slogan_description)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
           )
           OutlinedTextField(
             value = streamUrl,
             onValueChange = { streamUrl = it },
-            label = { Text("Unique Listen Stream URL (Icecast/AzuraCast)") },
+            label = { Text(stringResource(R.string.unique_listen_stream_url_icecast_azuracast)) },
             placeholder = { Text("https://radio.example.com/listen/station/radio.mp3") },
             singleLine = true,
             modifier = Modifier
@@ -364,7 +366,7 @@ fun PersonalBroadcastScreen(
           OutlinedTextField(
             value = statusApiUrl,
             onValueChange = { statusApiUrl = it },
-            label = { Text("Status JSON Endpoint (AzuraCast API / Icecast status-json.xsl)") },
+            label = { Text(stringResource(R.string.status_json_endpoint_azuracast_api_icecast)) },
             placeholder = { Text("https://radio.example.com/api/nowplaying/station") },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
@@ -372,14 +374,14 @@ fun PersonalBroadcastScreen(
           OutlinedTextField(
             value = apiKey,
             onValueChange = { apiKey = it },
-            label = { Text("Broadcast API / Source Key (Keystore Encrypted)") },
+            label = { Text(stringResource(R.string.broadcast_api_source_key_keystore_encrypted)) },
             visualTransformation = PasswordVisualTransformation(),
             singleLine = true,
             leadingIcon = { Icon(imageVector = Icons.Rounded.Security, contentDescription = null) },
             modifier = Modifier.fillMaxWidth(),
           )
 
-          Text(text = "Stream Quality", style = MaterialTheme.typography.labelLarge)
+          Text(text = stringResource(R.string.stream_quality), style = MaterialTheme.typography.labelLarge)
           Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(64, 128, 192).forEach { br ->
               FilterChip(
@@ -396,9 +398,9 @@ fun PersonalBroadcastScreen(
             verticalAlignment = Alignment.CenterVertically,
           ) {
             Column(modifier = Modifier.weight(1f)) {
-              Text("Public Directory Listing", style = MaterialTheme.typography.titleSmall)
+              Text(stringResource(R.string.public_directory_listing), style = MaterialTheme.typography.titleSmall)
               Text(
-                text = "Off = private authenticated car & family stream only",
+                text = stringResource(R.string.off_private_authenticated_car_family_stream),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
@@ -406,11 +408,12 @@ fun PersonalBroadcastScreen(
             Switch(checked = isPublic, onCheckedChange = { isPublic = it })
           }
 
+          val defaultStationName = stringResource(R.string.my_wavedeck_24_7_fm)
           Button(
             onClick = {
               onSaveConfig(
                 cfg.copy(
-                  stationName = stationName.trim().ifEmpty { "My WaveDeck 24/7 FM" },
+                  stationName = stationName.trim().ifEmpty { defaultStationName },
                   genre = genre.trim(),
                   tagline = tagline.trim(),
                   isPublic = isPublic,
@@ -429,7 +432,7 @@ fun PersonalBroadcastScreen(
           ) {
             Icon(imageVector = Icons.Rounded.Save, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(8.dp))
-            Text("Save Station Settings")
+            Text(stringResource(R.string.save_station_settings))
           }
         }
       }
@@ -456,7 +459,7 @@ fun PersonalBroadcastScreen(
             verticalAlignment = Alignment.CenterVertically,
           ) {
             Text(
-              text = "Live Host Microphone Check",
+              text = stringResource(R.string.live_host_microphone_check),
               style = MaterialTheme.typography.titleMedium,
             )
             OutlinedButton(
@@ -475,7 +478,7 @@ fun PersonalBroadcastScreen(
                 modifier = Modifier.size(18.dp),
               )
               Spacer(modifier = Modifier.width(6.dp))
-              Text(if (micCheckActive) "Stop Mic" else "Test Mic")
+              Text(if (micCheckActive) stringResource(R.string.stop_mic) else stringResource(R.string.test_mic))
             }
           }
           LinearProgressIndicator(
@@ -485,7 +488,7 @@ fun PersonalBroadcastScreen(
               .height(8.dp),
           )
           Text(
-            text = if (micCheckActive) "Monitoring live mic input level cleanly." else "Respects explicit microphone permission before activating.",
+            text = if (micCheckActive) stringResource(R.string.monitoring_live_mic_input_level_cleanly) else stringResource(R.string.respects_explicit_microphone_permission_before_a),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
@@ -496,7 +499,7 @@ fun PersonalBroadcastScreen(
     // AutoDJ / Scheduled Playlist Selector
     item {
       Text(
-        text = "24/7 AutoDJ Rotation Queue (${cfg.scheduledTrackIds.size} selected)",
+        text = stringResource(R.string.t_24_7_autodj_rotation_queue_selected, cfg.scheduledTrackIds.size),
         style = MaterialTheme.typography.titleMedium,
         modifier = Modifier
           .widthIn(max = 640.dp)
@@ -543,7 +546,7 @@ fun PersonalBroadcastScreen(
           .fillMaxWidth()
           .height(48.dp),
       ) {
-        Text("Back to Radio Explorer")
+        Text(stringResource(R.string.back_to_radio_explorer))
       }
     }
   }

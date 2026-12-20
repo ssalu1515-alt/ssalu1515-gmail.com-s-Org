@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.compose.ui.res.stringResource
 import android.net.Uri
 import android.view.ViewGroup
 import androidx.activity.compose.BackHandler
@@ -95,6 +96,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import com.example.R
+import com.example.ui.localization.*
 import com.example.audio.PlaybackProgress
 import com.example.model.MediaTrackItem
 import com.example.model.VideoFilter
@@ -204,7 +206,7 @@ fun VideoDeckScreen(
         ) {
           Icon(
             imageVector = Icons.Rounded.Close,
-            contentDescription = "Exit fullscreen video",
+            contentDescription = stringResource(R.string.exit_fullscreen_video),
           )
         }
       }
@@ -273,7 +275,7 @@ fun VideoDeckScreen(
             } else {
               Image(
                 painter = painterResource(id = displayedVideo?.artworkResId ?: R.drawable.img_deck_hero),
-                contentDescription = displayedVideo?.title ?: "Video preview",
+                contentDescription = displayedVideo?.title ?: stringResource(R.string.video_preview),
                 contentScale = ContentScale.Crop,
                 alpha = 0.72f,
                 modifier = Modifier.fillMaxSize(),
@@ -287,7 +289,7 @@ fun VideoDeckScreen(
               ) {
                 Icon(
                   imageVector = Icons.Rounded.PlayArrow,
-                  contentDescription = "Play video",
+                  contentDescription = stringResource(R.string.play_video),
                   modifier = Modifier.size(36.dp),
                 )
               }
@@ -302,7 +304,7 @@ fun VideoDeckScreen(
                 .padding(10.dp),
             ) {
               Text(
-                text = if (state.settings.lowLatencyMode) "HD VIDEO · 250ms" else "HD VIDEO",
+                text = if (state.settings.lowLatencyMode) stringResource(R.string.hd_video_250ms) else stringResource(R.string.hd_video),
                 style = MaterialTheme.typography.labelSmall,
                 color = Color.White,
                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
@@ -323,7 +325,7 @@ fun VideoDeckScreen(
                 modifier = Modifier.testTag("video_resize_overlay_button"),
               ) {
                 Text(
-                  text = state.videoResizeMode.label.uppercase(Locale.US),
+                  text = state.videoResizeMode.uiLabel().uppercase(),
                   style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                   color = Color.White,
                   modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
@@ -339,7 +341,7 @@ fun VideoDeckScreen(
                 ) {
                   Icon(
                     imageVector = Icons.Rounded.Fullscreen,
-                    contentDescription = "Fullscreen video",
+                    contentDescription = stringResource(R.string.fullscreen_video),
                     tint = Color.White,
                   )
                 }
@@ -363,7 +365,7 @@ fun VideoDeckScreen(
                 verticalArrangement = Arrangement.spacedBy(2.dp),
               ) {
                 Text(
-                  text = displayedVideo?.title ?: "No Video Selected",
+                  text = displayedVideo?.title ?: stringResource(R.string.no_video_selected),
                   style = MaterialTheme.typography.titleLarge,
                   maxLines = 1,
                   overflow = TextOverflow.Ellipsis,
@@ -373,7 +375,7 @@ fun VideoDeckScreen(
                   text = if (displayedVideo != null) {
                     "${displayedVideo.artist} · ${displayedVideo.album}"
                   } else {
-                    "Pick a built-in video below"
+                    stringResource(R.string.pick_a_built_in_video_below)
                   },
                   style = MaterialTheme.typography.bodyMedium,
                   color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -395,9 +397,9 @@ fun VideoDeckScreen(
                       Icons.Outlined.FavoriteBorder
                     },
                     contentDescription = if (isActiveFavorite) {
-                      "Remove video from favorites"
+                      stringResource(R.string.remove_video_from_favorites)
                     } else {
-                      "Add video to favorites"
+                      stringResource(R.string.add_video_to_favorites)
                     },
                     tint = if (isActiveFavorite) {
                       MaterialTheme.colorScheme.error
@@ -490,7 +492,7 @@ fun VideoDeckScreen(
                       modifier = Modifier.size(16.dp),
                     )
                   },
-                  label = { Text(state.videoResizeMode.label) },
+                  label = { Text(state.videoResizeMode.uiLabel()) },
                   modifier = Modifier.testTag("video_aspect_chip"),
                 )
               }
@@ -505,15 +507,15 @@ fun VideoDeckScreen(
                       modifier = Modifier.size(16.dp),
                     )
                   },
-                  label = { Text("Speed $speedText") },
+                  label = { Text(stringResource(R.string.speed, speedText)) },
                   modifier = Modifier.testTag("video_speed_chip"),
                 )
               }
               item {
                 val timerText = if (state.sleepTimerMinutesLeft != null) {
-                  "Sleep ${state.sleepTimerMinutesLeft}m"
+                  stringResource(R.string.sleep_m, state.sleepTimerMinutesLeft)
                 } else {
-                  "Sleep Timer"
+                  stringResource(R.string.sleep_timer)
                 }
                 AssistChip(
                   onClick = onCycleSleepTimer,
@@ -546,7 +548,7 @@ fun VideoDeckScreen(
                       modifier = Modifier.size(16.dp),
                     )
                   },
-                  label = { Text("Video URL") },
+                  label = { Text(stringResource(R.string.video_url)) },
                   modifier = Modifier.testTag("add_video_url_button"),
                 )
               }
@@ -577,11 +579,11 @@ fun VideoDeckScreen(
         ) {
           Column {
             Text(
-              text = "Video Library",
+              text = stringResource(R.string.video_library),
               style = MaterialTheme.typography.titleMedium,
             )
             Text(
-              text = "$mobileVideosCount mobile · ${allVideosCount - mobileVideosCount} built-in",
+              text = stringResource(R.string.mobile_built_in, mobileVideosCount, allVideosCount - mobileVideosCount),
               style = MaterialTheme.typography.labelSmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -594,7 +596,7 @@ fun VideoDeckScreen(
           ) {
             Icon(
               imageVector = Icons.Rounded.Refresh,
-              contentDescription = "Refresh mobile videos and downloads",
+              contentDescription = stringResource(R.string.refresh_mobile_videos_and_downloads),
             )
           }
         }
@@ -613,11 +615,11 @@ fun VideoDeckScreen(
             verticalArrangement = Arrangement.spacedBy(8.dp),
           ) {
             Text(
-              text = "Mobile Videos & Downloads",
+              text = stringResource(R.string.mobile_videos_downloads),
               style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
             )
             Text(
-              text = "Link your Downloads or Movies folder once to show all existing and newly downloaded videos automatically, or pick videos from your gallery.",
+              text = stringResource(R.string.link_your_downloads_or_movies_folder),
               style = MaterialTheme.typography.bodySmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -638,7 +640,7 @@ fun VideoDeckScreen(
                   modifier = Modifier.size(18.dp),
                 )
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("Sync Folder", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.sync_folder), maxLines = 1, overflow = TextOverflow.Ellipsis)
               }
               OutlinedButton(
                 onClick = {
@@ -657,7 +659,7 @@ fun VideoDeckScreen(
                   modifier = Modifier.size(18.dp),
                 )
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("Pick Videos", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.pick_videos), maxLines = 1, overflow = TextOverflow.Ellipsis)
               }
             }
           }
@@ -680,7 +682,7 @@ fun VideoDeckScreen(
               modifier = Modifier.size(18.dp),
             )
             Spacer(modifier = Modifier.width(6.dp))
-            Text("Play All Videos")
+            Text(stringResource(R.string.play_all_videos))
           }
           OutlinedButton(
             onClick = onShuffleAllVideos,
@@ -695,14 +697,14 @@ fun VideoDeckScreen(
               modifier = Modifier.size(18.dp),
             )
             Spacer(modifier = Modifier.width(6.dp))
-            Text("Shuffle Videos")
+            Text(stringResource(R.string.shuffle_videos))
           }
         }
 
         OutlinedTextField(
           value = state.videoSearchQuery,
           onValueChange = onSearchQueryChange,
-          placeholder = { Text("Filter videos, visuals, or genres") },
+          placeholder = { Text(stringResource(R.string.filter_videos_visuals_or_genres)) },
           leadingIcon = {
             Icon(
               imageVector = Icons.Rounded.Search,
@@ -714,7 +716,7 @@ fun VideoDeckScreen(
               IconButton(onClick = { onSearchQueryChange("") }) {
                 Icon(
                   imageVector = Icons.Rounded.Clear,
-                  contentDescription = "Clear video search",
+                  contentDescription = stringResource(R.string.clear_video_search),
                 )
               }
             }
@@ -736,7 +738,7 @@ fun VideoDeckScreen(
             FilterChip(
               selected = selected,
               onClick = { onSelectFilter(filter) },
-              label = { Text("${filter.label} ($count)") },
+              label = { Text("${filter.uiLabel()} ($count)") },
               colors = FilterChipDefaults.filterChipColors(
                 selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
                 selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -772,17 +774,17 @@ fun VideoDeckScreen(
             )
             Text(
               text = if (state.videoFilter == VideoFilter.FAVORITES) {
-                "No favorite videos yet"
+                stringResource(R.string.no_favorite_videos_yet)
               } else {
-                "No matching videos found"
+                stringResource(R.string.no_matching_videos_found)
               },
               style = MaterialTheme.typography.titleMedium,
             )
             Text(
               text = if (state.videoFilter == VideoFilter.FAVORITES) {
-                "Tap the heart icon on any video to save it to Favorites."
+                stringResource(R.string.tap_the_heart_icon_on_any)
               } else {
-                "Clear the filter text or switch back to All Videos."
+                stringResource(R.string.clear_the_filter_text_or_switch)
               },
               style = MaterialTheme.typography.bodyMedium,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -819,6 +821,7 @@ private fun VideoSeekBarSection(
   fallbackDurationLabel: String,
   onSeekTo: (Long) -> Unit,
 ) {
+  ForceLtr {
   val progress by progressFlow.collectAsStateWithLifecycle()
   val duration = if (isVideoLoadedInPlayer) {
     progress.durationMs.coerceAtLeast(1L)
@@ -876,6 +879,7 @@ private fun VideoSeekBarSection(
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
     }
+  }
   }
 }
 
@@ -1020,7 +1024,7 @@ private fun VideoLibraryRow(
       ) {
         Icon(
           imageVector = if (isFavorite) Icons.Rounded.Favorite else Icons.Outlined.FavoriteBorder,
-          contentDescription = if (isFavorite) "Remove from favorites" else "Add to favorites",
+          contentDescription = if (isFavorite) stringResource(R.string.remove_from_favorites) else stringResource(R.string.add_to_favorites),
           tint = if (isFavorite) {
             MaterialTheme.colorScheme.error
           } else {
@@ -1041,12 +1045,12 @@ private fun AddVideoStreamDialog(
 
   AlertDialog(
     onDismissRequest = onDismiss,
-    title = { Text("Add Video Stream URL") },
+    title = { Text(stringResource(R.string.add_video_stream_url)) },
     text = {
       OutlinedTextField(
         value = urlText,
         onValueChange = { urlText = it },
-        label = { Text("Direct Video URL (MP4, HLS)") },
+        label = { Text(stringResource(R.string.direct_video_url_mp4_hls)) },
         placeholder = { Text("https://...") },
         singleLine = true,
         modifier = Modifier
@@ -1060,12 +1064,12 @@ private fun AddVideoStreamDialog(
         enabled = urlText.trim().startsWith("http", ignoreCase = true),
         modifier = Modifier.testTag("confirm_video_stream_url_button"),
       ) {
-        Text("Load")
+        Text(stringResource(R.string.load))
       }
     },
     dismissButton = {
       TextButton(onClick = onDismiss) {
-        Text("Cancel")
+        Text(stringResource(R.string.cancel))
       }
     },
   )

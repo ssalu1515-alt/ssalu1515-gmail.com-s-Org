@@ -1,5 +1,8 @@
 package com.example.ui.screens
 
+import androidx.compose.ui.res.stringResource
+import com.example.R
+import com.example.ui.localization.*
 import android.Manifest
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -174,7 +177,7 @@ fun MediaDeckScreen(
                 verticalArrangement = Arrangement.spacedBy(2.dp),
               ) {
                 Text(
-                  text = displayedAudio?.title ?: "No Music Selected",
+                  text = displayedAudio?.title ?: stringResource(R.string.no_music_selected),
                   style = MaterialTheme.typography.titleLarge,
                   maxLines = 1,
                   overflow = TextOverflow.Ellipsis,
@@ -184,7 +187,7 @@ fun MediaDeckScreen(
                   text = if (displayedAudio != null) {
                     "${displayedAudio.artist} · ${displayedAudio.album}"
                   } else {
-                    "Pick a built-in song below"
+                    stringResource(R.string.pick_a_built_in_song_below)
                   },
                   style = MaterialTheme.typography.bodyMedium,
                   color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -206,9 +209,9 @@ fun MediaDeckScreen(
                       Icons.Outlined.FavoriteBorder
                     },
                     contentDescription = if (isActiveFavorite) {
-                      "Remove active track from favorites"
+                      stringResource(R.string.remove_active_track_from_favorites)
                     } else {
-                      "Add active track to favorites"
+                      stringResource(R.string.add_active_track_to_favorites)
                     },
                     tint = if (isActiveFavorite) {
                       MaterialTheme.colorScheme.error
@@ -290,11 +293,11 @@ fun MediaDeckScreen(
         ) {
           Column {
             Text(
-              text = "Music Library",
+              text = stringResource(R.string.music_library),
               style = MaterialTheme.typography.titleMedium,
             )
             Text(
-              text = "$mobileAudioCount mobile · ${allAudioCount - mobileAudioCount} built-in",
+              text = stringResource(R.string.mobile_built_in, mobileAudioCount, allAudioCount - mobileAudioCount),
               style = MaterialTheme.typography.labelSmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -307,7 +310,7 @@ fun MediaDeckScreen(
           ) {
             Icon(
               imageVector = Icons.Rounded.Refresh,
-              contentDescription = "Refresh mobile audio and downloads",
+              contentDescription = stringResource(R.string.refresh_mobile_audio_and_downloads),
             )
           }
         }
@@ -327,17 +330,17 @@ fun MediaDeckScreen(
           ) {
             Text(
               text = if (needsAudioPerm) {
-                "Show All Mobile Songs & New Downloads"
+                stringResource(R.string.show_all_mobile_songs_new_downloads)
               } else {
-                "Mobile Music & Downloads Synced"
+                stringResource(R.string.mobile_music_downloads_synced)
               },
               style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
             )
             Text(
               text = if (needsAudioPerm) {
-                "Allow audio access once to list all MP3/M4A/AAC songs and new downloads automatically, or link your Downloads/Music folder."
+                stringResource(R.string.allow_audio_access_once_to_list)
               } else {
-                "New songs downloaded to your phone appear automatically here. Link Downloads/Music if a custom folder is missing."
+                stringResource(R.string.new_songs_downloaded_to_your_phone)
               },
               style = MaterialTheme.typography.bodySmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -356,7 +359,7 @@ fun MediaDeckScreen(
                     .height(48.dp)
                     .testTag("grant_audio_permission_button"),
                 ) {
-                  Text("Allow Mobile Audio", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                  Text(stringResource(R.string.allow_mobile_audio), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
               }
               OutlinedButton(
@@ -372,7 +375,7 @@ fun MediaDeckScreen(
                   modifier = Modifier.size(18.dp),
                 )
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("Sync Folder", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.sync_folder), maxLines = 1, overflow = TextOverflow.Ellipsis)
               }
             }
           }
@@ -395,7 +398,7 @@ fun MediaDeckScreen(
               modifier = Modifier.size(18.dp),
             )
             Spacer(modifier = Modifier.width(6.dp))
-            Text("Play All Music")
+            Text(stringResource(R.string.play_all_music))
           }
           OutlinedButton(
             onClick = onShuffleAllAudio,
@@ -410,14 +413,14 @@ fun MediaDeckScreen(
               modifier = Modifier.size(18.dp),
             )
             Spacer(modifier = Modifier.width(6.dp))
-            Text("Shuffle Music")
+            Text(stringResource(R.string.shuffle_music))
           }
         }
 
         OutlinedTextField(
           value = state.mediaSearchQuery,
           onValueChange = onSearchQueryChange,
-          placeholder = { Text("Filter songs, artists, or genres") },
+          placeholder = { Text(stringResource(R.string.filter_songs_artists_or_genres)) },
           leadingIcon = {
             Icon(
               imageVector = Icons.Rounded.Search,
@@ -429,7 +432,7 @@ fun MediaDeckScreen(
               IconButton(onClick = { onSearchQueryChange("") }) {
                 Icon(
                   imageVector = Icons.Rounded.Clear,
-                  contentDescription = "Clear search",
+                  contentDescription = stringResource(R.string.clear_search),
                 )
               }
             }
@@ -454,10 +457,10 @@ fun MediaDeckScreen(
               else -> state.mediaFilter != MediaFilter.FAVORITES && state.mediaFilter != MediaFilter.DEVICE
             }
             val labelText = when (filter) {
-              MediaFilter.ALL -> "All Songs ($count)"
-              MediaFilter.DEVICE -> "Mobile ($count)"
-              MediaFilter.FAVORITES -> "Favorites ($count)"
-              else -> "${filter.label} ($count)"
+              MediaFilter.ALL -> stringResource(R.string.all_songs, count)
+              MediaFilter.DEVICE -> stringResource(R.string.mobile, count)
+              MediaFilter.FAVORITES -> stringResource(R.string.favorites, count)
+              else -> "${filter.uiLabel()} ($count)"
             }
             FilterChip(
               selected = selected,
@@ -498,17 +501,17 @@ fun MediaDeckScreen(
             )
             Text(
               text = if (state.mediaFilter == MediaFilter.FAVORITES) {
-                "No favorite songs yet"
+                stringResource(R.string.no_favorite_songs_yet)
               } else {
-                "No matching songs found"
+                stringResource(R.string.no_matching_songs_found)
               },
               style = MaterialTheme.typography.titleMedium,
             )
             Text(
               text = if (state.mediaFilter == MediaFilter.FAVORITES) {
-                "Tap the heart icon on any song to save it to Favorites."
+                stringResource(R.string.tap_the_heart_icon_on_any_2)
               } else {
-                "Clear the filter text or switch back to All Songs."
+                stringResource(R.string.clear_the_filter_text_or_switch_2)
               },
               style = MaterialTheme.typography.bodyMedium,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -545,6 +548,7 @@ private fun AudioSeekBarSection(
   fallbackDurationLabel: String,
   onSeekTo: (Long) -> Unit,
 ) {
+  ForceLtr {
   val progress by progressFlow.collectAsStateWithLifecycle()
   val duration = if (isAudioLoadedInPlayer) {
     progress.durationMs.coerceAtLeast(1L)
@@ -603,6 +607,7 @@ private fun AudioSeekBarSection(
       )
     }
   }
+  }
 }
 
 @Composable
@@ -614,12 +619,12 @@ private fun AddAudioStreamDialog(
 
   AlertDialog(
     onDismissRequest = onDismiss,
-    title = { Text("Add Audio Stream URL") },
+    title = { Text(stringResource(R.string.add_audio_stream_url)) },
     text = {
       OutlinedTextField(
         value = urlText,
         onValueChange = { urlText = it },
-        label = { Text("Direct Audio URL (MP3, AAC, HLS)") },
+        label = { Text(stringResource(R.string.direct_audio_url_mp3_aac_hls)) },
         placeholder = { Text("https://...") },
         singleLine = true,
         modifier = Modifier
@@ -633,12 +638,12 @@ private fun AddAudioStreamDialog(
         enabled = urlText.trim().startsWith("http", ignoreCase = true),
         modifier = Modifier.testTag("confirm_stream_url_button"),
       ) {
-        Text("Load")
+        Text(stringResource(R.string.load))
       }
     },
     dismissButton = {
       TextButton(onClick = onDismiss) {
-        Text("Cancel")
+        Text(stringResource(R.string.cancel))
       }
     },
   )

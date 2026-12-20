@@ -1,5 +1,10 @@
 package com.example
 
+import androidx.compose.ui.res.stringResource
+import com.example.R
+import android.content.Context
+import com.example.model.AppLanguage
+import com.example.ui.localization.AppLocale
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.TextButton
@@ -222,6 +227,10 @@ class MainActivity : ComponentActivity() {
     }
   }
 
+  override fun attachBaseContext(newBase: Context) {
+    super.attachBaseContext(AppLocale.wrap(newBase))
+  }
+
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     enableEdgeToEdge()
@@ -271,11 +280,16 @@ class MainActivity : ComponentActivity() {
         }
       }
 
-      val strings = AppLocalization.forLanguage(state.settings.language)
-      val layoutDirection = if (state.settings.language.isRtl) {
-        LayoutDirection.Rtl
-      } else {
-        LayoutDirection.Ltr
+      val strings = AppLocalization.current()
+      // Right-to-left layout comes from the app locale (supportsRtl), so Arabic mirrors automatically.
+      // Carry over an Arabic choice saved by older versions, unless a language was picked since.
+      LaunchedEffect(state.settings.language) {
+        if (state.settings.language == AppLanguage.AR &&
+          AppLocale.current(this@MainActivity) != AppLanguage.AR &&
+          !AppLocale.hasExplicitChoice(this@MainActivity)
+        ) {
+          AppLocale.set(this@MainActivity, AppLanguage.AR)
+        }
       }
       val baseDensity = LocalDensity.current
       val scaledDensity = Density(
@@ -284,7 +298,6 @@ class MainActivity : ComponentActivity() {
       )
 
       CompositionLocalProvider(
-        LocalLayoutDirection provides layoutDirection,
         LocalDensity provides scaledDensity,
       ) {
         WaveDeckTheme(
@@ -429,7 +442,7 @@ private fun WaveDeckApp(
     BottomNavItem(ROUTE_RADIO, strings.navRadio, Icons.Rounded.Public, Icons.Outlined.Public),
     BottomNavItem(ROUTE_MEDIA, strings.navAudio, Icons.Rounded.MusicNote, Icons.Outlined.MusicNote),
     BottomNavItem(ROUTE_VIDEO, strings.navVideo, Icons.Rounded.VideoLibrary, Icons.Outlined.VideoLibrary),
-    BottomNavItem(ROUTE_STREAMING_HUB, "Cloud", Icons.Rounded.LibraryMusic, Icons.Outlined.LibraryMusic),
+    BottomNavItem(ROUTE_STREAMING_HUB, stringResource(R.string.cloud), Icons.Rounded.LibraryMusic, Icons.Outlined.LibraryMusic),
     BottomNavItem(ROUTE_EQUALIZER, strings.navEq, Icons.Rounded.GraphicEq, Icons.Outlined.GraphicEq),
   ).filterNot { BuildConfig.PLAY_STORE_BUILD && it.route == ROUTE_STREAMING_HUB }
 
@@ -509,11 +522,11 @@ private fun WaveDeckApp(
   pendingUpdate?.let { update ->
     AlertDialog(
       onDismissRequest = { viewModel.dismissUpdatePrompt() },
-      title = { Text("Update available") },
+      title = { Text(stringResource(R.string.update_available)) },
       text = {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
           Text(
-            "WaveDeck ${update.versionName} is ready. You have ${BuildConfig.VERSION_NAME}.",
+            stringResource(R.string.wavedeck_is_ready_you_have, update.versionName, BuildConfig.VERSION_NAME),
             style = MaterialTheme.typography.bodyMedium,
           )
           Text(
@@ -523,7 +536,7 @@ private fun WaveDeckApp(
             maxLines = 6,
           )
           Text(
-            "Tap Update now to download it, then tap Install when Android asks.",
+            stringResource(R.string.tap_update_now_to_download_it),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
@@ -533,10 +546,10 @@ private fun WaveDeckApp(
         Button(
           onClick = { viewModel.startUpdateDownload(update) },
           modifier = Modifier.testTag("update_prompt_update_now"),
-        ) { Text("Update now") }
+        ) { Text(stringResource(R.string.update_now)) }
       },
       dismissButton = {
-        TextButton(onClick = { viewModel.dismissUpdatePrompt() }) { Text("Later") }
+        TextButton(onClick = { viewModel.dismissUpdatePrompt() }) { Text(stringResource(R.string.later)) }
       },
     )
   }
@@ -561,9 +574,9 @@ private fun WaveDeckApp(
                 Icons.Rounded.Person
               },
               contentDescription = if (state.settings.userAccount.isAuthenticated) {
-                "WaveDeck Account: ${state.settings.userAccount.displayName}"
+                stringResource(R.string.wavedeck_account_2, state.settings.userAccount.displayName)
               } else {
-                "Sign In / Sign Up"
+                stringResource(R.string.sign_in_sign_up)
               },
               testTag = "top_auth_button",
               isSelected = currentRoute == ROUTE_AUTH,
@@ -602,7 +615,7 @@ private fun WaveDeckApp(
               } else {
                 Icons.Rounded.DarkMode
               },
-              contentDescription = "Toggle light or dark cockpit theme",
+              contentDescription = stringResource(R.string.toggle_light_or_dark_cockpit_theme),
               testTag = "theme_toggle_button",
               isSelected = selectedTopUtilityId == "theme" &&
                 currentRoute != ROUTE_AUTH &&
@@ -622,9 +635,9 @@ private fun WaveDeckApp(
                 Icons.Outlined.Radio
               },
               contentDescription = if (state.diagnostics.hasInternalFmTransmitter) {
-                "FM Transmitter Active"
+                stringResource(R.string.fm_transmitter_active)
               } else {
-                "No FM Transmitter Hardware"
+                stringResource(R.string.no_fm_transmitter_hardware)
               },
               testTag = "top_hardware_pill",
               isSelected = state.showDiagnosticsSheet,
@@ -637,7 +650,7 @@ private fun WaveDeckApp(
             TopActionItem(
               id = "updates",
               icon = Icons.Rounded.SystemUpdate,
-              contentDescription = "Check for app updates",
+              contentDescription = stringResource(R.string.check_for_app_updates),
               testTag = "top_update_button",
               isSelected = state.showUpdateSheet,
               onClick = {
@@ -883,7 +896,10 @@ private fun WaveDeckApp(
                   state = state,
                   strings = strings,
                   onSelectThemeMode = { viewModel.setThemeMode(it) },
-                  onSelectLanguage = { viewModel.setLanguage(it) },
+                  onSelectLanguage = { lang ->
+                    viewModel.setLanguage(lang)
+                    (context as? android.app.Activity)?.let { AppLocale.set(it, lang) }
+                  },
                   onSelectTextScale = { viewModel.setTextScale(it) },
                   onToggleReducedMotion = { viewModel.toggleReducedMotion() },
                   onToggleLowPerfMode = { viewModel.toggleLowPerformanceMode() },
@@ -1107,9 +1123,9 @@ private fun CloudMiniTransportStrip(
           )
           Text(
             text = if (cloudState.isMediaPlaying) {
-              "${active.name} · Playing in background"
+              stringResource(R.string.playing_in_background, active.name)
             } else {
-              "${active.name} · Cloud session active"
+              stringResource(R.string.cloud_session_active, active.name)
             },
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.primary,
@@ -1123,7 +1139,7 @@ private fun CloudMiniTransportStrip(
         ) {
           Icon(
             imageVector = if (cloudState.isMediaPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-            contentDescription = if (cloudState.isMediaPlaying) "Pause cloud stream" else "Play cloud stream",
+            contentDescription = if (cloudState.isMediaPlaying) stringResource(R.string.pause_cloud_stream) else stringResource(R.string.play_cloud_stream),
             tint = MaterialTheme.colorScheme.primary,
           )
         }
@@ -1134,7 +1150,7 @@ private fun CloudMiniTransportStrip(
           ) {
             Icon(
               imageVector = Icons.Rounded.PictureInPictureAlt,
-              contentDescription = "Floating Picture-in-Picture",
+              contentDescription = stringResource(R.string.floating_picture_in_picture),
               modifier = Modifier.size(20.dp),
             )
           }
@@ -1145,7 +1161,7 @@ private fun CloudMiniTransportStrip(
         ) {
           Icon(
             imageVector = Icons.Rounded.Close,
-            contentDescription = "Stop cloud playback",
+            contentDescription = stringResource(R.string.stop_cloud_playback),
             modifier = Modifier.size(20.dp),
           )
         }
@@ -1243,7 +1259,7 @@ private fun MiniTransportStrip(
             } else {
               Icons.Rounded.PlayArrow
             },
-            contentDescription = if (state.playback.isPlaying) "Pause" else "Play",
+            contentDescription = if (state.playback.isPlaying) stringResource(R.string.pause) else stringResource(R.string.play),
             tint = MaterialTheme.colorScheme.primary,
           )
         }

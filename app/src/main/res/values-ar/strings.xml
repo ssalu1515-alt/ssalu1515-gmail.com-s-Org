@@ -1,0 +1,5 @@
+<resources>
+    <string name="hardware_check_title">حالة عتاد راديو FM</string>
+    <string name="hardware_no_tx_badge">لا توجد شريحة إرسال FM داخلية</string>
+    <string name="hardware_no_tx_detail">أجهزة Android وiOS العادية لا تحتوي على شريحة إرسال راديو FM ولا على واجهة بث في النظام. يوفّر هذا التطبيق محرك صوت وفيديو حقيقيًا منخفض التأخير، ومعادلًا صوتيًا، وموالف FM مرافقًا لأجهزة الإرسال الخارجية أو أنظمة صوت السيارة.</string>
+</resources>

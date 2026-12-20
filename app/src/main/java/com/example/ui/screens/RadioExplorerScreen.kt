@@ -1,5 +1,8 @@
 package com.example.ui.screens
 
+import androidx.compose.ui.res.stringResource
+import com.example.R
+import com.example.ui.localization.*
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -195,7 +198,7 @@ fun RadioExplorerScreen(
                   modifier = Modifier.size(13.dp),
                 )
                 Text(
-                  text = if (state.settings.lowLatencyMode) "250 ms" else "STD",
+                  text = if (state.settings.lowLatencyMode) "250 ms" else stringResource(R.string.std),
                   style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                   color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
@@ -231,9 +234,9 @@ fun RadioExplorerScreen(
                   val liveSong = state.playback.liveMetadataTitle
                   Text(
                     text = when {
-                      state.playback.isReconnecting -> "Reconnecting (${state.playback.reconnectAttempt}/3)..."
+                      state.playback.isReconnecting -> stringResource(R.string.reconnecting_3, state.playback.reconnectAttempt)
                       !liveSong.isNullOrBlank() -> liveSong
-                      else -> "${activeRadio.country.ifBlank { "Global" }} · ${activeRadio.codec} ${activeRadio.bitrateKbps}k"
+                      else -> "${activeRadio.country.ifBlank { stringResource(R.string.radio_global) }} · ${activeRadio.codec} ${activeRadio.bitrateKbps}k"
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.secondary,
@@ -284,7 +287,7 @@ fun RadioExplorerScreen(
             ) {
               Icon(
                 imageVector = Icons.Rounded.Refresh,
-                contentDescription = "Refresh stations",
+                contentDescription = stringResource(R.string.refresh_stations),
                 modifier = Modifier.size(18.dp),
               )
             }
@@ -311,7 +314,7 @@ fun RadioExplorerScreen(
           trailingIcon = {
             if (state.radioSearchQuery.isNotEmpty()) {
               IconButton(onClick = { onSearchQueryChange("") }) {
-                Icon(imageVector = Icons.Rounded.Clear, contentDescription = "Clear search")
+                Icon(imageVector = Icons.Rounded.Clear, contentDescription = stringResource(R.string.clear_search))
               }
             }
           },
@@ -327,7 +330,7 @@ fun RadioExplorerScreen(
             FilterChip(
               selected = state.radioCategory == cat,
               onClick = { onSelectCategory(cat) },
-              label = { Text(cat.label) },
+              label = { Text(cat.uiLabel()) },
               colors = FilterChipDefaults.filterChipColors(
                 selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                 selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -346,7 +349,7 @@ fun RadioExplorerScreen(
             FilterChip(
               selected = selected,
               onClick = { onSelectCountryCode(item.code) },
-              label = { Text(item.label) },
+              label = { Text(countryNameRes(item.code)?.let { stringResource(it) } ?: item.label) },
               colors = FilterChipDefaults.filterChipColors(
                 selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
                 selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -383,7 +386,7 @@ fun RadioExplorerScreen(
                   style = MaterialTheme.typography.labelLarge,
                 )
                 Text(
-                  text = "Same 250 ms low-latency engine, prefers lighter <=96k streams",
+                  text = stringResource(R.string.same_250_ms_low_latency_engine),
                   style = MaterialTheme.typography.labelSmall,
                   color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -416,7 +419,7 @@ fun RadioExplorerScreen(
             ) {
               CircularProgressIndicator()
               Text(
-                text = "Loading worldwide live radio directory...",
+                text = stringResource(R.string.loading_worldwide_live_radio_directory),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
@@ -442,17 +445,17 @@ fun RadioExplorerScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
               ) {
                 Text(
-                  text = "Radio Directory Offline",
+                  text = stringResource(R.string.radio_directory_offline),
                   style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                   color = MaterialTheme.colorScheme.onErrorContainer,
                 )
                 Text(
-                  text = "${dir.message} Saved Favorites, Recent stations, and built-in Audio/Video still work offline.",
+                  text = stringResource(R.string.saved_favorites_recent_stations_and_built, dir.message),
                   style = MaterialTheme.typography.bodyMedium,
                   color = MaterialTheme.colorScheme.onErrorContainer,
                 )
                 Button(onClick = onRefreshDirectory) {
-                  Text("Retry Directory")
+                  Text(stringResource(R.string.retry_directory))
                 }
               }
             }
@@ -487,9 +490,9 @@ fun RadioExplorerScreen(
             )
             Text(
               text = when (state.radioCategory) {
-                RadioCategory.FAVORITES -> "No favorite radio stations yet"
-                RadioCategory.RECENT -> "No recently played radio stations yet"
-                else -> "No live stations matched your search"
+                RadioCategory.FAVORITES -> stringResource(R.string.no_favorite_radio_stations_yet)
+                RadioCategory.RECENT -> stringResource(R.string.no_recently_played_radio_stations_yet)
+                else -> stringResource(R.string.no_live_stations_matched_your_search)
               },
               style = MaterialTheme.typography.titleMedium,
             )
@@ -576,7 +579,7 @@ private fun RadioStationRow(
           text = listOfNotNull(
             station.country.takeIf { it.isNotBlank() },
             station.language.takeIf { it.isNotBlank() },
-          ).joinToString(" · ").ifEmpty { "Worldwide Live Radio" },
+          ).joinToString(" · ").ifEmpty { stringResource(R.string.worldwide_live_radio) },
           style = MaterialTheme.typography.bodyMedium,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
           maxLines = 1,
@@ -616,7 +619,7 @@ private fun RadioStationRow(
       ) {
         Icon(
           imageVector = Icons.Rounded.Info,
-          contentDescription = "Station details",
+          contentDescription = stringResource(R.string.station_details),
           tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
       }
@@ -627,7 +630,7 @@ private fun RadioStationRow(
       ) {
         Icon(
           imageVector = if (isFavorite) Icons.Rounded.Favorite else Icons.Outlined.FavoriteBorder,
-          contentDescription = if (isFavorite) "Remove favorite" else "Add favorite",
+          contentDescription = if (isFavorite) stringResource(R.string.remove_favorite) else stringResource(R.string.add_favorite),
           tint = if (isFavorite) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
         )
       }
@@ -678,7 +681,7 @@ private fun StationLogoBox(
       ) {
         Icon(
           imageVector = Icons.Rounded.GraphicEq,
-          contentDescription = "Playing",
+          contentDescription = stringResource(R.string.playing),
           tint = MaterialTheme.colorScheme.primary,
         )
       }
@@ -719,17 +722,21 @@ private fun StationDetailsSheet(
         color = MaterialTheme.colorScheme.primary,
       )
       Text(
-        text = "Country: ${station.country.ifBlank { "Global" }} · Language: ${station.language.ifBlank { "Multi" }}",
+        text = stringResource(
+          R.string.station_country_language,
+          station.country.ifBlank { stringResource(R.string.radio_global) },
+          station.language.ifBlank { stringResource(R.string.radio_multi_language) },
+        ),
         style = MaterialTheme.typography.bodyMedium,
       )
       Text(
-        text = "Stream: ${station.codec} ${station.bitrateKbps} kbps · Clicks: ${station.clickCount}",
+        text = stringResource(R.string.stream_kbps_clicks, station.codec, station.bitrateKbps, station.clickCount),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
       if (station.tags.isNotBlank()) {
         Text(
-          text = "Tags: ${station.tags}",
+          text = stringResource(R.string.tags, station.tags),
           style = MaterialTheme.typography.bodySmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -743,7 +750,7 @@ private fun StationDetailsSheet(
       ) {
         Icon(imageVector = Icons.Rounded.PlayArrow, contentDescription = null)
         Spacer(modifier = Modifier.width(8.dp))
-        Text("Listen Now (250 ms Low-Latency)")
+        Text(stringResource(R.string.listen_now_250_ms_low_latency))
       }
 
       Row(
@@ -762,7 +769,7 @@ private fun StationDetailsSheet(
             modifier = Modifier.size(18.dp),
           )
           Spacer(modifier = Modifier.width(6.dp))
-          Text(if (isFavorite) "Saved" else "Favorite")
+          Text(if (isFavorite) stringResource(R.string.saved) else stringResource(R.string.favorite))
         }
         OutlinedButton(
           onClick = onShare,

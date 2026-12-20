@@ -24,6 +24,10 @@ import com.example.R
  * across app switches and screen-off states.
  */
 class CloudMediaForegroundService : Service() {
+  override fun attachBaseContext(newBase: android.content.Context) {
+    super.attachBaseContext(com.example.ui.localization.AppLocale.wrap(newBase))
+  }
+
 
   companion object {
     const val CHANNEL_ID = "wavedeck_cloud_playback"
@@ -99,12 +103,12 @@ class CloudMediaForegroundService : Service() {
 
   private fun buildNotification(): Notification {
     val state = CloudWebPlaybackManager.state.value
-    val serviceName = state.activeService?.name ?: "Cloud Stream"
+    val serviceName = state.activeService?.name ?: this.getString(R.string.cloud_stream)
     val titleText = state.pageTitle.ifBlank { serviceName }
     val statusText = if (state.isMediaPlaying) {
-      "$serviceName · Background Audio & Video Active"
+      this.getString(R.string.background_audio_video_active, serviceName)
     } else {
-      "$serviceName · Session Ready in Background"
+      this.getString(R.string.session_ready_in_background, serviceName)
     }
 
     val openIntent = Intent(this, MainActivity::class.java).apply {
@@ -138,7 +142,7 @@ class CloudMediaForegroundService : Service() {
       PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 
-    val playPauseLabel = if (state.isMediaPlaying) "Pause" else "Play"
+    val playPauseLabel = if (state.isMediaPlaying) this.getString(R.string.pause) else this.getString(R.string.play)
     val playPauseIcon = if (state.isMediaPlaying) {
       android.R.drawable.ic_media_pause
     } else {
@@ -157,7 +161,7 @@ class CloudMediaForegroundService : Service() {
       .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
       .setContentIntent(openPendingIntent)
       .addAction(playPauseIcon, playPauseLabel, togglePendingIntent)
-      .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Stop", stopPendingIntent)
+      .addAction(android.R.drawable.ic_menu_close_clear_cancel, this.getString(R.string.stop), stopPendingIntent)
       .build()
   }
 
@@ -168,10 +172,10 @@ class CloudMediaForegroundService : Service() {
       if (existing == null) {
         val channel = NotificationChannel(
           CHANNEL_ID,
-          "Cloud Streaming Background Playback",
+          this.getString(R.string.cloud_streaming_background_playback),
           NotificationManager.IMPORTANCE_LOW,
         ).apply {
-          description = "Keeps YouTube, Spotify, SoundCloud, Apple Music, and custom cloud apps playing in the background."
+          description = this@CloudMediaForegroundService.getString(R.string.keeps_youtube_spotify_soundcloud_apple_music)
           setShowBadge(false)
         }
         manager.createNotificationChannel(channel)

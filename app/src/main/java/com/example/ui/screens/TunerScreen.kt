@@ -1,5 +1,8 @@
 package com.example.ui.screens
 
+import androidx.compose.ui.res.stringResource
+import com.example.R
+import com.example.ui.localization.*
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -38,7 +41,7 @@ import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Speaker
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.SystemUpdate
-import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -145,21 +148,21 @@ fun TunerScreen(
         ) {
           Icon(
             imageVector = Icons.Rounded.Info,
-            contentDescription = "Hardware status details",
+            contentDescription = stringResource(R.string.hardware_status_details),
             tint = MaterialTheme.colorScheme.primary,
           )
           Column(modifier = Modifier.weight(1f)) {
             Text(
               text = if (state.diagnostics.hasInternalFmTransmitter) {
-                "Internal FM TX Hardware Detected"
+                stringResource(R.string.internal_fm_tx_hardware_detected)
               } else {
-                "Companion Tuner Mode · No Internal FM RF Chip"
+                stringResource(R.string.companion_tuner_mode_no_internal_fm)
               },
               style = MaterialTheme.typography.labelLarge,
               color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
-              text = "Phones cannot broadcast RF radio waves in software. Audio routes to ${state.diagnostics.activeOutputLabel}. Tap for details.",
+              text = stringResource(R.string.phones_cannot_broadcast_rf_radio_waves, state.diagnostics.activeOutputLabel),
               style = MaterialTheme.typography.bodyMedium,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -198,19 +201,19 @@ fun TunerScreen(
               shape = MaterialTheme.shapes.small,
             ) {
               Text(
-                text = "FM RADIO · ${region.label.uppercase(Locale.US)}",
+                text = stringResource(R.string.fm_radio, region.uiLabel().uppercase()),
                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
               )
             }
             val badgeText = when {
-              isLiveFmMode && state.playback.isReconnecting -> "RECONNECTING"
-              isLiveFmMode && state.playback.isBuffering && state.activeTrack?.isLiveRadio == true -> "BUFFERING"
-              isLiveFmMode && isTunerActive -> "LIVE FM"
-              isLiveFmMode && state.isLoadingTunerFm -> "TUNING..."
-              !isLiveFmMode && isTunerActive -> "DECK AUDIO"
-              else -> "STANDBY"
+              isLiveFmMode && state.playback.isReconnecting -> stringResource(R.string.reconnecting_2)
+              isLiveFmMode && state.playback.isBuffering && state.activeTrack?.isLiveRadio == true -> stringResource(R.string.buffering)
+              isLiveFmMode && isTunerActive -> stringResource(R.string.live_fm)
+              isLiveFmMode && state.isLoadingTunerFm -> stringResource(R.string.tuning)
+              !isLiveFmMode && isTunerActive -> stringResource(R.string.deck_audio)
+              else -> stringResource(R.string.standby)
             }
             Surface(
               color = if (isTunerActive) {
@@ -257,7 +260,7 @@ fun TunerScreen(
                 },
                 label = {
                   Text(
-                    text = if (source == TunerAudioSource.LIVE_FM) "Live FM Stations" else "Deck Audio",
+                    text = if (source == TunerAudioSource.LIVE_FM) stringResource(R.string.live_fm_stations) else stringResource(R.string.deck_audio_2),
                     style = MaterialTheme.typography.labelMedium,
                   )
                 },
@@ -286,7 +289,7 @@ fun TunerScreen(
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-              text = "MHz",
+              text = stringResource(R.string.mhz),
               style = MaterialTheme.typography.titleLarge,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
               modifier = Modifier.padding(bottom = 8.dp),
@@ -328,27 +331,27 @@ fun TunerScreen(
                 val primaryText = if (isLiveFmMode) {
                   when {
                     tunedStation != null -> tunedStation.name
-                    state.isLoadingTunerFm -> "Finding live FM stations..."
-                    else -> "Offline · Deck Audio fallback ready"
+                    state.isLoadingTunerFm -> stringResource(R.string.finding_live_fm_stations)
+                    else -> stringResource(R.string.offline_deck_audio_fallback_ready)
                   }
                 } else {
-                  state.activeAudioTrack?.title ?: "Deck Audio"
+                  state.activeAudioTrack?.title ?: stringResource(R.string.deck_audio_2)
                 }
                 val secondaryText = if (isLiveFmMode) {
                   when {
                     state.playback.errorMessage != null && state.activeTrack?.isLiveRadio == true ->
-                      state.playback.errorMessage ?: "Stream error — tap > for next station"
+                      state.playback.errorMessage ?: stringResource(R.string.stream_error_tap_for_next_station)
                     !state.playback.liveMetadataTitle.isNullOrBlank() && isTunerActive ->
                       "♪ ${state.playback.liveMetadataTitle}"
                     tunedStation != null -> {
-                      val place = tunedStation.country.ifBlank { region.label }
+                      val place = tunedStation.country.ifBlank { region.uiLabel() }
                       "$place · ${tunedStation.codec} ${tunedStation.bitrateKbps} kbps · ${state.diagnostics.activeOutputLabel}"
                     }
-                    state.isLoadingTunerFm -> "Connecting to regional FM directory..."
-                    else -> "Tap Play to play built-in audio on ${state.diagnostics.activeOutputLabel}"
+                    state.isLoadingTunerFm -> stringResource(R.string.connecting_to_regional_fm_directory)
+                    else -> stringResource(R.string.tap_play_to_play_built_in, state.diagnostics.activeOutputLabel)
                   }
                 } else {
-                  "Playing through ${state.diagnostics.activeOutputLabel} (Bluetooth / AUX / FM adapter)"
+                  stringResource(R.string.playing_through_bluetooth_aux_fm_adapter, state.diagnostics.activeOutputLabel)
                 }
                 Text(
                   text = primaryText,
@@ -380,7 +383,8 @@ fun TunerScreen(
           )
 
           // Step - / Play / Step + Controls
-          Row(
+          ForceLtr {
+Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
@@ -393,7 +397,7 @@ fun TunerScreen(
             ) {
               Icon(
                 imageVector = Icons.Rounded.ChevronLeft,
-                contentDescription = "Tune frequency down",
+                contentDescription = stringResource(R.string.tune_frequency_down),
                 modifier = Modifier.size(30.dp),
               )
             }
@@ -428,12 +432,12 @@ fun TunerScreen(
               )
               Spacer(modifier = Modifier.width(8.dp))
               val playButtonLabel = when {
-                isLiveFmMode && isTunerActive -> "Pause FM"
-                isLiveFmMode && state.playback.isBuffering && state.activeTrack?.isLiveRadio == true -> "Buffering FM..."
-                isLiveFmMode && state.isLoadingTunerFm && tunedStation == null -> "Tuning FM..."
-                isLiveFmMode -> "Play FM Radio"
-                isTunerActive -> "Pause Deck"
-                else -> "Play Deck Audio"
+                isLiveFmMode && isTunerActive -> stringResource(R.string.pause_fm)
+                isLiveFmMode && state.playback.isBuffering && state.activeTrack?.isLiveRadio == true -> stringResource(R.string.buffering_fm)
+                isLiveFmMode && state.isLoadingTunerFm && tunedStation == null -> stringResource(R.string.tuning_fm)
+                isLiveFmMode -> stringResource(R.string.play_fm_radio)
+                isTunerActive -> stringResource(R.string.pause_deck)
+                else -> stringResource(R.string.play_deck_audio)
               }
               Text(
                 text = playButtonLabel,
@@ -451,11 +455,12 @@ fun TunerScreen(
             ) {
               Icon(
                 imageVector = Icons.Rounded.ChevronRight,
-                contentDescription = "Tune frequency up",
+                contentDescription = stringResource(R.string.tune_frequency_up),
                 modifier = Modifier.size(30.dp),
               )
             }
           }
+}
 
           // Guard band helper + Equalizer shortcut
           Row(
@@ -475,7 +480,7 @@ fun TunerScreen(
                 modifier = Modifier.size(18.dp),
               )
               Spacer(modifier = Modifier.width(6.dp))
-              Text("Clear Channel", maxLines = 1)
+              Text(stringResource(R.string.clear_channel), maxLines = 1)
             }
             FilledTonalButton(
               onClick = onOpenEqualizer,
@@ -490,7 +495,7 @@ fun TunerScreen(
                 modifier = Modifier.size(18.dp),
               )
               Spacer(modifier = Modifier.width(6.dp))
-              Text("Tune EQ", maxLines = 1)
+              Text(stringResource(R.string.tune_eq), maxLines = 1)
             }
           }
         }
@@ -506,7 +511,7 @@ fun TunerScreen(
         verticalArrangement = Arrangement.spacedBy(8.dp),
       ) {
         Text(
-          text = "FM Band Region",
+          text = stringResource(R.string.fm_band_region),
           style = MaterialTheme.typography.titleMedium,
           color = MaterialTheme.colorScheme.onBackground,
         )
@@ -518,7 +523,7 @@ fun TunerScreen(
               onClick = { onSelectRegion(itemRegion) },
               label = {
                 Text(
-                  "${itemRegion.label} (${itemRegion.minFreqMhz}–${itemRegion.maxFreqMhz})",
+                  "${itemRegion.uiLabel()} (${itemRegion.minFreqMhz}–${itemRegion.maxFreqMhz})",
                   style = MaterialTheme.typography.labelMedium,
                 )
               },
@@ -548,11 +553,11 @@ fun TunerScreen(
         ) {
           Column {
             Text(
-              text = "Car Station Presets",
+              text = stringResource(R.string.car_station_presets),
               style = MaterialTheme.typography.titleMedium,
             )
             Text(
-              text = "Tap to tune & play · Long-press to save",
+              text = stringResource(R.string.tap_to_tune_play_long_press),
               style = MaterialTheme.typography.bodyMedium,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -563,7 +568,7 @@ fun TunerScreen(
               contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
               modifier = Modifier.testTag("load_ksa_presets_button"),
             ) {
-              Text("Load KSA FM", style = MaterialTheme.typography.labelMedium)
+              Text(stringResource(R.string.load_ksa_fm), style = MaterialTheme.typography.labelMedium)
             }
           }
         }
@@ -625,11 +630,11 @@ fun TunerScreen(
               )
               Column {
                 Text(
-                  text = "Low-Latency Audio Pipeline",
+                  text = stringResource(R.string.low_latency_audio_pipeline),
                   style = MaterialTheme.typography.titleMedium,
                 )
                 Text(
-                  text = "250 ms playback buffer for responsive car controls",
+                  text = stringResource(R.string.t_250_ms_playback_buffer_for_responsive),
                   style = MaterialTheme.typography.bodyMedium,
                   color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -659,11 +664,11 @@ fun TunerScreen(
               )
               Column {
                 Text(
-                  text = "Car Anti-Whine Filter",
+                  text = stringResource(R.string.car_anti_whine_filter),
                   style = MaterialTheme.typography.titleMedium,
                 )
                 Text(
-                  text = "Stops high-pitched AUX/FM 'peeee' buzz & preamp clipping",
+                  text = stringResource(R.string.stops_high_pitched_aux_fm_peeee),
                   style = MaterialTheme.typography.bodyMedium,
                   color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -688,11 +693,11 @@ fun TunerScreen(
             )
             Column(modifier = Modifier.weight(1f)) {
               Text(
-                text = "Output Route: ${state.diagnostics.activeOutputLabel}",
+                text = stringResource(R.string.output_route, state.diagnostics.activeOutputLabel),
                 style = MaterialTheme.typography.labelLarge,
               )
               Text(
-                text = "${state.diagnostics.audioSampleRateHz} Hz · ${state.diagnostics.bufferFrames} frames/buf",
+                text = stringResource(R.string.hz_frames_buf, state.diagnostics.audioSampleRateHz, state.diagnostics.bufferFrames),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
@@ -737,11 +742,11 @@ fun TunerScreen(
               )
               Column {
                 Text(
-                  text = "No-Adapter Car Cabin Mode",
+                  text = stringResource(R.string.no_adapter_car_cabin_mode),
                   style = MaterialTheme.typography.titleMedium,
                 )
                 Text(
-                  text = "Keep screen awake on dash & boost phone speaker clarity",
+                  text = stringResource(R.string.keep_screen_awake_on_dash_boost),
                   style = MaterialTheme.typography.bodyMedium,
                   color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -766,12 +771,12 @@ fun TunerScreen(
                 .testTag("cabin_boost_button"),
             ) {
               Icon(
-                imageVector = Icons.Rounded.VolumeUp,
+                imageVector = Icons.AutoMirrored.Rounded.VolumeUp,
                 contentDescription = null,
                 modifier = Modifier.size(18.dp),
               )
               Spacer(modifier = Modifier.width(6.dp))
-              Text("Cabin Boost", maxLines = 1)
+              Text(stringResource(R.string.cabin_boost), maxLines = 1)
             }
             OutlinedButton(
               onClick = onOpenConnectionGuide,
@@ -780,7 +785,7 @@ fun TunerScreen(
                 .height(48.dp)
                 .testTag("car_setup_guide_button"),
             ) {
-              Text("Car Setup Guide", maxLines = 1)
+              Text(stringResource(R.string.car_setup_guide), maxLines = 1)
             }
           }
         }
@@ -808,17 +813,17 @@ fun TunerScreen(
         ) {
           Icon(
             imageVector = Icons.Rounded.SystemUpdate,
-            contentDescription = "App updates",
+            contentDescription = stringResource(R.string.app_updates),
             tint = MaterialTheme.colorScheme.secondary,
           )
           Column(modifier = Modifier.weight(1f)) {
             Text(
-              text = "App Updates",
+              text = stringResource(R.string.app_updates_2),
               style = MaterialTheme.typography.titleMedium,
             )
             Text(
-              text = "v${BuildConfig.VERSION_NAME} (Build ${BuildConfig.VERSION_CODE}) · " +
-                if (BuildConfig.PLAY_STORE_BUILD) "Updates through Google Play" else "Check Google Play or release feed",
+              text = stringResource(R.string.v_build, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE) +
+                if (BuildConfig.PLAY_STORE_BUILD) stringResource(R.string.updates_through_google_play) else stringResource(R.string.check_google_play_or_release_feed),
               style = MaterialTheme.typography.bodyMedium,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -828,7 +833,7 @@ fun TunerScreen(
             shape = MaterialTheme.shapes.small,
           ) {
             Text(
-              text = "Check",
+              text = stringResource(R.string.check),
               style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
               color = MaterialTheme.colorScheme.onSecondaryContainer,
               modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
@@ -1028,7 +1033,7 @@ private fun PresetTile(
         )
         Icon(
           imageVector = Icons.Rounded.BookmarkAdd,
-          contentDescription = "Long press to save current frequency",
+          contentDescription = stringResource(R.string.long_press_to_save_current_frequency),
           tint = if (isActive) {
             MaterialTheme.colorScheme.primary
           } else {

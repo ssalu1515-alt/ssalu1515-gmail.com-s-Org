@@ -1,5 +1,7 @@
 package com.example.ui.components
 
+import androidx.compose.ui.res.stringResource
+import com.example.R
 import android.content.Context
 import android.view.ViewGroup
 import androidx.compose.foundation.background
@@ -108,7 +110,7 @@ fun CloudPlayerHost(
             FilterChip(
               selected = false,
               onClick = onOpenHubOverview,
-              label = { Text("Hub Overview") },
+              label = { Text(stringResource(R.string.hub_overview)) },
               leadingIcon = {
                 Icon(
                   imageVector = Icons.Rounded.Stream,
@@ -143,7 +145,7 @@ fun CloudPlayerHost(
             FilterChip(
               selected = false,
               onClick = onOpenAddDialog,
-              label = { Text("Add App") },
+              label = { Text(stringResource(R.string.add_app)) },
               leadingIcon = {
                 Icon(
                   imageVector = Icons.Rounded.Add,
@@ -180,7 +182,7 @@ fun CloudPlayerHost(
             ) {
               Icon(
                 imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                contentDescription = "Back",
+                contentDescription = stringResource(R.string.back),
                 modifier = Modifier.size(20.dp),
               )
             }
@@ -192,7 +194,7 @@ fun CloudPlayerHost(
             ) {
               Icon(
                 imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
-                contentDescription = "Forward",
+                contentDescription = stringResource(R.string.forward),
                 modifier = Modifier.size(20.dp),
               )
             }
@@ -203,7 +205,7 @@ fun CloudPlayerHost(
             ) {
               Icon(
                 imageVector = Icons.Rounded.Refresh,
-                contentDescription = "Reload page",
+                contentDescription = stringResource(R.string.reload_page),
                 modifier = Modifier.size(20.dp),
               )
             }
@@ -246,7 +248,7 @@ fun CloudPlayerHost(
             ) {
               Icon(
                 imageVector = if (cloudState.isMediaPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                contentDescription = if (cloudState.isMediaPlaying) "Pause stream" else "Play stream",
+                contentDescription = if (cloudState.isMediaPlaying) stringResource(R.string.pause_stream) else stringResource(R.string.play_stream),
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(20.dp),
               )
@@ -260,7 +262,7 @@ fun CloudPlayerHost(
               ) {
                 Icon(
                   imageVector = Icons.Rounded.PictureInPictureAlt,
-                  contentDescription = "Floating Picture-in-Picture video",
+                  contentDescription = stringResource(R.string.floating_picture_in_picture_video),
                   modifier = Modifier.size(18.dp),
                 )
               }
@@ -273,7 +275,7 @@ fun CloudPlayerHost(
             ) {
               Icon(
                 imageVector = if (cloudState.isDesktopMode) Icons.Rounded.DesktopWindows else Icons.Rounded.PhoneAndroid,
-                contentDescription = if (cloudState.isDesktopMode) "Desktop view active" else "Mobile view active",
+                contentDescription = if (cloudState.isDesktopMode) stringResource(R.string.desktop_view_active) else stringResource(R.string.mobile_view_active),
                 tint = if (cloudState.isDesktopMode) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(18.dp),
               )
@@ -286,7 +288,7 @@ fun CloudPlayerHost(
             ) {
               Icon(
                 imageVector = Icons.Rounded.KeyboardArrowDown,
-                contentDescription = "Minimize player to background",
+                contentDescription = stringResource(R.string.minimize_player_to_background),
                 modifier = Modifier.size(22.dp),
               )
             }
@@ -298,7 +300,7 @@ fun CloudPlayerHost(
             ) {
               Icon(
                 imageVector = Icons.Rounded.Close,
-                contentDescription = "Stop playback and close player",
+                contentDescription = stringResource(R.string.stop_playback_and_close_player),
                 modifier = Modifier.size(18.dp),
               )
             }

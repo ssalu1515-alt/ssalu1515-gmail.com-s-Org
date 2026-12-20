@@ -31,6 +31,10 @@ data class DeviceMediaScanResult(
 )
 
 object DeviceMediaScanner {
+  /** Context for translated track labels; set at the start of every scan. */
+  @Volatile
+  private lateinit var labelContext: Context
+
 
   private val AUDIO_EXTENSIONS = setOf(
     "mp3", "m4a", "aac", "wav", "flac", "ogg", "opus", "wma", "amr", "3ga",
@@ -91,6 +95,7 @@ object DeviceMediaScanner {
     linkedFolderUris: Set<String>,
     pickedEntries: List<PickedMediaEntry>,
   ): DeviceMediaScanResult {
+    labelContext = context.applicationContext
     val resolver = context.contentResolver
     val audioResult = mutableListOf<MediaTrackItem>()
     val videoResult = mutableListOf<MediaTrackItem>()
@@ -133,20 +138,20 @@ object DeviceMediaScanner {
     pickedEntries.sortedByDescending { it.addedAtMs }.forEach { entry ->
       val uri = Uri.parse(entry.uriString)
       val displayTitle = queryDisplayName(resolver, uri)?.let(::stripExtension)
-        ?: entry.title.ifBlank { if (entry.isVideo) "Mobile Video" else "Mobile Audio" }
+        ?: entry.title.ifBlank { if (entry.isVideo) labelContext.getString(R.string.mobile_video_2) else labelContext.getString(R.string.mobile_audio_2) }
       val ext = extensionOf(displayTitle).ifBlank { if (entry.isVideo) "MP4" else "AUDIO" }
       val item = MediaTrackItem(
         id = "picked_${entry.uriString.hashCode()}",
         title = displayTitle,
-        subtitle = "Mobile Gallery / Downloads",
+        subtitle = labelContext.getString(R.string.mobile_gallery_downloads),
         uriString = entry.uriString,
         isVideo = entry.isVideo,
         isDeviceFile = true,
         sourceLabel = "Mobile",
-        artist = "On Device",
-        album = "Downloads / Gallery",
+        artist = labelContext.getString(R.string.on_device),
+        album = labelContext.getString(R.string.downloads_gallery),
         genre = ext.uppercase(Locale.US),
-        durationLabel = "DEVICE",
+        durationLabel = labelContext.getString(R.string.device),
         artworkResId = if (entry.isVideo) R.drawable.img_album_neon else R.drawable.img_deck_hero,
       )
       addTrack(item, isVideo = entry.isVideo)
@@ -202,17 +207,17 @@ object DeviceMediaScanner {
 
           val displayName = if (nameCol >= 0) cursor.getString(nameCol).orEmpty() else ""
           val rawTitle = if (titleCol >= 0) cursor.getString(titleCol).orEmpty() else ""
-          val title = rawTitle.ifBlank { stripExtension(displayName) }.ifBlank { "Mobile Audio" }
+          val title = rawTitle.ifBlank { stripExtension(displayName) }.ifBlank { labelContext.getString(R.string.mobile_audio_2) }
           val artist = if (artistCol >= 0) {
             cursor.getString(artistCol)?.takeIf { it != "<unknown>" && it.isNotBlank() } ?: "Mobile Music"
           } else {
-            "Mobile Music"
+            labelContext.getString(R.string.mobile_music)
           }
           val relPath = if (relCol >= 0) cursor.getString(relCol).orEmpty().trimEnd('/') else ""
           val album = if (albumCol >= 0) {
             cursor.getString(albumCol)?.takeIf { it.isNotBlank() } ?: relPath.ifBlank { "Device Storage" }
           } else {
-            relPath.ifBlank { "Device Storage" }
+            relPath.ifBlank { labelContext.getString(R.string.device_storage) }
           }
           val mime = if (mimeCol >= 0) cursor.getString(mimeCol).orEmpty() else ""
           val ext = extensionOf(displayName).ifBlank {
@@ -232,7 +237,7 @@ object DeviceMediaScanner {
               artist = artist,
               album = album,
               genre = ext,
-              durationLabel = if (durMs > 0L) formatMs(durMs) else "DEVICE",
+              durationLabel = if (durMs > 0L) formatMs(durMs) else labelContext.getString(R.string.device),
               artworkResId = R.drawable.img_deck_hero,
             ),
           )
@@ -280,7 +285,7 @@ object DeviceMediaScanner {
           val durMs = if (durCol >= 0) cursor.getLong(durCol) else 0L
           val displayName = if (nameCol >= 0) cursor.getString(nameCol).orEmpty() else ""
           val rawTitle = if (titleCol >= 0) cursor.getString(titleCol).orEmpty() else ""
-          val title = rawTitle.ifBlank { stripExtension(displayName) }.ifBlank { "Mobile Video" }
+          val title = rawTitle.ifBlank { stripExtension(displayName) }.ifBlank { labelContext.getString(R.string.mobile_video_2) }
           val relPath = if (relCol >= 0) cursor.getString(relCol).orEmpty().trimEnd('/') else ""
           val mime = if (mimeCol >= 0) cursor.getString(mimeCol).orEmpty() else ""
           val ext = extensionOf(displayName).ifBlank {
@@ -292,15 +297,15 @@ object DeviceMediaScanner {
             MediaTrackItem(
               id = "ms_video_$id",
               title = title,
-              subtitle = relPath.ifBlank { "Device Video" },
+              subtitle = relPath.ifBlank { labelContext.getString(R.string.device_video) },
               uriString = uri.toString(),
               isVideo = true,
               isDeviceFile = true,
               sourceLabel = if (relPath.contains("Download", ignoreCase = true)) "Download" else "Mobile",
-              artist = "On Device",
-              album = relPath.ifBlank { "Device Videos" },
+              artist = labelContext.getString(R.string.on_device),
+              album = relPath.ifBlank { labelContext.getString(R.string.device_videos) },
               genre = ext,
-              durationLabel = if (durMs > 0L) formatMs(durMs) else "VIDEO",
+              durationLabel = if (durMs > 0L) formatMs(durMs) else labelContext.getString(R.string.video_2),
               artworkResId = R.drawable.img_album_neon,
             ),
           )
@@ -341,22 +346,22 @@ object DeviceMediaScanner {
           val mime = if (mimeCol >= 0) cursor.getString(mimeCol).orEmpty() else ""
           val kind = classifyMediaFile(name, mime) ?: continue
           val isVid = kind == MediaKind.VIDEO
-          val title = rawTitle.ifBlank { stripExtension(name) }.ifBlank { "Downloaded Media" }
+          val title = rawTitle.ifBlank { stripExtension(name) }.ifBlank { labelContext.getString(R.string.downloaded_media) }
           val ext = extensionOf(name).ifBlank { if (isVid) "MP4" else "MP3" }.uppercase(Locale.US)
           val uri = ContentUris.withAppendedId(MediaStore.Downloads.EXTERNAL_CONTENT_URI, id)
 
           val item = MediaTrackItem(
             id = "ms_dl_$id",
             title = title,
-            subtitle = "Downloads Folder",
+            subtitle = labelContext.getString(R.string.downloads_folder),
             uriString = uri.toString(),
             isVideo = isVid,
             isDeviceFile = true,
             sourceLabel = "Download",
-            artist = "Downloaded",
-            album = "Downloads",
+            artist = labelContext.getString(R.string.downloaded),
+            album = labelContext.getString(R.string.downloads),
             genre = ext,
-            durationLabel = if (isVid) "VIDEO" else "DEVICE",
+            durationLabel = if (isVid) labelContext.getString(R.string.video_2) else labelContext.getString(R.string.device),
             artworkResId = if (isVid) R.drawable.img_album_neon else R.drawable.img_deck_hero,
           )
           if (isVid) video.add(item) else audio.add(item)
@@ -377,7 +382,7 @@ object DeviceMediaScanner {
       resolver = resolver,
       treeUri = treeUri,
       parentDocId = rootDocId,
-      folderLabel = "Synced Folder",
+      folderLabel = labelContext.getString(R.string.synced_folder),
       depth = 0,
       output = output,
     )
@@ -433,15 +438,15 @@ object DeviceMediaScanner {
             val item = MediaTrackItem(
               id = "saf_${docUri.toString().hashCode()}",
               title = stripExtension(name).ifBlank { name },
-              subtitle = "Folder: $folderLabel",
+              subtitle = labelContext.getString(R.string.folder, folderLabel),
               uriString = docUri.toString(),
               isVideo = isVid,
               isDeviceFile = true,
               sourceLabel = if (folderLabel.contains("Download", ignoreCase = true)) "Download" else "Mobile",
-              artist = "On Device",
+              artist = labelContext.getString(R.string.on_device),
               album = folderLabel,
               genre = ext,
-              durationLabel = if (isVid) "VIDEO" else "DEVICE",
+              durationLabel = if (isVid) labelContext.getString(R.string.video_2) else labelContext.getString(R.string.device),
               artworkResId = if (isVid) R.drawable.img_album_neon else R.drawable.img_deck_hero,
             )
             output.add(lastModified to item)

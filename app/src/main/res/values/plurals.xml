@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="restored_eq_presets">
+        <item quantity="one">Restored %1$s EQ preset from your account</item>
+        <item quantity="other">Restored %1$s EQ presets from your account</item>
+    </plurals>
+</resources>

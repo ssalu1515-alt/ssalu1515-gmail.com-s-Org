@@ -102,7 +102,7 @@ fun HardwareDiagnosticsSheet(
           Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
               text = if (diagnostics.hasInternalFmTransmitter) {
-                "Internal FM Transmitter Feature Found"
+                stringResource(R.string.internal_fm_transmitter_feature_found)
               } else {
                 stringResource(R.string.hardware_no_tx_badge)
               },
@@ -140,36 +140,36 @@ fun HardwareDiagnosticsSheet(
         ) {
           DiagnosticRow(
             icon = Icons.Rounded.Speaker,
-            label = "Active Audio Route",
+            label = stringResource(R.string.active_audio_route),
             value = diagnostics.activeOutputLabel,
           )
           HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
           DiagnosticRow(
             icon = Icons.Rounded.Speed,
-            label = "Audio Engine",
-            value = "${diagnostics.audioSampleRateHz} Hz · ${diagnostics.bufferFrames} frames",
+            label = stringResource(R.string.audio_engine),
+            value = stringResource(R.string.hz_frames, diagnostics.audioSampleRateHz, diagnostics.bufferFrames),
           )
           HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
           DiagnosticRow(
             icon = Icons.Rounded.Info,
-            label = "Low-Latency Path",
+            label = stringResource(R.string.low_latency_path),
             value = when {
-              diagnostics.lowLatencySupported && lowLatencyMode -> "Hardware + 250ms Buffer"
-              lowLatencyMode -> "250ms Buffer Active"
-              else -> "Standard Buffering"
+              diagnostics.lowLatencySupported && lowLatencyMode -> stringResource(R.string.hardware_250ms_buffer)
+              lowLatencyMode -> stringResource(R.string.t_250ms_buffer_active)
+              else -> stringResource(R.string.standard_buffering)
             },
           )
           HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
           DiagnosticRow(
             icon = Icons.Rounded.CheckCircle,
-            label = "5-Band DSP Equalizer",
-            value = if (isDspAttached) "Attached to Audio Session" else "Standby (Press Play)",
+            label = stringResource(R.string.t_5_band_dsp_equalizer),
+            value = if (isDspAttached) stringResource(R.string.attached_to_audio_session) else stringResource(R.string.standby_press_play),
           )
         }
       }
 
       Text(
-        text = "Platform note: This project is built natively for Android (Kotlin & Jetpack Compose). Car FM RF broadcast without Bluetooth or cables requires an external FM RF modulator connected to the audio output.",
+        text = stringResource(R.string.platform_note_this_project_is_built),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
@@ -183,7 +183,7 @@ fun HardwareDiagnosticsSheet(
           .height(50.dp)
           .testTag("close_diagnostics_button"),
       ) {
-        Text("Got It")
+        Text(stringResource(R.string.got_it))
       }
     }
   }
@@ -208,37 +208,37 @@ fun CarSetupGuideSheet(
       verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
       Text(
-        text = "Connect to Your Car",
+        text = stringResource(R.string.connect_to_your_car),
         style = MaterialTheme.typography.titleLarge,
       )
       Text(
-        text = "Current audio output: $activeOutputLabel. Phones cannot emit FM radio waves in software, so choose the setup that matches what you have right now:",
+        text = stringResource(R.string.current_audio_output_phones_cannot_emit, activeOutputLabel),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
 
       GuideOptionCard(
-        badge = "NO EXTRA GEAR ($0)",
-        title = "Phone Speaker Car Cabin Mode",
-        description = "No Bluetooth, no cable, and no FM adapter? Mount your phone on the dash and enable Car Cabin Boost (+8.5 dB Loudness + Highway EQ) to play music & video clearly from your phone.",
+        badge = stringResource(R.string.no_extra_gear_0),
+        title = stringResource(R.string.phone_speaker_car_cabin_mode),
+        description = stringResource(R.string.no_bluetooth_no_cable_and_no),
       )
 
       GuideOptionCard(
-        badge = "FOR FM-ONLY CARS (~$10)",
-        title = "12V Cigarette-Lighter or USB-C FM Modulator",
-        description = "To hear audio through an older car's FM radio, plug a small FM transmitter adapter into the 12V port or phone USB-C/AUX port, and match its frequency to WaveDeck's tuner.",
+        badge = stringResource(R.string.for_fm_only_cars_10),
+        title = stringResource(R.string.t_12v_cigarette_lighter_or_usb_c),
+        description = stringResource(R.string.to_hear_audio_through_an_older),
       )
 
       GuideOptionCard(
-        badge = "BEST SOUND QUALITY",
-        title = "3.5mm AUX / Cassette Adapter / Car Bluetooth",
-        description = "Plug into the car's AUX jack, tape deck adapter, or pair Bluetooth once—WaveDeck detects the audio route automatically and keeps Anti-Whine clean headroom active.",
+        badge = stringResource(R.string.best_sound_quality),
+        title = stringResource(R.string.t_3_5mm_aux_cassette_adapter_car),
+        description = stringResource(R.string.plug_into_the_car_s_aux),
       )
 
       GuideOptionCard(
-        badge = "STOP 'PEEEEE' WHINE OR BUZZ",
-        title = "Car Charger & AUX Ground-Loop Tip",
-        description = "Keep Car Anti-Whine ON (82% headroom, 0 dB loudness). If you still hear a faint whistle while charging, unplug the cigarette-lighter charger from the phone during AUX playback or add a $8 3.5mm ground-loop noise isolator, and raise volume on the car stereo rather than maxing phone loudness.",
+        badge = stringResource(R.string.stop_peeeee_whine_or_buzz),
+        title = stringResource(R.string.car_charger_aux_ground_loop_tip),
+        description = stringResource(R.string.keep_car_anti_whine_on_82),
       )
 
       Row(
@@ -251,7 +251,7 @@ fun CarSetupGuideSheet(
             .weight(1f)
             .height(50.dp),
         ) {
-          Text("Close")
+          Text(stringResource(R.string.close))
         }
         Button(
           onClick = {
@@ -263,7 +263,7 @@ fun CarSetupGuideSheet(
             .height(50.dp)
             .testTag("guide_activate_cabin_boost"),
         ) {
-          Text("Use Cabin Boost Now")
+          Text(stringResource(R.string.use_cabin_boost_now))
         }
       }
     }

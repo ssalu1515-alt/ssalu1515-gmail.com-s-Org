@@ -1,5 +1,7 @@
 package com.example.ui.components
 
+import androidx.compose.ui.res.stringResource
+import com.example.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -76,11 +78,11 @@ fun AppUpdateSheet(
         )
         Column {
           Text(
-            text = "App Updates",
+            text = stringResource(R.string.app_updates_2),
             style = MaterialTheme.typography.titleLarge,
           )
           Text(
-            text = "Installed: v${BuildConfig.VERSION_NAME} (Build ${BuildConfig.VERSION_CODE})",
+            text = stringResource(R.string.installed_v_build, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
@@ -101,7 +103,7 @@ fun AppUpdateSheet(
           modifier = Modifier.size(18.dp),
         )
         Spacer(modifier = Modifier.width(8.dp))
-        Text("Check Google Play for Updates")
+        Text(stringResource(R.string.check_google_play_for_updates))
       }
 
       // Custom Release JSON Feed Check (for direct APK / GitHub distribution).
@@ -119,18 +121,18 @@ fun AppUpdateSheet(
           verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
           Text(
-            text = "Direct Update Feed (Optional)",
+            text = stringResource(R.string.direct_update_feed_optional),
             style = MaterialTheme.typography.titleMedium,
           )
           Text(
-            text = "Host a JSON file (versionCode, versionName, notes, downloadUrl) so users can check for new builds in one tap.",
+            text = stringResource(R.string.host_a_json_file_versioncode_versionname),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
           OutlinedTextField(
             value = feedUrlInput,
             onValueChange = { feedUrlInput = it },
-            label = { Text("Update JSON URL") },
+            label = { Text(stringResource(R.string.update_json_url)) },
             placeholder = { Text("https://example.com/wavedeck-version.json") },
             singleLine = true,
             modifier = Modifier
@@ -151,9 +153,9 @@ fun AppUpdateSheet(
                 strokeWidth = 2.dp,
               )
               Spacer(modifier = Modifier.width(8.dp))
-              Text("Checking...")
+              Text(stringResource(R.string.checking))
             } else {
-              Text("Check Update Feed")
+              Text(stringResource(R.string.check_update_feed))
             }
           }
         }
@@ -179,7 +181,7 @@ fun AppUpdateSheet(
                 tint = MaterialTheme.colorScheme.onTertiaryContainer,
               )
               Text(
-                text = "You are on the latest version (v${updateResult.currentVersion}).",
+                text = stringResource(R.string.you_are_on_the_latest_version, updateResult.currentVersion),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onTertiaryContainer,
               )
@@ -199,7 +201,7 @@ fun AppUpdateSheet(
               verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
               Text(
-                text = "Update Available: v${updateResult.versionName} (Build ${updateResult.versionCode})",
+                text = stringResource(R.string.update_available_v_build, updateResult.versionName, updateResult.versionCode),
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
               )
@@ -224,7 +226,7 @@ fun AppUpdateSheet(
                     modifier = Modifier.size(18.dp),
                   )
                   Spacer(modifier = Modifier.width(8.dp))
-                  Text("Open Update in Browser")
+                  Text(stringResource(R.string.open_update_in_browser))
                 }
               }
             }
@@ -268,7 +270,7 @@ fun AppUpdateSheet(
           .height(48.dp)
           .testTag("close_update_sheet_button"),
       ) {
-        Text("Close")
+        Text(stringResource(R.string.close))
       }
     }
   }

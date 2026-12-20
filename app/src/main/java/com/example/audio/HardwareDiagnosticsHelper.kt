@@ -1,5 +1,6 @@
 package com.example.audio
 
+import com.example.R
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
@@ -66,7 +67,7 @@ object HardwareDiagnosticsHelper {
     // Never assume FM reception means FM transmission is available.
     val hasInternalFmTx = pm.hasSystemFeature("android.hardware.fm.transmitter")
 
-    val (routeLabel, routeType, isExternal) = detectActiveOutputRoute(audioManager)
+    val (routeLabel, routeType, isExternal) = detectActiveOutputRoute(context, audioManager)
 
     return HardwareDiagnostics(
       hasInternalFmTransmitter = hasInternalFmTx,
@@ -132,108 +133,108 @@ object HardwareDiagnosticsHelper {
     val capabilities = listOf(
       HardwareCapabilityItem(
         id = "fm_tx",
-        title = "Native FM RF Transmitter",
+        title = context.getString(R.string.native_fm_rf_transmitter),
         status = if (diagnostics.hasInternalFmTransmitter) {
           CapabilityStatus.UNVERIFIED
         } else {
           CapabilityStatus.UNSUPPORTED
         },
         detail = if (diagnostics.hasInternalFmTransmitter) {
-          "Vendor FM TX flag found, but public Android SDK provides no unprivileged RF transmit API."
+          context.getString(R.string.vendor_fm_tx_flag_found_but)
         } else {
-          "No internal FM transmitter chip or public Android RF broadcast API. Use Bluetooth, AUX, USB, or an external FM modulator."
+          context.getString(R.string.no_internal_fm_transmitter_chip_or)
         },
       ),
       HardwareCapabilityItem(
         id = "fm_rx",
-        title = "Native FM Radio Receiver Chip",
+        title = context.getString(R.string.native_fm_radio_receiver_chip),
         status = if (hasFmRxFeature) CapabilityStatus.UNVERIFIED else CapabilityStatus.UNSUPPORTED,
         detail = if (hasFmRxFeature) {
-          "Vendor tuner feature declared, though Android restricts raw chip access to preinstalled OEM apps. Reception never enables transmission."
+          context.getString(R.string.vendor_tuner_feature_declared_though_android)
         } else {
-          "No accessible OEM FM receiver API reported. Worldwide Internet Radio works over Wi-Fi/mobile data instead."
+          context.getString(R.string.no_accessible_oem_fm_receiver_api)
         },
       ),
       HardwareCapabilityItem(
         id = "external_fm",
-        title = "External 12V / AUX / USB FM Modulator",
+        title = context.getString(R.string.external_12v_aux_usb_fm_modulator),
         status = CapabilityStatus.EXTERNAL_HARDWARE_REQUIRED,
-        detail = "Match any 87.5–108.0 MHz FM modulator to your car stereo and WaveDeck's frequency dial with Anti-Whine clean headroom active.",
+        detail = context.getString(R.string.match_any_87_5_108_0),
       ),
       HardwareCapabilityItem(
         id = "bluetooth",
-        title = "Bluetooth Car Audio (A2DP / BLE)",
+        title = context.getString(R.string.bluetooth_car_audio_a2dp_ble),
         status = when {
           !hasBtHardware -> CapabilityStatus.UNSUPPORTED
           !hasBtConnectPerm -> CapabilityStatus.PERMISSION_REQUIRED
           else -> CapabilityStatus.SUPPORTED
         },
         detail = when {
-          !hasBtHardware -> "Device reports no Bluetooth radio."
-          !hasBtConnectPerm -> "Bluetooth hardware present; grant Nearby Devices permission to inspect paired car head unit names."
-          hasBtAudioNow -> "Connected now (${diagnostics.activeOutputLabel})."
-          else -> "Bluetooth audio supported; pair your car stereo in Android settings."
+          !hasBtHardware -> context.getString(R.string.device_reports_no_bluetooth_radio)
+          !hasBtConnectPerm -> context.getString(R.string.bluetooth_hardware_present_grant_nearby_devices)
+          hasBtAudioNow -> context.getString(R.string.connected_now, diagnostics.activeOutputLabel)
+          else -> context.getString(R.string.bluetooth_audio_supported_pair_your_car)
         },
       ),
       HardwareCapabilityItem(
         id = "wired_aux",
-        title = "Wired 3.5mm AUX / Line Output",
+        title = context.getString(R.string.wired_3_5mm_aux_line_output),
         status = if (hasWiredAuxNow) CapabilityStatus.SUPPORTED else CapabilityStatus.EXTERNAL_HARDWARE_REQUIRED,
         detail = if (hasWiredAuxNow) {
-          "Wired AUX / headset output detected right now with Anti-Whine protection."
+          context.getString(R.string.wired_aux_headset_output_detected_right)
         } else {
-          "Plug a 3.5mm AUX cable (or USB-C to 3.5mm DAC dongle if your phone omits a headphone jack)."
+          context.getString(R.string.plug_a_3_5mm_aux_cable)
         },
       ),
       HardwareCapabilityItem(
         id = "usb_audio",
-        title = "USB-C Digital Audio Interface",
+        title = context.getString(R.string.usb_c_digital_audio_interface),
         status = when {
           hasUsbAudioNow -> CapabilityStatus.SUPPORTED
           hasUsbHost -> CapabilityStatus.EXTERNAL_HARDWARE_REQUIRED
           else -> CapabilityStatus.UNSUPPORTED
         },
         detail = when {
-          hasUsbAudioNow -> "USB audio interface connected (${diagnostics.activeOutputLabel})."
-          hasUsbHost -> "USB Host supported; plug into a USB-audio car head unit or USB-C DAC."
-          else -> "USB Host audio output not declared."
+          hasUsbAudioNow -> context.getString(R.string.usb_audio_interface_connected, diagnostics.activeOutputLabel)
+          hasUsbHost -> context.getString(R.string.usb_host_supported_plug_into_a)
+          else -> context.getString(R.string.usb_host_audio_output_not_declared)
         },
       ),
       HardwareCapabilityItem(
         id = "wifi",
-        title = "Wi-Fi & Worldwide Radio Streaming",
+        title = context.getString(R.string.wi_fi_worldwide_radio_streaming),
         status = if (hasWifiFeature) CapabilityStatus.SUPPORTED else CapabilityStatus.UNSUPPORTED,
         detail = if (isWifiConnected) {
-          "Connected to Wi-Fi · Low-latency 250 ms streaming active."
+          context.getString(R.string.connected_to_wi_fi_low_latency)
         } else {
-          "Wi-Fi radio supported (or streams over mobile cellular data)."
+          context.getString(R.string.wi_fi_radio_supported_or_streams)
         },
       ),
       HardwareCapabilityItem(
         id = "android_auto",
-        title = "Android Auto / MediaSession Controls",
+        title = context.getString(R.string.android_auto_mediasession_controls),
         status = if (hasAndroidAuto) CapabilityStatus.SUPPORTED else CapabilityStatus.UNVERIFIED,
         detail = if (hasAndroidAuto) {
-          "Android Auto installed; MediaSession lock-screen & steering wheel controls active."
+          context.getString(R.string.android_auto_installed_mediasession_lock_screen)
         } else {
-          "MediaSession steering-wheel & lock-screen controls active; Android Auto app not detected on this device."
+          context.getString(R.string.mediasession_steering_wheel_lock_screen_controls)
         },
       ),
       HardwareCapabilityItem(
         id = "mic",
-        title = "Live Broadcast Microphone Check",
+        title = context.getString(R.string.live_broadcast_microphone_check),
         status = if (hasRecordPerm) CapabilityStatus.SUPPORTED else CapabilityStatus.PERMISSION_REQUIRED,
         detail = if (hasRecordPerm) {
-          "Microphone permission granted for optional live broadcast mic level monitoring."
+          context.getString(R.string.microphone_permission_granted_for_optional_live)
         } else {
-          "Microphone permission only requested if you start Live Mic Check in Personal Radio."
+          context.getString(R.string.microphone_permission_only_requested_if_you)
         },
       ),
     )
 
     val interfaceNames = outputs.map { info ->
-      val name = info.productName?.toString()?.takeIf { it.isNotBlank() } ?: "Audio Interface"
-      "$name (type ${info.type})"
+      val name = info.productName?.toString()?.takeIf { it.isNotBlank() } ?: context.getString(R.string.audio_interface)
+      context.getString(R.string.type, name, info.type)
     }.distinct()
 
     return DeviceCompatibilityReport(
@@ -251,20 +252,21 @@ object HardwareDiagnosticsHelper {
   }
 
   fun recommendCarConnectionPlans(
+    context: Context,
     stereoType: VehicleStereoType,
     diagnostics: HardwareDiagnostics,
     frequencyMhz: Double,
   ): List<CarConnectionPlan> {
     val freqStr = String.format(Locale.US, "%.1f MHz", frequencyMhz)
     val zeroGearPlan = CarConnectionPlan(
-      methodTitle = "Phone Speaker Cabin Mode (No Adapter)",
-      statusLabel = "Ready Now · $0",
+      methodTitle = context.getString(R.string.phone_speaker_cabin_mode_no_adapter),
+      statusLabel = context.getString(R.string.ready_now_0),
       requiresExtraHardware = false,
       isRecommended = stereoType == VehicleStereoType.FM_ONLY && !diagnostics.isExternalCarRoute,
       steps = listOf(
-        "Mount your phone securely on the car dashboard or vent holder.",
-        "Tap Cabin Boost on the Tuner tab (+6.5 dB loudness & Highway EQ).",
-        "Keep Screen Awake enabled for one-tap Driving Mode controls.",
+        context.getString(R.string.mount_your_phone_securely_on_the),
+        context.getString(R.string.tap_cabin_boost_on_the_tuner),
+        context.getString(R.string.keep_screen_awake_enabled_for_one),
       ),
     )
 
@@ -272,28 +274,28 @@ object HardwareDiagnosticsHelper {
       VehicleStereoType.FM_ONLY -> listOf(
         zeroGearPlan,
         CarConnectionPlan(
-          methodTitle = "External 12V / AUX FM Transmitter ($freqStr)",
-          statusLabel = "External Hardware Required",
+          methodTitle = context.getString(R.string.external_12v_aux_fm_transmitter, freqStr),
+          statusLabel = context.getString(R.string.external_hardware_required),
           requiresExtraHardware = true,
           isRecommended = true,
           steps = listOf(
-            "Tap Clear Channel on WaveDeck Tuner to pick a quiet station slot (currently $freqStr).",
-            "Tune your car's FM radio AND the 12V/USB-C FM modulator to $freqStr.",
-            "Keep Car Anti-Whine Filter ON (82% headroom, 0 dB loudness) and raise volume on the car stereo.",
+            context.getString(R.string.tap_clear_channel_on_wavedeck_tuner, freqStr),
+            context.getString(R.string.tune_your_car_s_fm_radio, freqStr),
+            context.getString(R.string.keep_car_anti_whine_filter_on),
           ),
         ),
       )
 
       VehicleStereoType.AUX_CASSETTE -> listOf(
         CarConnectionPlan(
-          methodTitle = "3.5mm AUX Cable or Cassette Adapter",
+          methodTitle = context.getString(R.string.t_3_5mm_aux_cable_or_cassette),
           statusLabel = if (diagnostics.outputRouteType.contains("AUX")) "Connected Now" else "Zero-Adapter Audio",
           requiresExtraHardware = false,
           isRecommended = true,
           steps = listOf(
-            "Plug your phone (or USB-C to 3.5mm dongle) into the car AUX-IN jack.",
-            "Switch car stereo source to AUX / TAPE.",
-            "Keep Car Anti-Whine ON; if charging from 12V causes a buzz, unplug the charger or use a 3.5mm ground-loop isolator.",
+            context.getString(R.string.plug_your_phone_or_usb_c),
+            context.getString(R.string.switch_car_stereo_source_to_aux),
+            context.getString(R.string.keep_car_anti_whine_on_if),
           ),
         ),
         zeroGearPlan,
@@ -301,14 +303,14 @@ object HardwareDiagnosticsHelper {
 
       VehicleStereoType.BLUETOOTH -> listOf(
         CarConnectionPlan(
-          methodTitle = "Car Bluetooth (A2DP / Steering Wheel Controls)",
+          methodTitle = context.getString(R.string.car_bluetooth_a2dp_steering_wheel_controls),
           statusLabel = if (diagnostics.outputRouteType.contains("Bluetooth")) "Connected Now" else "Ready to Pair",
           requiresExtraHardware = false,
           isRecommended = true,
           steps = listOf(
-            "Pair your smartphone once in Android Settings > Bluetooth with your car stereo.",
-            "WaveDeck detects Car Bluetooth automatically and keeps Anti-Whine clean headroom active.",
-            "Use your car steering-wheel Next/Prev/Pause buttons or Driving Mode.",
+            context.getString(R.string.pair_your_smartphone_once_in_android),
+            context.getString(R.string.wavedeck_detects_car_bluetooth_automatically_and),
+            context.getString(R.string.use_your_car_steering_wheel_next),
           ),
         ),
         zeroGearPlan,
@@ -316,14 +318,14 @@ object HardwareDiagnosticsHelper {
 
       VehicleStereoType.USB_ANDROID_AUTO -> listOf(
         CarConnectionPlan(
-          methodTitle = "USB-C Digital Car Audio",
+          methodTitle = context.getString(R.string.usb_c_digital_car_audio),
           statusLabel = if (diagnostics.outputRouteType.contains("USB")) "Connected Now" else "Plug USB Cable",
           requiresExtraHardware = false,
           isRecommended = true,
           steps = listOf(
-            "Connect your phone to the car data USB port with a quality cable.",
-            "Select USB / Media source on your infotainment display.",
-            "Enjoy lossless digital playback without any alternator whine or FM interference.",
+            context.getString(R.string.connect_your_phone_to_the_car),
+            context.getString(R.string.select_usb_media_source_on_your),
+            context.getString(R.string.enjoy_lossless_digital_playback_without_any),
           ),
         ),
         zeroGearPlan,
@@ -331,14 +333,14 @@ object HardwareDiagnosticsHelper {
 
       VehicleStereoType.WIFI_SMART_DISPLAY -> listOf(
         CarConnectionPlan(
-          methodTitle = "Wi-Fi / Smart Head Unit Stream",
-          statusLabel = "Network Audio Active",
+          methodTitle = context.getString(R.string.wi_fi_smart_head_unit_stream),
+          statusLabel = context.getString(R.string.network_audio_active),
           requiresExtraHardware = false,
           isRecommended = true,
           steps = listOf(
-            "Connect phone and smart car head unit to the same Wi-Fi hotspot or Bluetooth link.",
-            "Play worldwide radio or your personal 24/7 Icecast/AzuraCast station URL directly.",
-            "Enable Low-Bandwidth mode in Settings if driving through weak cellular coverage.",
+            context.getString(R.string.connect_phone_and_smart_car_head),
+            context.getString(R.string.play_worldwide_radio_or_your_personal),
+            context.getString(R.string.enable_low_bandwidth_mode_in_settings),
           ),
         ),
         zeroGearPlan,
@@ -360,9 +362,9 @@ object HardwareDiagnosticsHelper {
     val isExternal: Boolean,
   )
 
-  private fun detectActiveOutputRoute(audioManager: AudioManager?): RouteDetection {
+  private fun detectActiveOutputRoute(context: Context, audioManager: AudioManager?): RouteDetection {
     if (audioManager == null) {
-      return RouteDetection("Device Audio Output", "Speaker", isExternal = false)
+      return RouteDetection(context.getString(R.string.device_audio_output), "Speaker", isExternal = false)
     }
     val outputs = audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
 
@@ -388,27 +390,27 @@ object HardwareDiagnosticsHelper {
     } ?: outputs.firstOrNull()
 
     if (prioritized == null) {
-      return RouteDetection("Built-in Speaker", "Speaker", isExternal = false)
+      return RouteDetection(context.getString(R.string.built_in_speaker), "Speaker", isExternal = false)
     }
 
     val productName = prioritized.productName?.toString()?.takeIf { it.isNotBlank() }
     val typeLabel = when (prioritized.type) {
       AudioDeviceInfo.TYPE_USB_DEVICE,
-      AudioDeviceInfo.TYPE_USB_HEADSET -> "USB-C Audio"
+      AudioDeviceInfo.TYPE_USB_HEADSET -> context.getString(R.string.usb_c_audio)
       AudioDeviceInfo.TYPE_WIRED_HEADSET,
       AudioDeviceInfo.TYPE_WIRED_HEADPHONES,
       AudioDeviceInfo.TYPE_AUX_LINE,
-      AudioDeviceInfo.TYPE_LINE_ANALOG -> "3.5mm AUX / Line Out"
-      AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> "Phone Speaker"
+      AudioDeviceInfo.TYPE_LINE_ANALOG -> context.getString(R.string.t_3_5mm_aux_line_out)
+      AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> context.getString(R.string.phone_speaker)
       AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,
-      AudioDeviceInfo.TYPE_BLUETOOTH_SCO -> "Car Bluetooth"
+      AudioDeviceInfo.TYPE_BLUETOOTH_SCO -> context.getString(R.string.car_bluetooth)
       else -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
         (prioritized.type == AudioDeviceInfo.TYPE_BLE_HEADSET ||
           prioritized.type == AudioDeviceInfo.TYPE_BLE_SPEAKER)
       ) {
-        "Car Bluetooth LE"
+        context.getString(R.string.car_bluetooth_le)
       } else {
-        "System Output"
+        context.getString(R.string.system_output)
       }
     }
 

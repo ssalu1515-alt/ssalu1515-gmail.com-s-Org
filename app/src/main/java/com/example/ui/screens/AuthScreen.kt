@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,7 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.CloudDone
 import androidx.compose.material.icons.rounded.DeleteForever
-import androidx.compose.material.icons.rounded.Logout
+import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -76,11 +77,11 @@ fun AuthScreen(
     AlertDialog(
       onDismissRequest = { if (!isSubmitting) showDeleteConfirm = false },
       icon = { Icon(Icons.Rounded.DeleteForever, contentDescription = null) },
-      title = { Text("Delete your account?") },
+      title = { Text(stringResource(R.string.delete_your_account)) },
       text = {
         Text(
-          "This permanently deletes your WaveDeck account and the EQ presets backed up to it. " +
-            "Presets saved on this phone stay. This can't be undone.",
+          stringResource(R.string.this_permanently_deletes_your_wavedeck_account) +
+            stringResource(R.string.presets_saved_on_this_phone_stay),
         )
       },
       confirmButton = {
@@ -101,12 +102,12 @@ fun AuthScreen(
           if (isSubmitting) {
             CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
           } else {
-            Text("Delete", color = MaterialTheme.colorScheme.error)
+            Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
           }
         }
       },
       dismissButton = {
-        TextButton(onClick = { showDeleteConfirm = false }, enabled = !isSubmitting) { Text("Cancel") }
+        TextButton(onClick = { showDeleteConfirm = false }, enabled = !isSubmitting) { Text(stringResource(R.string.cancel)) }
       },
     )
   }
@@ -123,10 +124,10 @@ fun AuthScreen(
       verticalAlignment = Alignment.CenterVertically,
     ) {
       IconButton(onClick = onBack, modifier = Modifier.testTag("auth_back_button")) {
-        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
+        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back))
       }
       Text(
-        text = "WaveDeck Account",
+        text = stringResource(R.string.wavedeck_account),
         style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
       )
     }
@@ -149,7 +150,7 @@ fun AuthScreen(
             verticalArrangement = Arrangement.spacedBy(6.dp),
           ) {
             Text(
-              text = account.displayName.ifBlank { "WaveDeck user" },
+              text = account.displayName.ifBlank { stringResource(R.string.wavedeck_user) },
               style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
               modifier = Modifier.testTag("auth_signed_in_name"),
             )
@@ -169,7 +170,7 @@ fun AuthScreen(
                 modifier = Modifier.size(14.dp),
               )
               Text(
-                text = "Signed in with Google",
+                text = stringResource(R.string.signed_in_with_google),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
@@ -180,9 +181,9 @@ fun AuthScreen(
         InfoRow(
           icon = { Icon(Icons.Rounded.CloudDone, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
           text = if (WaveDeckCloud.isConvexConfigured) {
-            "Your EQ presets are backed up to your account and restored on any phone you sign into."
+            stringResource(R.string.your_eq_presets_are_backed_up)
           } else {
-            "EQ preset backup isn't switched on in this build yet. Your presets stay saved on this phone."
+            stringResource(R.string.eq_preset_backup_isn_t_switched)
           },
         )
 
@@ -190,9 +191,9 @@ fun AuthScreen(
           onClick = onSignOut,
           modifier = Modifier.fillMaxWidth().height(52.dp).testTag("auth_sign_out_button"),
         ) {
-          Icon(Icons.Rounded.Logout, contentDescription = null, modifier = Modifier.size(18.dp))
+          Icon(Icons.AutoMirrored.Rounded.Logout, contentDescription = null, modifier = Modifier.size(18.dp))
           Spacer(Modifier.size(8.dp))
-          Text("Sign out")
+          Text(stringResource(R.string.sign_out))
         }
 
         TextButton(
@@ -206,14 +207,14 @@ fun AuthScreen(
             modifier = Modifier.size(18.dp),
           )
           Spacer(Modifier.size(8.dp))
-          Text("Delete account", color = MaterialTheme.colorScheme.error)
+          Text(stringResource(R.string.delete_account), color = MaterialTheme.colorScheme.error)
         }
       } else {
         Text(
           text = if (BuildConfig.PLAY_STORE_BUILD) {
-            "Sign in to back up your EQ presets and restore them on any phone."
+            stringResource(R.string.sign_in_to_back_up_your)
           } else {
-            "Sign in to use the Cloud hub and back up your EQ presets."
+            stringResource(R.string.sign_in_to_use_the_cloud)
           },
           style = MaterialTheme.typography.bodyLarge,
           textAlign = TextAlign.Center,
@@ -250,13 +251,13 @@ fun AuthScreen(
               modifier = Modifier.size(20.dp),
             )
             Spacer(Modifier.size(10.dp))
-            Text("Continue with Google", fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.continue_with_google), fontWeight = FontWeight.SemiBold)
           }
         }
 
         if (!signInAvailable) {
           Text(
-            text = initError ?: "Sign-in is not set up in this build.",
+            text = initError ?: stringResource(R.string.sign_in_is_not_set_up),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.error,
             textAlign = TextAlign.Center,
@@ -266,7 +267,7 @@ fun AuthScreen(
 
         InfoRow(
           icon = { Icon(Icons.Rounded.Security, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
-          text = "Google checks your account; WaveDeck never sees or stores a password.",
+          text = stringResource(R.string.google_checks_your_account_wavedeck_never),
         )
       }
 
