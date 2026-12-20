@@ -781,7 +781,7 @@ private fun WaveDeckApp(
                   onToggleFavorite = { viewModel.toggleFavoriteTrack(it) },
                   onPlayAllAudio = { viewModel.playAllAudio() },
                   onShuffleAllAudio = { viewModel.shuffleAllAudio() },
-                  onPickAudio = { uris -> viewModel.addPickedMediaUris(uris, isVideo = false) },
+                  onAudioPermissionResult = { viewModel.onAudioPermissionUpdated() },
                   onLinkFolderUri = { uri -> viewModel.addLinkedFolderTree(uri) },
                   onRefreshDeviceMedia = { viewModel.refreshDeviceMedia(showBanner = true) },
                 )
