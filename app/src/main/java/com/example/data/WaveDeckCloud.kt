@@ -3,6 +3,7 @@ package com.example.data
 import android.app.Application
 import com.clerk.api.Clerk
 import com.clerk.api.network.serialization.ClerkResult
+import com.clerk.api.sso.OAuthProvider
 import com.clerk.api.user.User
 import com.clerk.api.user.delete
 import com.clerk.convex.createClerkConvexClient
@@ -47,6 +48,9 @@ object WaveDeckCloud {
 
   val isClerkConfigured: Boolean
     get() = isValidPublishableKey(BuildConfig.CLERK_PUBLISHABLE_KEY)
+
+  private val useGoogleOneTap: Boolean
+    get() = BuildConfig.CLERK_GOOGLE_ONE_TAP.trim().equals("true", ignoreCase = true)
 
   val isConvexConfigured: Boolean
     get() = isValidConvexUrl(BuildConfig.CONVEX_URL)
@@ -93,7 +97,13 @@ object WaveDeckCloud {
     if (!isClerkConfigured || _initError.value != null) {
       return Result.failure(IllegalStateException(_initError.value ?: "Sign-in is not set up."))
     }
-    return when (val result = Clerk.auth.signInWithGoogleOneTap()) {
+    // Native popup needs a Google Web client ID in Clerk; the browser flow works without one.
+    val result = if (useGoogleOneTap) {
+      Clerk.auth.signInWithGoogleOneTap()
+    } else {
+      Clerk.auth.signInWithOAuth(OAuthProvider.GOOGLE)
+    }
+    return when (result) {
       is ClerkResult.Success -> Result.success(Unit)
       is ClerkResult.Failure -> Result.failure(
         IllegalStateException(
