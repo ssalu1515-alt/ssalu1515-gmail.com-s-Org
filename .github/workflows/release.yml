@@ -79,6 +79,22 @@ jobs:
           echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload.jks"
           echo "KEYSTORE_PATH=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
 
+      # Sign-in (Clerk) and database (Convex) settings. Both are public client values, but kept
+      # out of git. Without them the release still builds and runs signed out.
+      - name: Write app config
+        if: steps.setup.outputs.ready == 'true'
+        env:
+          CLERK_PUBLISHABLE_KEY: ${{ secrets.CLERK_PUBLISHABLE_KEY }}
+          CONVEX_URL: ${{ secrets.CONVEX_URL }}
+        run: |
+          {
+            echo "CLERK_PUBLISHABLE_KEY=${CLERK_PUBLISHABLE_KEY:-not-configured}"
+            echo "CONVEX_URL=${CONVEX_URL:-not-configured}"
+          } > .env
+          if [ -z "$CLERK_PUBLISHABLE_KEY" ]; then
+            echo "::warning::CLERK_PUBLISHABLE_KEY secret is not set: this release will have sign-in turned off"
+          fi
+
       - name: Unit tests
         if: steps.setup.outputs.ready == 'true'
         run: ./gradlew :app:testDebugUnitTest --no-configuration-cache

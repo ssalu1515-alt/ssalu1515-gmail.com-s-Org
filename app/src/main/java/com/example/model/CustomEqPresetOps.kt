@@ -62,4 +62,19 @@ object CustomEqPresetOps {
       preset.loudnessGainMb != loudnessGainMb ||
       preset.speakerProfile != speakerProfile
   }
+
+  /**
+   * Restores a cloud backup into this phone's presets: every local preset is kept as is, and
+   * backed-up presets this phone doesn't have are added after them. A backed-up preset whose
+   * name clashes with a different local preset gets a numbered name instead of replacing it.
+   */
+  fun mergeBackup(local: List<CustomEqPreset>, cloud: List<CustomEqPreset>): List<CustomEqPreset> {
+    var merged = local
+    for (preset in cloud) {
+      if (merged.any { it.id == preset.id }) continue
+      val name = uniqueName(merged, preset.name)
+      merged = merged + preset.copy(name = name)
+    }
+    return merged
+  }
 }

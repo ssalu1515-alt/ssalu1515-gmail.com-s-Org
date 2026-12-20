@@ -6,14 +6,10 @@ import android.security.keystore.KeyProperties
 import android.util.Base64
 import java.net.URI
 import java.security.KeyStore
-import java.security.MessageDigest
-import java.security.SecureRandom
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
-import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.GCMParameterSpec
-import javax.crypto.spec.PBEKeySpec
 
 /**
  * Provides strict stream URL validation and Android Keystore AES-256-GCM encryption
@@ -85,63 +81,16 @@ object SecureCredentialStore {
     context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE).edit().clear().apply()
   }
 
-  private fun accountKey(email: String): String = "user_pwd_" + email.trim().lowercase()
-
-  /** Stores a salted one-way PBKDF2 hash of the password, never the password itself. */
-  fun registerAccountPassword(context: Context, email: String, password: String) {
-    saveSecret(context, accountKey(email), hashPassword(password))
+  /**
+   * Removes passwords left by the old phone-only login. Sign-in is now Google through Clerk,
+   * so WaveDeck keeps no passwords at all.
+   */
+  fun clearLegacyAccountPasswords(context: Context) {
+    val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+    val stale = prefs.all.keys.filter { it.startsWith("user_pwd_") }
+    if (stale.isEmpty()) return
+    prefs.edit().apply { stale.forEach { remove(it) } }.apply()
   }
-
-  fun verifyAccountPassword(context: Context, email: String, password: String): Boolean {
-    val stored = readSecret(context, accountKey(email))
-    if (stored.isEmpty()) return false
-    if (stored.startsWith(HASH_PREFIX)) return verifyHash(stored, password)
-    // Older installs kept the password itself: check it once, then upgrade to a hash.
-    val matches = MessageDigest.isEqual(
-      stored.toByteArray(Charsets.UTF_8),
-      password.toByteArray(Charsets.UTF_8),
-    )
-    if (matches) registerAccountPassword(context, email, password)
-    return matches
-  }
-
-  internal fun hashPassword(password: String): String {
-    val salt = ByteArray(16).also { SecureRandom().nextBytes(it) }
-    val hash = pbkdf2(password, salt, PBKDF2_ITERATIONS)
-    return HASH_PREFIX + PBKDF2_ITERATIONS + "$" +
-      Base64.encodeToString(salt, Base64.NO_WRAP) + "$" +
-      Base64.encodeToString(hash, Base64.NO_WRAP)
-  }
-
-  internal fun verifyHash(stored: String, password: String): Boolean {
-    val parts = stored.removePrefix(HASH_PREFIX).split("$")
-    if (parts.size != 3) return false
-    return try {
-      val iterations = parts[0].toInt()
-      val salt = Base64.decode(parts[1], Base64.NO_WRAP)
-      val expected = Base64.decode(parts[2], Base64.NO_WRAP)
-      MessageDigest.isEqual(expected, pbkdf2(password, salt, iterations))
-    } catch (_: Throwable) {
-      false
-    }
-  }
-
-  private fun pbkdf2(password: String, salt: ByteArray, iterations: Int): ByteArray {
-    val spec = PBEKeySpec(password.toCharArray(), salt, iterations, 256)
-    return try {
-      SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).encoded
-    } finally {
-      spec.clearPassword()
-    }
-  }
-
-  private const val HASH_PREFIX = "pbkdf2$"
-  private const val PBKDF2_ITERATIONS = 120_000
-
-  fun accountPasswordExists(context: Context, email: String): Boolean {
-    return readSecret(context, accountKey(email)).isNotEmpty()
-  }
-
 
   private fun getOrCreateKey(): SecretKey {
     val keyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }

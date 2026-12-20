@@ -663,6 +663,12 @@ class WaveDeckPreferencesRepository(private val context: Context) {
     }
   }
 
+  /** The preset list in the same JSON format the app stores, for the cloud backup. */
+  fun encodeCustomEqPresetsJson(presets: List<CustomEqPreset>): String = serializeCustomEqPresets(presets)
+
+  /** Parses a cloud backup; malformed entries are skipped, never trusted. */
+  fun decodeCustomEqPresetsJson(raw: String?): List<CustomEqPreset> = parseCustomEqPresets(raw)
+
   private fun serializeCustomEqPresets(presets: List<CustomEqPreset>): String {
     val arr = JSONArray()
     presets.forEach { p ->

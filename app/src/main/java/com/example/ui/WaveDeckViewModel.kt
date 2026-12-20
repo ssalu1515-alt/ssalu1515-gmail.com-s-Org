@@ -22,7 +22,9 @@ import com.example.data.PersistedSettings
 import com.example.data.PersonalBroadcastRepository
 import com.example.data.RadioBrowserRepository
 import com.example.data.RadioDirectoryResult
+import com.example.data.CloudUser
 import com.example.data.SecureCredentialStore
+import com.example.data.WaveDeckCloud
 import com.example.data.TunerAudioSource
 import com.example.data.UpdateCheckResult
 import com.example.data.WaveDeckPreferencesRepository
@@ -57,7 +59,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -199,6 +204,10 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
   /** Newer release found by the automatic launch check; drives the "Update available" popup. */
   val updatePrompt: StateFlow<UpdateCheckResult.UpdateAvailable?> = updatePromptFlow
   private val bannerMessageFlow = MutableStateFlow<String?>(null)
+
+  /** True once this session's cloud presets have been merged in; uploads wait for it. */
+  @Volatile
+  private var cloudSyncReady = false
 
   private val radioDirectoryResultFlow = MutableStateFlow<RadioDirectoryResult>(RadioDirectoryResult.Loading)
   private val radioCategoryFlow = MutableStateFlow(RadioCategory.TRENDING)
@@ -587,6 +596,7 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
 
   init {
     autoCheckForUpdateOnLaunch()
+    observeCloudAccount()
     tracksFlow.value = builtInTracks
     val firstAudio = builtInTracks.first { !it.isVideo }
     val firstVideo = builtInTracks.first { it.isVideo }
@@ -2449,6 +2459,8 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
 
   fun clearAllUserData() {
     viewModelScope.launch {
+      // Clearing this phone must not wipe the account's cloud backup.
+      cloudSyncReady = false
       prefsRepo.clearAllUserData()
       personalApiKeyFlow.value = ""
       bannerMessageFlow.value = "Cleared saved stations, presets, and encrypted broadcast keys."
@@ -2600,184 +2612,108 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
     }
   }
 
-  fun signUp(
-    name: String,
-    email: String,
-    password: String,
-    onResult: (Boolean, String) -> Unit,
-  ) {
-    val cleanName = name.trim()
-    val cleanEmail = email.trim().lowercase()
-    val cleanPassword = password.trim()
-
-    if (cleanName.length < 2) {
-      onResult(false, "Full name must be at least 2 characters")
-      return
-    }
-    if (!cleanEmail.contains("@") || !cleanEmail.contains(".") || cleanEmail.length < 5) {
-      onResult(false, "Please enter a valid email address")
-      return
-    }
-    if (cleanPassword.length < 4) {
-      onResult(false, "Password must be at least 4 characters")
-      return
-    }
-
+  /**
+   * Real sign-in: Google's account picker, verified by Google and Clerk. The account shown in
+   * the app is updated by [observeCloudAccount] when Clerk reports the new session.
+   */
+  fun signInWithGoogle(onResult: (Boolean, String) -> Unit) {
     viewModelScope.launch {
-      // Signing up again must not silently replace an existing account's password.
-      val alreadyExists = withContext(Dispatchers.Default) {
-        SecureCredentialStore.accountPasswordExists(appContext, cleanEmail)
-      }
-      if (alreadyExists) {
-        onResult(false, "An account with this email already exists. Please Sign In.")
-        return@launch
-      }
-      withContext(Dispatchers.Default) {
-        SecureCredentialStore.registerAccountPassword(appContext, cleanEmail, cleanPassword)
-      }
-      val account = UserAccount(
-        email = cleanEmail,
-        displayName = cleanName,
-        isAuthenticated = true,
-        signedInAtMs = System.currentTimeMillis(),
-        authProvider = "email",
-      )
-      prefsRepo.saveUserAccount(account)
-      bannerMessageFlow.value = "Welcome to WaveDeck, $cleanName!"
-      onResult(true, "Account created successfully!")
-    }
-  }
-
-  fun signIn(
-    email: String,
-    password: String,
-    onResult: (Boolean, String) -> Unit,
-  ) {
-    val cleanEmail = email.trim().lowercase()
-    val cleanPassword = password.trim()
-
-    if (cleanEmail.isBlank() || !cleanEmail.contains("@")) {
-      onResult(false, "Please enter a valid email address")
-      return
-    }
-    if (cleanPassword.isEmpty()) {
-      onResult(false, "Please enter your password")
-      return
-    }
-
-    viewModelScope.launch {
-      val exists = SecureCredentialStore.accountPasswordExists(appContext, cleanEmail)
-      if (!exists) {
-        onResult(false, "No account found with this email. Please Sign Up first.")
-        return@launch
-      }
-
-      // PBKDF2 is deliberately slow: keep it off the main thread.
-      val verified = withContext(Dispatchers.Default) {
-        SecureCredentialStore.verifyAccountPassword(appContext, cleanEmail, cleanPassword)
-      }
-      if (!verified) {
-        onResult(false, "Incorrect password. Please try again.")
-        return@launch
-      }
-
-      val current = uiState.value.settings.userAccount
-      val displayName = if (current.email.equals(cleanEmail, ignoreCase = true) && current.displayName.isNotBlank()) {
-        current.displayName
-      } else {
-        cleanEmail.substringBefore("@").replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.ROOT) else it.toString() }
-      }
-
-      val account = UserAccount(
-        email = cleanEmail,
-        displayName = displayName,
-        isAuthenticated = true,
-        signedInAtMs = System.currentTimeMillis(),
-        authProvider = "email",
-      )
-      prefsRepo.saveUserAccount(account)
-      bannerMessageFlow.value = "Signed in as $displayName"
-      onResult(true, "Signed in successfully!")
-    }
-  }
-
-  fun signInWithGoogle(
-    name: String,
-    email: String,
-    onResult: (Boolean, String) -> Unit,
-  ) {
-    val cleanEmail = email.trim().lowercase()
-    if (!cleanEmail.contains("@") || !cleanEmail.contains(".")) {
-      onResult(false, "Please enter a valid Google / Gmail address")
-      return
-    }
-
-    val cleanName = if (name.isNotBlank()) {
-      name.trim()
-    } else {
-      cleanEmail.substringBefore("@").replace(".", " ")
-        .split(" ")
-        .joinToString(" ") { it.replaceFirstChar { c -> if (c.isLowerCase()) c.titlecase(Locale.ROOT) else c.toString() } }
-    }
-
-    viewModelScope.launch {
-      val account = UserAccount(
-        email = cleanEmail,
-        displayName = cleanName,
-        isAuthenticated = true,
-        signedInAtMs = System.currentTimeMillis(),
-        authProvider = "google",
-      )
-      prefsRepo.saveUserAccount(account)
-      bannerMessageFlow.value = "Signed in with Google as $cleanName"
-      onResult(true, "Successfully authenticated with Google account!")
-    }
-  }
-
-  fun signInWithApple(
-    name: String,
-    email: String,
-    onResult: (Boolean, String) -> Unit,
-  ) {
-    val cleanEmail = email.trim().lowercase()
-    if (!cleanEmail.contains("@") || !cleanEmail.contains(".")) {
-      onResult(false, "Please enter a valid Apple ID email")
-      return
-    }
-
-    val cleanName = if (name.isNotBlank()) {
-      name.trim()
-    } else {
-      cleanEmail.substringBefore("@").replace(".", " ")
-        .split(" ")
-        .joinToString(" ") { it.replaceFirstChar { c -> if (c.isLowerCase()) c.titlecase(Locale.ROOT) else c.toString() } }
-    }
-
-    viewModelScope.launch {
-      val account = UserAccount(
-        email = cleanEmail,
-        displayName = cleanName,
-        isAuthenticated = true,
-        signedInAtMs = System.currentTimeMillis(),
-        authProvider = "apple",
-      )
-      prefsRepo.saveUserAccount(account)
-      bannerMessageFlow.value = "Signed in with Apple as $cleanName"
-      onResult(true, "Successfully authenticated with Apple ID!")
+      WaveDeckCloud.signInWithGoogle()
+        .onSuccess { onResult(true, "Signed in with Google") }
+        .onFailure { onResult(false, it.message ?: "Google sign-in failed") }
     }
   }
 
   fun signOut() {
     viewModelScope.launch {
-      val account = UserAccount(
-        email = "",
-        displayName = "",
-        isAuthenticated = false,
-        signedInAtMs = 0L,
-        authProvider = "email",
-      )
-      prefsRepo.saveUserAccount(account)
-      bannerMessageFlow.value = "Signed out of WaveDeck"
+      cloudSyncReady = false
+      WaveDeckCloud.signOut()
+        .onSuccess { bannerMessageFlow.value = "Signed out of WaveDeck" }
+        .onFailure { bannerMessageFlow.value = it.message ?: "Sign-out failed" }
+    }
+  }
+
+  /**
+   * Mirrors the Clerk session into the app's account state (which gates the Cloud hub), and on
+   * each new sign-in stores the profile in Convex and restores the EQ preset backup.
+   * Accounts from the old phone-only login, or the former simulated Google/Apple buttons, are
+   * signed out because they were never verified.
+   */
+  private fun observeCloudAccount() {
+    viewModelScope.launch(Dispatchers.IO) {
+      SecureCredentialStore.clearLegacyAccountPasswords(appContext)
+    }
+    if (!WaveDeckCloud.isClerkConfigured || WaveDeckCloud.initError.value != null) {
+      viewModelScope.launch { signOutLocalAccountIfNeeded() }
+      return
+    }
+    viewModelScope.launch {
+      WaveDeckCloud.isReady.first { it }
+      var lastUserId: String? = null
+      WaveDeckCloud.userFlow.collect { user ->
+        if (user == null) {
+          cloudSyncReady = false
+          lastUserId = null
+          signOutLocalAccountIfNeeded()
+          return@collect
+        }
+        val cloudUser = WaveDeckCloud.toCloudUser(user)
+        val current = prefsRepo.settingsFlow.first().userAccount
+        if (!current.isAuthenticated || current.email != cloudUser.email ||
+          current.displayName != cloudUser.name || current.authProvider != "google"
+        ) {
+          prefsRepo.saveUserAccount(
+            UserAccount(
+              email = cloudUser.email,
+              displayName = cloudUser.name,
+              isAuthenticated = true,
+              signedInAtMs = System.currentTimeMillis(),
+              authProvider = "google",
+            ),
+          )
+        }
+        if (cloudUser.id != lastUserId) {
+          lastUserId = cloudUser.id
+          cloudSyncReady = false
+          launch { syncCloudOnSignIn(cloudUser) }
+        }
+      }
+    }
+    viewModelScope.launch {
+      prefsRepo.settingsFlow
+        .map { it.customEqPresets }
+        .distinctUntilChanged()
+        .collectLatest { presets ->
+          if (!cloudSyncReady) return@collectLatest
+          delay(1_500L) // batch quick edits into one upload
+          runCatching { WaveDeckCloud.saveEqPresetsJson(prefsRepo.encodeCustomEqPresetsJson(presets)) }
+        }
+    }
+  }
+
+  private suspend fun signOutLocalAccountIfNeeded() {
+    val current = prefsRepo.settingsFlow.first().userAccount
+    if (current.isAuthenticated) {
+      prefsRepo.saveUserAccount(UserAccount())
+    }
+  }
+
+  private suspend fun syncCloudOnSignIn(user: CloudUser) {
+    if (!WaveDeckCloud.isConvexConfigured) return
+    try {
+      WaveDeckCloud.storeProfile(user)
+      val cloud = prefsRepo.decodeCustomEqPresetsJson(WaveDeckCloud.fetchEqPresetsJson())
+      val local = prefsRepo.settingsFlow.first().customEqPresets
+      val merged = CustomEqPresetOps.mergeBackup(local, cloud)
+      if (merged != local) prefsRepo.saveCustomEqPresets(merged)
+      WaveDeckCloud.saveEqPresetsJson(prefsRepo.encodeCustomEqPresetsJson(merged))
+      cloudSyncReady = true
+      val restored = merged.size - local.size
+      if (restored > 0) {
+        bannerMessageFlow.value = "Restored $restored EQ preset${if (restored == 1) "" else "s"} from your account"
+      }
+    } catch (t: Throwable) {
+      bannerMessageFlow.value = "Couldn't reach WaveDeck cloud: ${t.message ?: "network error"}"
     }
   }
 

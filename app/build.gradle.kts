@@ -14,7 +14,7 @@ android {
 
   defaultConfig {
     applicationId = "com.aistudio.wavedeck.fmxrqt"
-    minSdk = 24
+    minSdk = 26
     targetSdk = 36
     // The GitHub "Release" workflow sets these on every push so each build is a newer version.
     // Local builds fall back to 1 / "1.0".
@@ -126,6 +126,13 @@ dependencies {
   // implementation(libs.googleid)
   // implementation(libs.firebase.appcheck.recaptcha)
   // implementation(libs.firebase.appcheck.debug)
+  // Sign-in (Clerk, native Google) and database (Convex, authenticated by the Clerk session).
+  implementation(libs.clerk.android.api)
+  implementation(libs.clerk.convex.kotlin)
+  implementation(libs.convex.android) {
+    artifact { type = "aar" }
+    isTransitive = true
+  }
   implementation(libs.kotlinx.coroutines.android)
   implementation(libs.kotlinx.coroutines.core)
   // implementation(libs.logging.interceptor)

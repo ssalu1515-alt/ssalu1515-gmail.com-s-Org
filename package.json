@@ -1,0 +1,12 @@
+{
+  "name": "wavedeck-backend",
+  "private": true,
+  "description": "WaveDeck Convex backend: user profiles and EQ preset backup, authenticated with Clerk.",
+  "scripts": {
+    "dev": "convex dev",
+    "deploy": "convex deploy"
+  },
+  "dependencies": {
+    "convex": "^1.52.0"
+  }
+}

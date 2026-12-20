@@ -896,18 +896,7 @@ private fun WaveDeckApp(
               composable(ROUTE_AUTH) {
                 AuthScreen(
                   state = state,
-                  onSignUp = { name, email, password, onResult ->
-                    viewModel.signUp(name, email, password, onResult)
-                  },
-                  onSignIn = { email, password, onResult ->
-                    viewModel.signIn(email, password, onResult)
-                  },
-                  onSignInWithGoogle = { name, email, onResult ->
-                    viewModel.signInWithGoogle(name, email, onResult)
-                  },
-                  onSignInWithApple = { name, email, onResult ->
-                    viewModel.signInWithApple(name, email, onResult)
-                  },
+                  onSignInWithGoogle = { onResult -> viewModel.signInWithGoogle(onResult) },
                   onSignOut = {
                     viewModel.signOut()
                   },
