@@ -463,7 +463,7 @@ fun VideoDeckScreen(
                       modifier = Modifier.size(16.dp),
                     )
                   },
-                  label = { Text("-10s") },
+                  label = { Text("\u2066-10s\u2069") },
                   modifier = Modifier.testTag("video_replay_10_chip"),
                 )
               }
@@ -478,7 +478,7 @@ fun VideoDeckScreen(
                       modifier = Modifier.size(16.dp),
                     )
                   },
-                  label = { Text("+10s") },
+                  label = { Text("\u2066+10s\u2069") },
                   modifier = Modifier.testTag("video_forward_10_chip"),
                 )
               }

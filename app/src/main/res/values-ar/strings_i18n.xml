@@ -15,7 +15,7 @@
     <string name="add_active_track_to_favorites">إضافة المقطع الحالي إلى المفضلة</string>
     <string name="add_app">إضافة تطبيق</string>
     <string name="add_audio_stream_url">إضافة رابط بث صوتي</string>
-    <string name="add_cloud_app">إضافة تطبيق سحابي</string>
+    <string name="add_cloud_app">إضافة تطبيق</string>
     <string name="add_cloud_audio_video_app">إضافة تطبيق صوت / فيديو سحابي</string>
     <string name="add_favorite">إضافة إلى المفضلة</string>
     <string name="add_to_favorites">إضافة إلى المفضلة</string>
@@ -115,7 +115,7 @@
     <string name="cloud_background_playback_disabled">تم إيقاف التشغيل السحابي في الخلفية.</string>
     <string name="cloud_cat_soundcloud">مبدعون ومقاطع DJ</string>
     <string name="cloud_cat_web_player">مشغّل ويب للجوال</string>
-    <string name="cloud_cat_youtube">مشغّل فيديو وموسيقى</string>
+    <string name="cloud_cat_youtube">فيديو وموسيقى</string>
     <string name="cloud_desc_apple_music">استمع إلى الألبومات وقوائم التشغيل والمقاطع المجسّمة والمحطات مباشرة داخل WaveDeck مع تسجيل الدخول بحساب Apple ID.</string>
     <string name="cloud_desc_custom">تطبيق سحابي مخصص (%1$s) بعرض الجوال وتشغيل الصوت والفيديو في الخلفية.</string>
     <string name="cloud_desc_soundcloud">اكتشف مقاطع DJ والإيقاعات الإلكترونية وأعمال الفنانين المستقلين داخل التطبيق.</string>
@@ -378,7 +378,7 @@
     <string name="phones_cannot_broadcast_rf_radio_waves">لا تستطيع الهواتف بث موجات الراديو برمجيًا. يُوجَّه الصوت إلى %1$s. اضغط للتفاصيل.</string>
     <string name="pick_a_built_in_song_below">اختر أغنية مدمجة أدناه</string>
     <string name="pick_a_built_in_video_below">اختر فيديو مدمجًا أدناه</string>
-    <string name="pick_videos">اختيار فيديوهات</string>
+    <string name="pick_videos">اختيار</string>
     <string name="picture_in_picture">صورة داخل صورة</string>
     <string name="platform_note_this_project_is_built">ملاحظة: هذا التطبيق مبني أصلًا لنظام Android ‏(Kotlin وJetpack Compose). بث FM إلى السيارة دون بلوتوث أو كابلات يحتاج إلى مُرسِل FM خارجي متصل بخرج الصوت.</string>
     <string name="play">تشغيل</string>
@@ -590,7 +590,7 @@
     <string name="type">%1$s (النوع %2$s)</string>
     <string name="ui_car_connect">ربط السيارة</string>
     <string name="ui_driving_mode">وضع القيادة</string>
-    <string name="ui_exit_driving_mode">إنهاء وضع القيادة</string>
+    <string name="ui_exit_driving_mode">إنهاء</string>
     <string name="ui_hardware_report">تقرير العتاد</string>
     <string name="ui_low_bandwidth_mode">وضع توفير البيانات (&lt;=⁦96 kbps⁩)</string>
     <string name="ui_nav_audio">الصوت</string>

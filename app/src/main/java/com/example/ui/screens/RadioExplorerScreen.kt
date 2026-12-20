@@ -198,7 +198,7 @@ fun RadioExplorerScreen(
                   modifier = Modifier.size(13.dp),
                 )
                 Text(
-                  text = if (state.settings.lowLatencyMode) "250 ms" else stringResource(R.string.std),
+                  text = if (state.settings.lowLatencyMode) "\u2066250 ms\u2069" else stringResource(R.string.std),
                   style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                   color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
