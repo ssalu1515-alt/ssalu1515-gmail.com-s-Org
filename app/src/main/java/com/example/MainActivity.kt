@@ -236,6 +236,8 @@ class MainActivity : ComponentActivity() {
     super.onCreate(savedInstanceState)
     enableEdgeToEdge()
     enableHighRefreshRate()
+    // One App Open ad per launch (skipped on the first launch and on recreation).
+    com.example.ads.LaunchAd.onActivityCreated(this, isFreshStart = savedInstanceState == null)
     if (intent?.getBooleanExtra(CloudMediaForegroundService.EXTRA_OPEN_CLOUD_HUB, false) == true) {
       openCloudHubTriggerFlow.value += 1
     }

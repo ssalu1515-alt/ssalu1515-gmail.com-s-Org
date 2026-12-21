@@ -24,6 +24,22 @@ App integrity) to the Google Cloud Android OAuth client and to Clerk, or Google 
 for Play installs. The upload key's SHA-1 is
 `0D:76:4A:D4:7F:F7:DA:D3:52:7F:90:CA:1A:84:A7:31:A9:73:EE:5B`.
 
+## Ads (AdMob)
+
+WaveDeck shows one AdMob **App Open** ad per launch (not on the first launch, not on rotation or
+language change). Code: `app/src/main/java/com/example/ads/LaunchAd.kt`.
+
+1. admob.google.com → Apps → Add app → Android → "not published yet" → name WaveDeck.
+   Copy the **App ID** (`ca-app-pub-…~…`).
+2. Ad units → Add ad unit → **App open** → name "Launch". Copy the **ad unit ID** (`ca-app-pub-…/…`).
+3. Add both as GitHub secrets `ADMOB_APP_ID` and `ADMOB_APP_OPEN_ID`; the next release uses them.
+   Without them the app uses Google's test IDs (shows "Test Ad", earns nothing).
+4. AdMob → Privacy & messaging → create a **European regulations (GDPR)** message for WaveDeck.
+5. After the app is live on Play, link it in AdMob (App settings → Add app store details) and
+   add `app-ads.txt` to the developer website listed in Play Console.
+6. Never tap live ads on your own phone: AdMob bans accounts for self-clicks. Add your phone as a
+   test device in AdMob (Settings → Test devices).
+
 ## What's already done in the app
 
 - [x] No self-updating in the Play build
@@ -49,7 +65,11 @@ for Play installs. The upload key's SHA-1 is
 6. **`READ_MEDIA_AUDIO` declaration**: WaveDeck keeps this permission to list the phone's music.
    Play Console will ask why; answer that WaveDeck is a music player that plays the user's local
    audio files.
-7. **Content rating questionnaire**, target audience (not children), ads declaration (no ads).
+7. **Content rating questionnaire**, target audience (18+ or 13+, not children), ads declaration:
+   **Yes, the app contains ads**. Advertising ID declaration: **Yes, for advertising**.
+   In the Data safety form also declare, collected by the AdMob SDK and shared with Google for
+   advertising: Device or other IDs (advertising ID), Approximate location, App interactions,
+   Diagnostics.
 8. **Store listing**: icon 512×512, feature graphic 1024×500, at least 2 phone screenshots, short
    description (≤80 chars), full description (≤4000 chars).
 9. **Payments profile**, if WaveDeck will sell a Pro upgrade (Google Play Billing).

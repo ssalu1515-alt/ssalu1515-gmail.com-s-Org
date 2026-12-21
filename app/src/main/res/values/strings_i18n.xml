@@ -12,6 +12,7 @@
     <string name="active_cap_rattle_guard">Active cap %1$s%% (%2$s rattle guard)</string>
     <string name="active_preset">Active Preset: %1$s</string>
     <string name="active_route">Active Route: %1$s</string>
+    <string name="ad_privacy_choices">Ad privacy choices</string>
     <string name="add_active_track_to_favorites">Add active track to favorites</string>
     <string name="add_app">Add App</string>
     <string name="add_audio_stream_url">Add Audio Stream URL</string>

@@ -49,7 +49,7 @@ WaveDeck turns your phone into a car audio deck. Play live radio from around the
 • Live microphone check before you go on air
 
 🔒 PRIVACY FIRST
-• No ads and no tracking
+• Just one short ad when you open the app, never while you listen or drive
 • Settings and presets stay on your phone unless you choose to sign in
 • Broadcast keys are encrypted with Android Keystore
 

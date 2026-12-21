@@ -1,6 +1,6 @@
 # WaveDeck Privacy Policy
 
-_Developer: SA Brothers · Last updated: 20 December 2026_
+_Developer: SA Brothers · Last updated: 21 December 2026_
 
 > DRAFT: replace `CONTACT_EMAIL` with a real support email before publishing.
 
@@ -25,12 +25,23 @@ Signing in is optional. When you choose **Continue with Google**:
 This data is used only to run your account and the EQ preset backup. It is not sold, not shared
 for advertising, and is encrypted in transit (HTTPS).
 
+## Advertising
+
+WaveDeck shows one full-screen ad when you open the app (never during playback). Ads are provided
+by **Google AdMob**. To show and measure ads, Google may collect your device's advertising ID, IP
+address, approximate location derived from it, and ad interaction data, as described in
+[Google's partner policy](https://policies.google.com/technologies/partner-sites). In the EEA and
+UK WaveDeck asks for your consent first, and you can change your choice any time in
+Settings → **Ad privacy choices**. You can reset or delete your advertising ID in your phone's
+Android settings (Privacy → Ads). Your sign-in data and EQ presets are never shared with ad
+providers.
+
 ## Other data
 
 - **Internet radio**: station searches go to the public Radio Browser directory; streams are played
   directly from each station's server.
 - **Microphone**: used only during Live Mic Check, on your phone. Audio is not recorded or uploaded.
-- WaveDeck has no ads and no analytics trackers.
+- WaveDeck has no analytics trackers of its own.
 
 ## Deleting your account
 

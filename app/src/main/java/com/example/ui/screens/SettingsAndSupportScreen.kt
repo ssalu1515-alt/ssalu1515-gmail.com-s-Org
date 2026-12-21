@@ -418,6 +418,21 @@ fun SettingsAndSupportScreen(
             Spacer(modifier = Modifier.width(8.dp))
             Text(stringResource(R.string.delete_saved_preferences_keys))
           }
+          val adContext = LocalContext.current
+          val adActivity = adContext as? android.app.Activity
+          if (adActivity != null && remember { com.example.ads.LaunchAd.privacyOptionsRequired(adContext) }) {
+            OutlinedButton(
+              onClick = { com.example.ads.LaunchAd.showPrivacyOptions(adActivity) },
+              modifier = Modifier
+                .fillMaxWidth()
+                .height(48.dp)
+                .testTag("ad_privacy_choices_button"),
+            ) {
+              Icon(imageVector = Icons.Rounded.PrivacyTip, contentDescription = null, modifier = Modifier.size(18.dp))
+              Spacer(modifier = Modifier.width(8.dp))
+              Text(stringResource(R.string.ad_privacy_choices))
+            }
+          }
         }
       }
     }

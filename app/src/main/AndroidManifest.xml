@@ -29,6 +29,10 @@
         android:localeConfig="@xml/locales_config"
         android:theme="@style/Theme.WaveDeck"
         android:usesCleartextTraffic="true">
+        <!-- AdMob app ID (from the build, see app/build.gradle.kts). -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="${admobAppId}" />
         <activity
             android:name=".MainActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|uiMode"

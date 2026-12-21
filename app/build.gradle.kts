@@ -32,6 +32,16 @@ android {
     }
     buildConfigField("boolean", "PLAY_STORE_BUILD", (distribution == "play").toString())
 
+    // AdMob: one App Open ad when the app is opened (see ads/LaunchAd.kt). Real IDs come from the
+    // ADMOB_APP_ID and ADMOB_APP_OPEN_ID environment variables (GitHub secrets in CI); without them
+    // Google's sample IDs are used, which show "Test Ad" and earn nothing.
+    val admobAppId = System.getenv("ADMOB_APP_ID")?.trim()?.takeIf { it.isNotEmpty() }
+      ?: "ca-app-pub-3940256099942544~3347511713"
+    val admobAppOpenId = System.getenv("ADMOB_APP_OPEN_ID")?.trim()?.takeIf { it.isNotEmpty() }
+      ?: "ca-app-pub-3940256099942544/9257395921"
+    manifestPlaceholders["admobAppId"] = admobAppId
+    buildConfigField("String", "ADMOB_APP_OPEN_ID", "\"$admobAppOpenId\"")
+
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
 
@@ -63,6 +73,8 @@ android {
       signingConfig = signingConfigs.getByName("release")
     }
     debug {
+      // Debug builds always use Google's test ad, so a developer never taps a live ad.
+      buildConfigField("String", "ADMOB_APP_OPEN_ID", "\"ca-app-pub-3940256099942544/9257395921\"")
       // Do not remove or modify this signingConfig assignment. It is necessary for Android apps in
       // AI Studio.
       signingConfig = signingConfigs.getByName("debugConfig")
@@ -144,6 +156,8 @@ dependencies {
     artifact { type = "aar" }
     isTransitive = true
   }
+  implementation(libs.play.services.ads)
+  implementation(libs.ump)
   implementation(libs.kotlinx.coroutines.android)
   implementation(libs.kotlinx.coroutines.core)
   // implementation(libs.logging.interceptor)

@@ -12,6 +12,7 @@
     <string name="active_cap_rattle_guard">الحد النشط %1$s%% (حماية %2$s من الاهتزاز)</string>
     <string name="active_preset">الإعداد النشط: %1$s</string>
     <string name="active_route">المسار النشط: %1$s</string>
+    <string name="ad_privacy_choices">خيارات خصوصية الإعلانات</string>
     <string name="add_active_track_to_favorites">إضافة المقطع الحالي إلى المفضلة</string>
     <string name="add_app">إضافة تطبيق</string>
     <string name="add_audio_stream_url">إضافة رابط بث صوتي</string>

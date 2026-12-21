@@ -8,6 +8,11 @@
 #   WAVEDECK_KEY_PASSWORD     key password (alias "upload")
 #   RELEASES_REPO_TOKEN       fine-grained token with Contents: Read and write on
 #                             ssalu1515-alt/wavedeck-releases only
+# Optional:
+#   ADMOB_APP_ID, ADMOB_APP_OPEN_ID   real AdMob IDs (without them the app shows Google's test ad)
+#
+# Each run also builds the Google Play bundle (.aab) and keeps it as the "play-bundle" artifact
+# of the run (Actions -> run -> Artifacts) for uploading to Play Console.
 name: Release
 
 on:
@@ -104,7 +109,28 @@ jobs:
         env:
           STORE_PASSWORD: ${{ secrets.WAVEDECK_STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.WAVEDECK_KEY_PASSWORD }}
+          ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
+          ADMOB_APP_OPEN_ID: ${{ secrets.ADMOB_APP_OPEN_ID }}
         run: ./gradlew :app:assembleRelease --no-configuration-cache
+
+      - name: Build signed Google Play bundle
+        if: steps.setup.outputs.ready == 'true'
+        env:
+          STORE_PASSWORD: ${{ secrets.WAVEDECK_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.WAVEDECK_KEY_PASSWORD }}
+          ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
+          ADMOB_APP_OPEN_ID: ${{ secrets.ADMOB_APP_OPEN_ID }}
+        run: |
+          ./gradlew :app:bundleRelease --no-configuration-cache
+          cp app/build/outputs/bundle/release/app-release.aab "WaveDeck-${WAVEDECK_VERSION_NAME}-play.aab"
+
+      - name: Keep the Play bundle
+        if: steps.setup.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: play-bundle
+          path: WaveDeck-*-play.aab
+          retention-days: 30
 
       - name: Prepare release files
         if: steps.setup.outputs.ready == 'true'
