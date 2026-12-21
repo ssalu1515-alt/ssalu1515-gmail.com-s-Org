@@ -53,10 +53,10 @@ language change). Code: `app/src/main/java/com/example/ads/LaunchAd.kt`.
 1. **Developer account**: play.google.com/console, $25 one-time, identity verification.
 2. **Closed test**: new personal accounts need at least 12 testers opted in for 14 days in a row
    before production access.
-3. **Privacy policy URL**: host `docs/privacy-policy.md` publicly (e.g. GitHub Pages on the public
-   releases repo) and fill in the contact email.
-4. **Account deletion URL**: Play also requires a web link where users can request deletion
-   (the "Deleting your account" section of the privacy policy page can serve as that link).
+3. **Privacy policy URL** (done): https://ssalu1515-alt.github.io/wavedeck-releases/privacy-policy/
+4. **Account deletion URL** (done):
+   https://ssalu1515-alt.github.io/wavedeck-releases/privacy-policy/#delete-account
+   Set a developer contact email in Play Console: the page points users to it.
 5. **Data safety form**: declare:
    - Personal info: name, email address (account management; collected when signing in with Google)
    - App activity / other user content: EQ presets (app functionality, backed up to the account)

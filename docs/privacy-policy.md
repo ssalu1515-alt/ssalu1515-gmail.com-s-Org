@@ -2,7 +2,8 @@
 
 _Developer: SA Brothers · Last updated: 21 December 2026_
 
-> DRAFT: replace `CONTACT_EMAIL` with a real support email before publishing.
+> Published at https://ssalu1515-alt.github.io/wavedeck-releases/privacy-policy/
+> (source: `privacy-policy/index.html` in the wavedeck-releases repo; keep the two in step).
 
 WaveDeck is a car audio, radio and media player app. This policy explains what data WaveDeck
 handles and why.
@@ -47,7 +48,7 @@ providers.
 
 - **In the app**: Account → **Delete account**. This permanently deletes your WaveDeck account and
   the EQ backup stored with it.
-- **Without the app**: email `CONTACT_EMAIL` from your account's email address with the subject
+- **Without the app**: email the developer address shown on WaveDeck's Google Play page, from your account's email address, with the subject
   "Delete my WaveDeck account". We delete the account and all its data within 30 days.
 
 Presets and settings stored only on your phone are removed when you uninstall the app or use
@@ -59,4 +60,4 @@ WaveDeck is not directed at children under 13.
 
 ## Contact
 
-SA Brothers · `CONTACT_EMAIL`
+SA Brothers · use the developer email address shown on WaveDeck's Google Play page.
