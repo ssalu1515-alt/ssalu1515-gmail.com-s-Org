@@ -11,8 +11,8 @@
 # Optional:
 #   ADMOB_APP_ID, ADMOB_APP_OPEN_ID   real AdMob IDs (without them the app shows Google's test ad)
 #
-# Each run also builds the Google Play bundle (.aab) and keeps it as the "play-bundle" artifact
-# of the run (Actions -> run -> Artifacts) for uploading to Play Console.
+# Each run also builds the Google Play bundle (.aab) and attaches it to the release, for uploading
+# to Play Console. (Installed apps only download the .apk named in update.json.)
 name: Release
 
 on:
@@ -124,14 +124,6 @@ jobs:
           ./gradlew :app:bundleRelease --no-configuration-cache
           cp app/build/outputs/bundle/release/app-release.aab "WaveDeck-${WAVEDECK_VERSION_NAME}-play.aab"
 
-      - name: Keep the Play bundle
-        if: steps.setup.outputs.ready == 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: play-bundle
-          path: WaveDeck-*-play.aab
-          retention-days: 30
-
       - name: Prepare release files
         if: steps.setup.outputs.ready == 'true'
         env:
@@ -140,6 +132,7 @@ jobs:
           mkdir -p dist
           APK="WaveDeck-${WAVEDECK_VERSION_NAME}.apk"
           cp app/build/outputs/apk/release/app-release.apk "dist/$APK"
+          cp "WaveDeck-${WAVEDECK_VERSION_NAME}-play.aab" dist/
           NOTES=$(printf '%s' "${COMMIT_MESSAGE:-Bug fixes and improvements.}" | grep -v '^Co-Authored-By:' | sed '/^[[:space:]]*$/d' | head -c 1500)
           jq -n \
             --argjson code "$WAVEDECK_VERSION_CODE" \
@@ -164,3 +157,4 @@ jobs:
           files: |
             dist/WaveDeck-${{ env.WAVEDECK_VERSION_NAME }}.apk
             dist/update.json
+            dist/WaveDeck-${{ env.WAVEDECK_VERSION_NAME }}-play.aab
