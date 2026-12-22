@@ -1,0 +1,211 @@
+1
+00:00:00,600 --> 00:00:02,367
+Hi, and welcome to WaveDeck!
+
+2
+00:00:02,367 --> 00:00:06,405
+I'll show you, step by step, how to get the most out of the app.
+
+3
+00:00:08,005 --> 00:00:10,606
+WaveDeck upgrades the sound in your car.
+
+4
+00:00:12,206 --> 00:00:25,302
+It's one app for all your car audio: an FM tuner, live radio from around the world, your own music and videos, all shaped by a studio-grade equalizer that makes any speaker sound better.
+
+5
+00:00:26,902 --> 00:00:30,886
+Everything lives in six tabs at the bottom of the screen.
+
+6
+00:00:30,886 --> 00:00:33,263
+Tuner and Radio for live stations.
+
+7
+00:00:33,263 --> 00:00:36,129
+Audio and Video for what's on your phone.
+
+8
+00:00:36,129 --> 00:00:40,044
+And Cloud and EQ, for streaming apps and sound controls.
+
+9
+00:00:41,644 --> 00:00:43,632
+Let's start with the Tuner.
+
+10
+00:00:43,632 --> 00:00:47,681
+Live radio is always one tap away, with very low delay.
+
+11
+00:00:49,281 --> 00:00:53,005
+Tap Play FM Radio, and live radio starts straight away.
+
+12
+00:00:53,005 --> 00:00:57,608
+Use the arrows to change station, or drag the dial to any frequency.
+
+13
+00:00:57,608 --> 00:01:00,925
+To save a station, long-press one of the presets.
+
+14
+00:01:00,925 --> 00:01:02,888
+Next time, it's just one tap.
+
+15
+00:01:04,488 --> 00:01:08,537
+In the Radio tab, you'll find thousands of live stations.
+
+16
+00:01:08,537 --> 00:01:14,433
+Search by name, country, language or genre, or pick a category, like News or Music.
+
+17
+00:01:14,433 --> 00:01:18,056
+Tap the heart to keep a station in your favourites.
+
+18
+00:01:18,056 --> 00:01:22,460
+And on mobile data, turn on Data Saver to use lighter streams.
+
+19
+00:01:24,060 --> 00:01:29,815
+In the Audio tab, tap Allow Mobile Audio, just once, and every song on your phone appears.
+
+20
+00:01:29,815 --> 00:01:31,158
+Play all, or shuffle.
+
+21
+00:01:31,158 --> 00:01:36,785
+You can also change the playback speed, or set a sleep timer to stop the music at night.
+
+22
+00:01:38,385 --> 00:01:40,702
+The Video tab works the same way.
+
+23
+00:01:40,702 --> 00:01:46,040
+Link your Downloads or Movies folder once, or pick videos from your gallery.
+
+24
+00:01:46,040 --> 00:01:49,762
+Skip ten seconds, change the speed, or go fullscreen.
+
+25
+00:01:49,762 --> 00:01:52,781
+The equalizer keeps working on every video.
+
+26
+00:01:54,381 --> 00:01:57,048
+Now, my favourite part: the equalizer.
+
+27
+00:01:57,048 --> 00:02:00,697
+It gives studio sound to any speaker, even old ones.
+
+28
+00:02:02,297 --> 00:02:04,608
+First, choose your speaker type.
+
+29
+00:02:04,608 --> 00:02:09,517
+Then tap a one-tap booster, like Deep Bass Clean, or Car Clean Safe.
+
+30
+00:02:09,517 --> 00:02:13,633
+Fine-tune the five bands, from deep bass to crisp treble.
+
+31
+00:02:13,633 --> 00:02:20,780
+And keep Anti-Whine on: it removes that annoying whistle you hear through AUX or FM while charging.
+
+32
+00:02:22,380 --> 00:02:23,689
+Found a sound you love?
+
+33
+00:02:23,689 --> 00:02:24,827
+Save it as a preset.
+
+34
+00:02:24,827 --> 00:02:29,207
+Make one for the highway, and one for the city, and switch with a single tap.
+
+35
+00:02:30,807 --> 00:02:32,961
+Tap Save As, and give it a name.
+
+36
+00:02:32,961 --> 00:02:35,317
+To change it later, tap the pencil.
+
+37
+00:02:35,317 --> 00:02:38,481
+Rename it, or save the current sliders into it.
+
+38
+00:02:38,481 --> 00:02:42,788
+Then save the changes, or keep the original and save a new copy.
+
+39
+00:02:44,388 --> 00:02:48,005
+Tap the profile icon at the top, then Continue with Google.
+
+40
+00:02:48,005 --> 00:02:53,584
+Your sign-in is secure, and your presets are backed up, so they come back on any new phone.
+
+41
+00:02:55,184 --> 00:03:00,678
+In the Cloud tab, sign in once to unlock YouTube, Spotify, SoundCloud and more.
+
+42
+00:03:00,678 --> 00:03:06,172
+Tap Play, and the app opens right inside WaveDeck, with your equalizer applied.
+
+43
+00:03:06,172 --> 00:03:09,301
+Lock the screen, and the music keeps playing.
+
+44
+00:03:10,901 --> 00:03:12,314
+Getting into the car?
+
+45
+00:03:12,314 --> 00:03:18,568
+Open Car Connect from Settings, and pick how your stereo connects: FM, AUX, Bluetooth or USB.
+
+46
+00:03:18,568 --> 00:03:20,384
+Follow the steps on screen.
+
+47
+00:03:20,384 --> 00:03:21,998
+Then start Driving Mode.
+
+48
+00:03:21,998 --> 00:03:25,158
+Big, simple buttons keep your eyes on the road.
+
+49
+00:03:26,758 --> 00:03:35,350
+Finally, in Settings, switch the whole app between English and Arabic, and choose a dark or daylight theme, and the text size you like.
+
+50
+00:03:36,950 --> 00:03:40,615
+Tuner, radio, music, video, cloud apps, and driving mode.
+
+51
+00:03:40,615 --> 00:03:42,801
+Everything you need for the drive.
+
+52
+00:03:44,401 --> 00:03:45,488
+That's WaveDeck.
+
+53
+00:03:45,488 --> 00:03:48,070
+Plug in, tune in, and enjoy the drive!
