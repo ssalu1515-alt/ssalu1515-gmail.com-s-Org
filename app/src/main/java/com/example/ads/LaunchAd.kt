@@ -10,6 +10,7 @@ import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.FullScreenContentCallback
 import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.MobileAds
+import com.google.android.gms.ads.RequestConfiguration
 import com.google.android.gms.ads.appopen.AppOpenAd
 import com.google.android.ump.ConsentInformation
 import com.google.android.ump.ConsentRequestParameters
@@ -30,6 +31,15 @@ object LaunchAd {
   private const val PREFS = "wavedeck_ads"
   private const val KEY_LAUNCHES = "launch_count"
   private const val MAX_WAIT_MS = 4_000L
+
+  /**
+   * The developer's own phones always get Google's test ads, so a live ad is never tapped by
+   * accident (AdMob bans accounts for clicks on their own ads). The hashed ID is printed by the
+   * Ads SDK in logcat ("Use RequestConfiguration.Builder().setTestDeviceIds(...)").
+   */
+  private val TEST_DEVICE_IDS = listOf(
+    "FEB61EE17BA4D2BB4EBB57AC8CE884F9", // Honor ELI-NX9
+  )
 
   /** Once per process: a language switch or rotation recreates the activity but isn't a new open. */
   private val handledThisProcess = AtomicBoolean(false)
@@ -64,6 +74,9 @@ object LaunchAd {
     val app = activity.applicationContext
     val requestedAt = SystemClock.elapsedRealtime()
     try {
+      MobileAds.setRequestConfiguration(
+        RequestConfiguration.Builder().setTestDeviceIds(TEST_DEVICE_IDS).build()
+      )
       MobileAds.initialize(app) {}
       AppOpenAd.load(
         app,

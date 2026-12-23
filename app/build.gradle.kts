@@ -32,13 +32,13 @@ android {
     }
     buildConfigField("boolean", "PLAY_STORE_BUILD", (distribution == "play").toString())
 
-    // AdMob: one App Open ad when the app is opened (see ads/LaunchAd.kt). Real IDs come from the
-    // ADMOB_APP_ID and ADMOB_APP_OPEN_ID environment variables (GitHub secrets in CI); without them
-    // Google's sample IDs are used, which show "Test Ad" and earn nothing.
+    // AdMob: one App Open ad when the app is opened (see ads/LaunchAd.kt). These are WaveDeck's
+    // real AdMob IDs (public values: every copy of the app contains them). The ADMOB_APP_ID and
+    // ADMOB_APP_OPEN_ID environment variables override them. Debug builds use Google's test ad unit.
     val admobAppId = System.getenv("ADMOB_APP_ID")?.trim()?.takeIf { it.isNotEmpty() }
-      ?: "ca-app-pub-3940256099942544~3347511713"
+      ?: "ca-app-pub-5828938737282458~6397701892"
     val admobAppOpenId = System.getenv("ADMOB_APP_OPEN_ID")?.trim()?.takeIf { it.isNotEmpty() }
-      ?: "ca-app-pub-3940256099942544/9257395921"
+      ?: "ca-app-pub-5828938737282458/3190597392"
     manifestPlaceholders["admobAppId"] = admobAppId
     buildConfigField("String", "ADMOB_APP_OPEN_ID", "\"$admobAppOpenId\"")
 

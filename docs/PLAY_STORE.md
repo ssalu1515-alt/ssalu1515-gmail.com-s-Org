@@ -29,11 +29,12 @@ for Play installs. The upload key's SHA-1 is
 WaveDeck shows one AdMob **App Open** ad per launch (not on the first launch, not on rotation or
 language change). Code: `app/src/main/java/com/example/ads/LaunchAd.kt`.
 
-1. admob.google.com → Apps → Add app → Android → "not published yet" → name WaveDeck.
-   Copy the **App ID** (`ca-app-pub-…~…`).
-2. Ad units → Add ad unit → **App open** → name "Launch". Copy the **ad unit ID** (`ca-app-pub-…/…`).
-3. Add both as GitHub secrets `ADMOB_APP_ID` and `ADMOB_APP_OPEN_ID`; the next release uses them.
-   Without them the app uses Google's test IDs (shows "Test Ad", earns nothing).
+1. Done: AdMob app **WaveDeck** (`ca-app-pub-5828938737282458~6397701892`) with the App open ad
+   unit **Launch** (`ca-app-pub-5828938737282458/3190597392`). Both are set in `app/build.gradle.kts`.
+2. New AdMob accounts are reviewed (up to a few days); until then few or no real ads are served,
+   and the app simply skips the ad.
+3. The developer's phone is a test device in `LaunchAd.kt` (`TEST_DEVICE_IDS`), so it always gets
+   test ads.
 4. AdMob → Privacy & messaging → create a **European regulations (GDPR)** message for WaveDeck.
 5. After the app is live on Play, link it in AdMob (App settings → Add app store details) and
    add `app-ads.txt` to the developer website listed in Play Console.
