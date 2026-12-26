@@ -82,7 +82,7 @@ object SecureCredentialStore {
   }
 
   /**
-   * Removes passwords left by the old phone-only login. Sign-in is now Google through Clerk,
+   * Removes passwords left by the old phone-only login. Sign-in is now Google through Supabase,
    * so WaveDeck keeps no passwords at all.
    */
   fun clearLegacyAccountPasswords(context: Context) {

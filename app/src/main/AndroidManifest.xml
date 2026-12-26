@@ -47,6 +47,22 @@
             </intent-filter>
         </activity>
 
+        <!-- Google sign-in returns here from the browser (see WaveDeckCloud). -->
+        <activity
+            android:name=".AuthRedirectActivity"
+            android:exported="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="auth-callback"
+                    android:scheme="${applicationId}" />
+            </intent-filter>
+        </activity>
+
         <service
             android:name=".audio.WaveDeckMediaService"
             android:exported="true"

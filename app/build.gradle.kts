@@ -149,13 +149,6 @@ dependencies {
   // implementation(libs.googleid)
   // implementation(libs.firebase.appcheck.recaptcha)
   // implementation(libs.firebase.appcheck.debug)
-  // Sign-in (Clerk, native Google) and database (Convex, authenticated by the Clerk session).
-  implementation(libs.clerk.android.api)
-  implementation(libs.clerk.convex.kotlin)
-  implementation(libs.convex.android) {
-    artifact { type = "aar" }
-    isTransitive = true
-  }
   implementation(libs.play.services.ads)
   implementation(libs.ump)
   implementation(libs.kotlinx.coroutines.android)

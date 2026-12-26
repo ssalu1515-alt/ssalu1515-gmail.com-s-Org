@@ -1,6 +1,6 @@
 # WaveDeck Privacy Policy
 
-_Developer: SA Brothers · Last updated: 21 December 2026_
+_Developer: SA Brothers · Last updated: 27 December 2026_
 
 > Published at https://ssalu1515-alt.github.io/wavedeck-releases/privacy-policy/
 > (source: `privacy-policy/index.html` in the wavedeck-releases repo; keep the two in step).
@@ -18,10 +18,12 @@ Keystore. This data never leaves your phone unless you sign in (see below).
 
 Signing in is optional. When you choose **Continue with Google**:
 
-- **Clerk** (our sign-in provider) receives your name, email address and profile picture from
-  Google to create and secure your account. WaveDeck never sees or stores your Google password.
-- **Convex** (our database) stores your name, email, profile picture link, sign-in dates and a
-  backup of your custom EQ presets, so they can be restored on another phone.
+- **Supabase** (our sign-in and database provider) receives your name, email address and profile
+  picture from Google to create and secure your account, and stores them with your sign-in dates and
+  a backup of your custom EQ presets, so they can be restored on another phone. WaveDeck never sees
+  or stores your Google password.
+- **Version 1.0.25 and older** use Clerk (sign-in) and Convex (database) for the same data and
+  purposes, until you update the app.
 
 This data is used only to run your account and the EQ preset backup. It is not sold, not shared
 for advertising, and is encrypted in transit (HTTPS).

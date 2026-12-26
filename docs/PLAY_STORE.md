@@ -18,11 +18,9 @@ export WAVEDECK_VERSION_CODE=2  WAVEDECK_VERSION_NAME=1.0.1   # must go up for e
 APK builds (phone installs, GitHub releases) stay GitHub builds and keep the update popup.
 Force either with `-Pwavedeck.distribution=play` or `-Pwavedeck.distribution=github`.
 
-Turn on **Play App Signing** when you create the app. Google then re-signs the app with its own
-key, and you add Google's **app signing key SHA-1/SHA-256** (Play Console → Test and release →
-App integrity) to the Google Cloud Android OAuth client and to Clerk, or Google sign-in will fail
-for Play installs. The upload key's SHA-1 is
-`0D:76:4A:D4:7F:F7:DA:D3:52:7F:90:CA:1A:84:A7:31:A9:73:EE:5B`.
+Turn on **Play App Signing** when you create the app. Google then re-signs the app with its own key.
+Google sign-in runs in the browser through Supabase, so it needs no signing fingerprints and keeps
+working for Play installs.
 
 ## Ads (AdMob)
 
@@ -44,7 +42,7 @@ language change). Code: `app/src/main/java/com/example/ads/LaunchAd.kt`.
 ## What's already done in the app
 
 - [x] No self-updating in the Play build
-- [x] In-app account deletion (Account → Delete account) removes the Convex data and the Clerk account
+- [x] In-app account deletion (Account → Delete account) removes the Supabase account and its EQ backup
 - [x] Release bundle signed with the upload key
 - [x] Developer credit: SA Brothers
 - [x] Cloud apps hub (third-party streaming sites) hidden in the Play build: no Cloud tab, no launches

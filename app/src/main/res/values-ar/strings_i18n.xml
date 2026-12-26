@@ -5,7 +5,6 @@
     <string name="account">الحساب</string>
     <string name="account_deleted">تم حذف الحساب</string>
     <string name="account_deletion_failed">فشل حذف الحساب</string>
-    <string name="account_deletion_failed_2">فشل حذف الحساب.</string>
     <string name="active">النشط: %1$s</string>
     <string name="active_2">نشط</string>
     <string name="active_audio_route">مسار الصوت النشط</string>
@@ -139,7 +138,6 @@
     <string name="connection_troubleshooting_support">استكشاف أخطاء الاتصال والدعم</string>
     <string name="continue_with_google">المتابعة باستخدام Google</string>
     <string name="copy">%1$s نسخة</string>
-    <string name="couldn_t_reach_wavedeck_cloud">تعذّر الوصول إلى سحابة WaveDeck.</string>
     <string name="country_ae">الإمارات</string>
     <string name="country_all">كل الدول</string>
     <string name="country_de">ألمانيا</string>
@@ -194,7 +192,6 @@
     <string name="edit_re_save_preset">تعديل الإعداد وإعادة حفظه</string>
     <string name="enable_low_bandwidth_mode_in_settings">فعّل وضع البيانات المنخفضة في الإعدادات إذا كنت تقود في مناطق تغطية ضعيفة.</string>
     <string name="enjoy_lossless_digital_playback_without_any">استمتع بتشغيل رقمي بلا فقد ودون صفير المولّد أو تداخل FM.</string>
-    <string name="eq_preset_backup_isn_t_switched">النسخ الاحتياطي لإعدادات المعادل غير مفعّل في هذا الإصدار بعد. إعداداتك تبقى محفوظة على هذا الهاتف.</string>
     <string name="eq_preset_label_acoustic">أكوستيك</string>
     <string name="eq_preset_label_car_bass">جهير السيارة</string>
     <string name="eq_preset_label_car_clean">سيارة نظيف</string>
@@ -496,16 +493,12 @@
     <string name="shuffle_off">التشغيل العشوائي متوقف</string>
     <string name="shuffle_on">التشغيل العشوائي مفعّل</string>
     <string name="shuffle_videos">تشغيل عشوائي</string>
-    <string name="sign_in_failed_to_start">تعذّر بدء تسجيل الدخول: %1$s</string>
     <string name="sign_in_is_not_set_up">تسجيل الدخول غير مُعد في هذا الإصدار.</string>
-    <string name="sign_in_is_not_set_up_2">تسجيل الدخول غير مُعد في هذا الإصدار (مفتاح Clerk مفقود).</string>
     <string name="sign_in_is_not_set_up_3">تسجيل الدخول غير مُعد.</string>
     <string name="sign_in_sign_up">تسجيل الدخول / إنشاء حساب</string>
     <string name="sign_in_to_back_up_your">سجّل الدخول لحفظ إعدادات المعادل احتياطيًا واستعادتها على أي هاتف.</string>
     <string name="sign_in_to_use_the_cloud">سجّل الدخول لاستخدام مركز السحابة وحفظ إعدادات المعادل احتياطيًا.</string>
     <string name="sign_out">تسجيل الخروج</string>
-    <string name="sign_out_failed">فشل تسجيل الخروج</string>
-    <string name="sign_out_failed_2">فشل تسجيل الخروج.</string>
     <string name="sign_up_sign_in_required">يلزم إنشاء حساب أو تسجيل الدخول</string>
     <string name="signed_in_as_play_youtube_spotify">تم تسجيل الدخول باسم %1$s. شغّل YouTube وSpotify وSoundCloud وApple Music أو أي تطبيق سحابي مخصص داخل التطبيق مع صوت وفيديو في الخلفية دون انقطاع.</string>
     <string name="signed_in_with_google">تم تسجيل الدخول عبر Google</string>

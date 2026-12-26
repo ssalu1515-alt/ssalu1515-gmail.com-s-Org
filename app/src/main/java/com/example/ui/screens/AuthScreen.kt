@@ -32,7 +32,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -51,7 +50,7 @@ import com.example.data.WaveDeckCloud
 import com.example.ui.WaveDeckUiState
 
 /**
- * WaveDeck account screen. Sign-in is Google only, through Clerk: Google verifies the account,
+ * WaveDeck account screen. Sign-in is Google only, through Supabase: Google verifies the account,
  * so there are no passwords stored on the phone.
  */
 @Composable
@@ -66,8 +65,7 @@ fun AuthScreen(
   BackHandler(onBack = onBack)
 
   val account = state.settings.userAccount
-  val initError by WaveDeckCloud.initError.collectAsState()
-  val signInAvailable = WaveDeckCloud.isClerkConfigured && initError == null
+  val signInAvailable = WaveDeckCloud.isConfigured
   var isSubmitting by remember { mutableStateOf(false) }
   var statusMessage by remember { mutableStateOf<String?>(null) }
   var isError by remember { mutableStateOf(false) }
@@ -180,11 +178,7 @@ fun AuthScreen(
 
         InfoRow(
           icon = { Icon(Icons.Rounded.CloudDone, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
-          text = if (WaveDeckCloud.isConvexConfigured) {
-            stringResource(R.string.your_eq_presets_are_backed_up)
-          } else {
-            stringResource(R.string.eq_preset_backup_isn_t_switched)
-          },
+          text = stringResource(R.string.your_eq_presets_are_backed_up),
         )
 
         OutlinedButton(
@@ -257,7 +251,7 @@ fun AuthScreen(
 
         if (!signInAvailable) {
           Text(
-            text = initError ?: stringResource(R.string.sign_in_is_not_set_up),
+            text = stringResource(R.string.sign_in_is_not_set_up),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.error,
             textAlign = TextAlign.Center,
