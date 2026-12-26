@@ -18,6 +18,7 @@ import com.example.model.BroadcastServerType
 import com.example.model.CustomCloudApp
 import com.example.model.CustomEqPreset
 import com.example.model.CustomEqPresetOps
+import com.example.model.EqBands
 import com.example.model.EqPreset
 import com.example.model.FmPresetSlot
 import com.example.model.FmRegion
@@ -48,6 +49,9 @@ data class PersistedSettings(
   val antiWhineEnabled: Boolean = true,
   val speakerProfile: SpeakerProfile = SpeakerProfile.BALANCED,
   val virtualizerStrength: Int = 0,
+  val spatial8dEnabled: Boolean = false,
+  val spatial8dPeriodSec: Int = 10,
+  val spatial8dDepthPct: Int = 80,
   val warmthBoostPct: Int = 0,
   val clarityBoostPct: Int = 0,
   val bassGuardEnabled: Boolean = true,
@@ -104,6 +108,9 @@ class WaveDeckPreferencesRepository(private val context: Context) {
     val ANTI_WHINE = booleanPreferencesKey("anti_whine_enabled")
     val SPEAKER_PROFILE = stringPreferencesKey("speaker_profile")
     val VIRTUALIZER_STRENGTH = intPreferencesKey("virtualizer_strength")
+    val SPATIAL_8D_ENABLED = booleanPreferencesKey("spatial_8d_enabled")
+    val SPATIAL_8D_PERIOD_SEC = intPreferencesKey("spatial_8d_period_sec")
+    val SPATIAL_8D_DEPTH_PCT = intPreferencesKey("spatial_8d_depth_pct")
     val WARMTH_BOOST_PCT = intPreferencesKey("warmth_boost_pct")
     val CLARITY_BOOST_PCT = intPreferencesKey("clarity_boost_pct")
     val BASS_GUARD_ENABLED = booleanPreferencesKey("bass_guard_enabled")
@@ -167,10 +174,17 @@ class WaveDeckPreferencesRepository(private val context: Context) {
     } ?: AppLanguage.EN
 
     val presets = parsePresets(prefs[Keys.PRESETS]) ?: defaultPresets()
-    val bandLevels = prefs[Keys.EQ_BAND_LEVELS]
+    val storedLevels = prefs[Keys.EQ_BAND_LEVELS]
       ?.split(",")
       ?.mapNotNull { it.trim().toIntOrNull() }
       ?: emptyList()
+    // Levels saved before the 6-band equalizer: a built-in preset is simply computed again, the
+    // user's own curve is converted.
+    val bandLevels = if (storedLevels.size != EqBands.FREQS_HZ.size && eqPreset != EqPreset.CUSTOM) {
+      emptyList()
+    } else {
+      EqBands.migrate(storedLevels)
+    }
     val favorites = prefs[Keys.FAVORITE_TRACK_IDS]
       ?.split(",")
       ?.map { it.trim() }
@@ -204,6 +218,9 @@ class WaveDeckPreferencesRepository(private val context: Context) {
       antiWhineEnabled = prefs[Keys.ANTI_WHINE] ?: true,
       speakerProfile = speakerProfile,
       virtualizerStrength = (prefs[Keys.VIRTUALIZER_STRENGTH] ?: 0).coerceIn(0, 1000),
+      spatial8dEnabled = prefs[Keys.SPATIAL_8D_ENABLED] ?: false,
+      spatial8dPeriodSec = (prefs[Keys.SPATIAL_8D_PERIOD_SEC] ?: 10).coerceIn(4, 20),
+      spatial8dDepthPct = (prefs[Keys.SPATIAL_8D_DEPTH_PCT] ?: 80).coerceIn(20, 100),
       warmthBoostPct = (prefs[Keys.WARMTH_BOOST_PCT] ?: 0).coerceIn(0, 100),
       clarityBoostPct = (prefs[Keys.CLARITY_BOOST_PCT] ?: 0).coerceIn(0, 100),
       bassGuardEnabled = prefs[Keys.BASS_GUARD_ENABLED] ?: true,
@@ -261,6 +278,14 @@ class WaveDeckPreferencesRepository(private val context: Context) {
     context.waveDeckDataStore.edit {
       it[Keys.EQ_PRESET] = preset.name
       it[Keys.EQ_BAND_LEVELS] = bandLevelsMb.joinToString(",")
+    }
+  }
+
+  suspend fun saveSpatial8d(enabled: Boolean, periodSec: Int, depthPct: Int) {
+    context.waveDeckDataStore.edit {
+      it[Keys.SPATIAL_8D_ENABLED] = enabled
+      it[Keys.SPATIAL_8D_PERIOD_SEC] = periodSec.coerceIn(4, 20)
+      it[Keys.SPATIAL_8D_DEPTH_PCT] = depthPct.coerceIn(20, 100)
     }
   }
 
@@ -709,7 +734,7 @@ class WaveDeckPreferencesRepository(private val context: Context) {
         CustomEqPreset(
           id = id,
           name = name,
-          bandLevelsMb = bands,
+          bandLevelsMb = EqBands.migrate(bands),
           bassBoost = obj.optInt("bass", 200),
           warmthBoost = obj.optInt("warmth", 0),
           clarityBoost = obj.optInt("clarity", 0),

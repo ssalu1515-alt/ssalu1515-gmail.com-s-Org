@@ -200,6 +200,18 @@ val EqPreset.labelRes: Int
     EqPreset.RNB_SOUL -> R.string.eq_preset_label_rnb_soul
     EqPreset.LOUNGE_NIGHT -> R.string.eq_preset_label_lounge_night
     EqPreset.PODCAST_NEWS -> R.string.eq_preset_label_podcast_news
+    EqPreset.BASS_BOOSTER -> R.string.eq_preset_label_bass_booster
+    EqPreset.BASS_REDUCER -> R.string.eq_preset_label_bass_reducer
+    EqPreset.CLASSICAL -> R.string.eq_preset_label_classical
+    EqPreset.DANCE -> R.string.eq_preset_label_dance
+    EqPreset.ELECTRONIC -> R.string.eq_preset_label_electronic
+    EqPreset.HIP_HOP -> R.string.eq_preset_label_hip_hop
+    EqPreset.JAZZ -> R.string.eq_preset_label_jazz
+    EqPreset.LATIN -> R.string.eq_preset_label_latin
+    EqPreset.PIANO -> R.string.eq_preset_label_piano
+    EqPreset.POP -> R.string.eq_preset_label_pop
+    EqPreset.TREBLE_BOOSTER -> R.string.eq_preset_label_treble_booster
+    EqPreset.TREBLE_REDUCER -> R.string.eq_preset_label_treble_reducer
     EqPreset.CUSTOM -> R.string.eq_preset_label_custom
   }
 

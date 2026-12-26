@@ -13,7 +13,10 @@ import androidx.media3.common.Player
 import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.DefaultLoadControl
+import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.audio.AudioSink
+import androidx.media3.exoplayer.audio.DefaultAudioSink
 import com.example.model.MediaTrackItem
 import androidx.media3.datasource.RawResourceDataSource
 import android.content.Intent
@@ -48,6 +51,7 @@ class WaveDeckPlayerController(
   private val onAudioSessionReady: (Int) -> Unit,
   private val onTrackCompleted: () -> Unit = {},
   private val onStreamUnreachable: (MediaTrackItem) -> Boolean = { false },
+  private val createAudioProcessor: () -> WaveDeckAudioProcessor,
 ) {
 
   private var player: ExoPlayer? = null
@@ -115,7 +119,21 @@ class WaveDeckPlayerController(
       .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
       .build()
 
-    return ExoPlayer.Builder(context)
+    val audioProcessor = createAudioProcessor()
+    val renderersFactory = object : DefaultRenderersFactory(context) {
+      override fun buildAudioSink(
+        context: Context,
+        enableFloatOutput: Boolean,
+        enableAudioTrackPlaybackParams: Boolean,
+      ): AudioSink = DefaultAudioSink.Builder(context)
+        // 16-bit output keeps every stream going through the equalizer and 8D processor.
+        .setEnableFloatOutput(false)
+        .setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
+        .setAudioProcessors(arrayOf(audioProcessor))
+        .build()
+    }
+
+    return ExoPlayer.Builder(context, renderersFactory)
       .setLoadControl(loadControl)
       .build()
       .apply {

@@ -1,19 +1,15 @@
 package com.example.ui.screens
 
-import androidx.compose.ui.res.stringResource
-import com.example.R
-import com.example.ui.localization.*
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -21,30 +17,30 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoFixHigh
-import androidx.compose.material.icons.rounded.Equalizer
-import androidx.compose.material.icons.rounded.GraphicEq
-import androidx.compose.material.icons.rounded.Hearing
-import androidx.compose.material.icons.rounded.RestartAlt
-import androidx.compose.material.icons.rounded.Shield
-import androidx.compose.material.icons.rounded.Speaker
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.BookmarkAdd
-import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AutoFixHigh
+import androidx.compose.material.icons.rounded.BookmarkAdd
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Equalizer
+import androidx.compose.material.icons.rounded.Hearing
+import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.Speaker
 import androidx.compose.material.icons.rounded.SurroundSound
 import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Whatshot
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -53,44 +49,45 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import com.example.model.CustomEqPreset
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.R
 import com.example.audio.EqualizerEngine
-import com.example.model.EqBandState
+import com.example.model.CustomEqPreset
 import com.example.model.EqPreset
 import com.example.model.QuickSoundMode
 import com.example.model.SpeakerProfile
 import com.example.ui.WaveDeckUiState
+import com.example.ui.components.EqGraphEditor
+import com.example.ui.components.formatFrequencyLabel
+import com.example.ui.localization.*
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -103,6 +100,8 @@ fun EqualizerScreen(
   onApplyQuickMode: (QuickSoundMode) -> Unit,
   onPreviewBandLevels: (List<Int>) -> Unit,
   onCommitBandLevels: (List<Int>) -> Unit,
+  onPreviewSpatial8d: (periodSec: Int, depthPct: Int) -> Unit,
+  onCommitSpatial8d: (enabled: Boolean, periodSec: Int, depthPct: Int) -> Unit,
   onPreviewBassBoost: (Int) -> Unit,
   onCommitBassBoost: (Int) -> Unit,
   onPreviewWarmthBoost: (Int) -> Unit,
@@ -128,6 +127,15 @@ fun EqualizerScreen(
   val speakerProfile = state.settings.speakerProfile
   val bassGuard = state.settings.bassGuardEnabled
   val antiWhine = state.settings.antiWhineEnabled
+
+  val spatial8d = state.settings.spatial8dEnabled
+  var local8dPeriod by remember(state.settings.spatial8dPeriodSec) {
+    mutableIntStateOf(state.settings.spatial8dPeriodSec)
+  }
+  var local8dDepth by remember(state.settings.spatial8dDepthPct) {
+    mutableIntStateOf(state.settings.spatial8dDepthPct)
+  }
+  var showAllPresets by rememberSaveable { mutableStateOf(false) }
 
   var showSaveDialog by remember { mutableStateOf(false) }
   var presetNameInput by remember { mutableStateOf("") }
@@ -185,34 +193,6 @@ fun EqualizerScreen(
     if (!isDraggingLoudness) localLoudness = state.settings.loudnessGainMb
   }
 
-  val effectiveBands = remember(
-    localBands,
-    eqEnabled,
-    speakerProfile,
-    localWarmth,
-    localClarity,
-    localBassBoost,
-    bassGuard,
-    antiWhine,
-  ) {
-    localBands.map { band ->
-      val effectiveMb = EqualizerEngine.computeEffectiveBandLevelMb(
-        baseLevelMb = band.levelMb,
-        centerFreqHz = band.centerFreqHz,
-        minLevelMb = band.minLevelMb,
-        maxLevelMb = band.maxLevelMb,
-        eqEnabled = eqEnabled,
-        speakerProfile = speakerProfile,
-        warmthBoostPct = localWarmth,
-        clarityBoostPct = localClarity,
-        bassStrength = localBassBoost,
-        bassGuardEnabled = bassGuard,
-        antiWhineActive = antiWhine,
-      )
-      band.copy(levelMb = effectiveMb)
-    }
-  }
-
   val effectiveBassStrength = EqualizerEngine.computeEffectiveBassStrength(
     bassStrength = localBassBoost,
     speakerProfile = speakerProfile,
@@ -225,261 +205,169 @@ fun EqualizerScreen(
     verticalArrangement = Arrangement.spacedBy(16.dp),
     horizontalAlignment = Alignment.CenterHorizontally,
   ) {
-    // Master EQ Header & Live Dual Response Curve
-    item(key = "eq_header", contentType = "eq_header") {
-      Card(
-        modifier = Modifier
-          .widthIn(max = 640.dp)
-          .fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-          containerColor = MaterialTheme.colorScheme.surfaceContainer,
-        ),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        shape = MaterialTheme.shapes.large,
-      ) {
-        Column(
-          modifier = Modifier
-            .fillMaxWidth()
-            .padding(18.dp),
-          verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-          Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-          ) {
-            Row(
-              verticalAlignment = Alignment.CenterVertically,
-              horizontalArrangement = Arrangement.spacedBy(10.dp),
-              modifier = Modifier.weight(1f),
-            ) {
-              Icon(
-                imageVector = Icons.Rounded.GraphicEq,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.secondary,
-                modifier = Modifier.size(28.dp),
-              )
-              Column {
-                Text(
-                  text = stringResource(R.string.studio_sound_speaker_eq),
-                  style = MaterialTheme.typography.titleLarge,
-                )
-                Text(
-                  text = when {
-                    !eqEnabled -> stringResource(R.string.bypassed_flat_output)
-                    state.isDspAttached -> stringResource(R.string.dsp_active, speakerProfile.uiLabel(), state.settings.eqPreset.uiLabel())
-                    else -> stringResource(R.string.ready_play_audio_to_engage_dsp, speakerProfile.uiLabel())
-                  },
-                  style = MaterialTheme.typography.bodyMedium,
-                  color = if (state.isDspAttached && eqEnabled) {
-                    MaterialTheme.colorScheme.tertiary
-                  } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                  },
-                )
-              }
-            }
-            Switch(
-              checked = eqEnabled,
-              onCheckedChange = { onToggleEq() },
-              modifier = Modifier.testTag("eq_master_switch"),
-            )
-          }
-
-          EqResponseCurveCanvas(
-            rawBands = localBands,
-            effectiveBands = effectiveBands,
-            enabled = eqEnabled,
-            modifier = Modifier
-              .fillMaxWidth()
-              .height(136.dp),
-          )
-
-          Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-          ) {
-            Text(
-              text = stringResource(R.string.cyan_final_speaker_output_curve),
-              style = MaterialTheme.typography.labelSmall,
-              color = MaterialTheme.colorScheme.secondary,
-            )
-            Text(
-              text = if (bassGuard) stringResource(R.string.bass_guard_on) else stringResource(R.string.uncapped_bass),
-              style = MaterialTheme.typography.labelSmall,
-              color = if (bassGuard) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary,
-            )
-          }
-        }
-      }
-    }
-
-    // One-Tap Quick Fix Modes for Old/Low & Good Speakers
-    item(key = "eq_quick_modes", contentType = "eq_quick_modes") {
-      Card(
-        modifier = Modifier
-          .widthIn(max = 640.dp)
-          .fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-          containerColor = MaterialTheme.colorScheme.surfaceContainer,
-        ),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        shape = MaterialTheme.shapes.large,
-      ) {
-        Column(
-          modifier = Modifier
-            .fillMaxWidth()
-            .padding(16.dp),
-          verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-          Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-          ) {
-            Icon(
-              imageVector = Icons.Rounded.AutoFixHigh,
-              contentDescription = null,
-              tint = MaterialTheme.colorScheme.primary,
-              modifier = Modifier.size(20.dp),
-            )
-            Column {
-              Text(
-                text = stringResource(R.string.one_tap_speaker_boosters),
-                style = MaterialTheme.typography.titleMedium,
-              )
-              Text(
-                text = stringResource(R.string.instant_bass_clarity_presets_tuned_for),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-              )
-            }
-          }
-
-          Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            QuickSoundMode.entries.chunked(2).forEach { rowModes ->
-              Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-              ) {
-                rowModes.forEach { mode ->
-                  val isActive = when (mode) {
-                    QuickSoundMode.OLD_LOW_SPEAKER_BOOST ->
-                      speakerProfile == SpeakerProfile.OLD_LOW_SPEAKER && state.settings.eqPreset == EqPreset.OLD_SPEAKER_PRO
-                    QuickSoundMode.DEEP_BASS_CLEAN ->
-                      speakerProfile == SpeakerProfile.GOOD_HIFI && state.settings.eqPreset == EqPreset.DEEP_BASS
-                    QuickSoundMode.HIFI_CRISP ->
-                      speakerProfile == SpeakerProfile.GOOD_HIFI && state.settings.eqPreset == EqPreset.HIFI_STUDIO
-                    QuickSoundMode.CAR_CLEAN_SAFE ->
-                      speakerProfile == SpeakerProfile.CAR_CABIN && state.settings.eqPreset == EqPreset.CAR_CLEAN
-                  }
-                  Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = if (isActive) {
-                      MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f)
-                    } else {
-                      MaterialTheme.colorScheme.surfaceContainerHigh
-                    },
-                    border = BorderStroke(
-                      1.dp,
-                      if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
-                    ),
-                    modifier = Modifier
-                      .weight(1f)
-                      .clickable {
-                        isDraggingBand = false
-                        isDraggingBass = false
-                        isDraggingWarmth = false
-                        isDraggingClarity = false
-                        isDraggingVirtualizer = false
-                        isDraggingLoudness = false
-                        onApplyQuickMode(mode)
-                      }
-                      .testTag("eq_quick_${mode.name.lowercase(Locale.US)}"),
-                  ) {
-                    Column(
-                      modifier = Modifier.padding(12.dp),
-                      verticalArrangement = Arrangement.spacedBy(3.dp),
-                    ) {
-                      Text(
-                        text = mode.uiLabel(),
-                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                        color = if (isActive) {
-                          MaterialTheme.colorScheme.onPrimaryContainer
-                        } else {
-                          MaterialTheme.colorScheme.onSurface
-                        },
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                      )
-                      Text(
-                        text = mode.uiSubtitle(),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = if (isActive) {
-                          MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
-                        } else {
-                          MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                      )
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-
-    // Speaker Calibration Selector (Old/Low vs Good/Hi-Fi vs Car)
-    item(key = "eq_speaker_profile", contentType = "eq_speaker_profile") {
+    // The curve: drag the dots
+    item(key = "eq_graph", contentType = "eq_graph") {
       Column(
-        modifier = Modifier
-          .widthIn(max = 640.dp)
-          .fillMaxWidth(),
+        modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp),
       ) {
-        Row(
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-          Icon(
-            imageVector = Icons.Rounded.Tune,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.secondary,
-            modifier = Modifier.size(18.dp),
-          )
-          Text(
-            text = stringResource(R.string.speaker_calibration),
-            style = MaterialTheme.typography.titleMedium,
-          )
-        }
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-          items(SpeakerProfile.entries, key = { it.name }) { profile ->
-            val selected = profile == speakerProfile
-            FilterChip(
-              selected = selected,
-              enabled = eqEnabled,
-              onClick = { onSelectSpeakerProfile(profile) },
-              label = { Text(profile.uiLabel()) },
-              colors = FilterChipDefaults.filterChipColors(
-                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-              ),
-              modifier = Modifier.testTag("speaker_profile_${profile.name.lowercase(Locale.US)}"),
-            )
-          }
-        }
-        Text(
-          text = speakerProfile.uiSubtitle(),
-          style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        EqGraphEditor(
+          bands = localBands,
+          enabled = eqEnabled,
+          onLevelChange = { index, level ->
+            isDraggingBand = true
+            if (localBands.getOrNull(index)?.levelMb != level) {
+              localBands = localBands.mapIndexed { i, b -> if (i == index) b.copy(levelMb = level) else b }
+              onPreviewBandLevels(localBands.map { it.levelMb })
+            }
+          },
+          onChangeFinished = {
+            isDraggingBand = false
+            onCommitBandLevels(localBands.map { it.levelMb })
+          },
         )
       }
     }
 
-    // Sound Profiles (14+ Presets)
+    item(key = "eq_switch", contentType = "eq_switch") {
+      SwitchRow(
+        title = stringResource(R.string.eq_equalizer),
+        subtitle = if (eqEnabled) {
+          (state.activeCustomEqPreset?.name ?: state.settings.eqPreset.uiLabel()) + " · " +
+            stringResource(R.string.eq_drag_dots_hint)
+        } else {
+          stringResource(R.string.bypassed_flat_output)
+        },
+        checked = eqEnabled,
+        onToggle = onToggleEq,
+        testTag = "eq_master_switch",
+      )
+    }
+
+    item(key = "eq_8d", contentType = "eq_8d") {
+      Column(modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth()) {
+        SwitchRow(
+          title = stringResource(R.string.eq_8d_audio),
+          subtitle = stringResource(R.string.eq_8d_subtitle),
+          checked = spatial8d,
+          onToggle = { onCommitSpatial8d(!spatial8d, local8dPeriod, local8dDepth) },
+          testTag = "eq_8d_switch",
+        )
+        if (spatial8d) {
+          DspEffectSlider(
+            icon = Icons.Rounded.Sync,
+            iconTint = MaterialTheme.colorScheme.tertiary,
+            title = stringResource(R.string.eq_8d_speed),
+            subtitle = null,
+            valueText = stringResource(R.string.eq_8d_seconds, local8dPeriod.toString()),
+            value = local8dPeriod.toFloat(),
+            valueRange = 4f..20f,
+            enabled = true,
+            accentColor = MaterialTheme.colorScheme.tertiary,
+            testTag = "eq_8d_speed_slider",
+            onValueChange = {
+              local8dPeriod = it.roundToInt()
+              onPreviewSpatial8d(local8dPeriod, local8dDepth)
+            },
+            onValueChangeFinished = { onCommitSpatial8d(true, local8dPeriod, local8dDepth) },
+          )
+          DspEffectSlider(
+            icon = Icons.Rounded.SurroundSound,
+            iconTint = MaterialTheme.colorScheme.tertiary,
+            title = stringResource(R.string.eq_8d_width),
+            subtitle = null,
+            valueText = "$local8dDepth%",
+            value = local8dDepth.toFloat(),
+            valueRange = 20f..100f,
+            enabled = true,
+            accentColor = MaterialTheme.colorScheme.tertiary,
+            testTag = "eq_8d_depth_slider",
+            onValueChange = {
+              local8dDepth = it.roundToInt()
+              onPreviewSpatial8d(local8dPeriod, local8dDepth)
+            },
+            onValueChangeFinished = { onCommitSpatial8d(true, local8dPeriod, local8dDepth) },
+          )
+        }
+      }
+    }
+
+    // Anti-whine caps the two highest bands, so say why raising them is not heard. Placed below
+    // the switches so they do not move while a dot is dragged.
+    if (eqEnabled && antiWhine && localBands.any { it.centerFreqHz >= 2400 && it.levelMb > 0 }) {
+      item(key = "eq_whine_note", contentType = "eq_whine_note") {
+        Row(
+          modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth(),
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          Text(
+            text = stringResource(R.string.eq_whine_limits_treble),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
+          )
+          TextButton(onClick = onToggleAntiWhine, modifier = Modifier.testTag("eq_anti_whine_turn_off")) {
+            Text(stringResource(R.string.eq_turn_off))
+          }
+        }
+      }
+    }
+
+    // Built-in presets, one per line
+    item(key = "eq_preset_list", contentType = "eq_preset_list") {
+      val sorted = EqPreset.entries.filter { it != EqPreset.CUSTOM }
+        .map { it to it.uiLabel() }
+        .sortedBy { it.second }
+      // The selected preset stays visible while the list is short.
+      val shown = if (showAllPresets) {
+        sorted
+      } else {
+        sorted.filterIndexed { i, (preset, _) -> i < 8 || preset == state.settings.eqPreset }
+      }
+      Column(modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth()) {
+        shown.forEach { (preset, label) ->
+          val selected = preset == state.settings.eqPreset
+          Row(
+            modifier = Modifier
+              .fillMaxWidth()
+              .heightIn(min = 52.dp)
+              .selectable(selected = selected, enabled = eqEnabled, role = Role.RadioButton) {
+                isDraggingBand = false
+                onSelectPreset(preset)
+              }
+              .testTag("eq_preset_${preset.name.lowercase(Locale.US)}"),
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            Text(
+              text = label,
+              style = MaterialTheme.typography.bodyLarge,
+              color = when {
+                !eqEnabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                selected -> MaterialTheme.colorScheme.tertiary
+                else -> MaterialTheme.colorScheme.onSurface
+              },
+              modifier = Modifier.weight(1f),
+            )
+            if (selected) {
+              Icon(
+                imageVector = Icons.Rounded.CheckCircle,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.tertiary.copy(alpha = if (eqEnabled) 1f else 0.38f),
+              )
+            }
+          }
+        }
+        TextButton(
+          onClick = { showAllPresets = !showAllPresets },
+          contentPadding = PaddingValues(0.dp),
+          modifier = Modifier.testTag("eq_show_all_presets"),
+        ) {
+          Text(stringResource(if (showAllPresets) R.string.eq_show_fewer_presets else R.string.eq_show_all_presets))
+        }
+      }
+    }
+
+    // The user's own presets
     item(key = "eq_presets", contentType = "eq_presets") {
       Column(
         modifier = Modifier
@@ -504,7 +392,7 @@ fun EqualizerScreen(
               modifier = Modifier.size(18.dp),
             )
             Text(
-              text = stringResource(R.string.sound_profiles, EqPreset.entries.size - 1),
+              text = stringResource(R.string.your_saved_presets, state.settings.customEqPresets.size),
               style = MaterialTheme.typography.titleMedium,
             )
           }
@@ -575,26 +463,6 @@ fun EqualizerScreen(
           }
         }
 
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-          items(EqPreset.entries, key = { it.name }) { preset ->
-            val selected = preset == state.settings.eqPreset
-            FilterChip(
-              selected = selected,
-              enabled = eqEnabled,
-              onClick = {
-                isDraggingBand = false
-                onSelectPreset(preset)
-              },
-              label = { Text(preset.uiLabel()) },
-              colors = FilterChipDefaults.filterChipColors(
-                selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer,
-              ),
-              modifier = Modifier.testTag("eq_preset_${preset.name.lowercase(Locale.US)}"),
-            )
-          }
-        }
-
         // Custom Presets Section (Unlimited presets support + search filter)
         Column(
           modifier = Modifier
@@ -607,10 +475,6 @@ fun EqualizerScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
           ) {
-            Text(
-              text = stringResource(R.string.your_saved_presets, state.settings.customEqPresets.size),
-              style = MaterialTheme.typography.titleSmall,
-            )
             if (customPresetSearchQuery.isNotBlank()) {
               Text(
                 text = "${filteredCustomPresets.size} of ${state.settings.customEqPresets.size}",
@@ -1040,6 +904,171 @@ fun EqualizerScreen(
       }
     }
 
+    // One-Tap Quick Fix Modes for Old/Low & Good Speakers
+    item(key = "eq_quick_modes", contentType = "eq_quick_modes") {
+      Card(
+        modifier = Modifier
+          .widthIn(max = 640.dp)
+          .fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+          containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        ),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shape = MaterialTheme.shapes.large,
+      ) {
+        Column(
+          modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp),
+          verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+          Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+          ) {
+            Icon(
+              imageVector = Icons.Rounded.AutoFixHigh,
+              contentDescription = null,
+              tint = MaterialTheme.colorScheme.primary,
+              modifier = Modifier.size(20.dp),
+            )
+            Column {
+              Text(
+                text = stringResource(R.string.one_tap_speaker_boosters),
+                style = MaterialTheme.typography.titleMedium,
+              )
+              Text(
+                text = stringResource(R.string.instant_bass_clarity_presets_tuned_for),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+              )
+            }
+          }
+
+          Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            QuickSoundMode.entries.chunked(2).forEach { rowModes ->
+              Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+              ) {
+                rowModes.forEach { mode ->
+                  val isActive = when (mode) {
+                    QuickSoundMode.OLD_LOW_SPEAKER_BOOST ->
+                      speakerProfile == SpeakerProfile.OLD_LOW_SPEAKER && state.settings.eqPreset == EqPreset.OLD_SPEAKER_PRO
+                    QuickSoundMode.DEEP_BASS_CLEAN ->
+                      speakerProfile == SpeakerProfile.GOOD_HIFI && state.settings.eqPreset == EqPreset.DEEP_BASS
+                    QuickSoundMode.HIFI_CRISP ->
+                      speakerProfile == SpeakerProfile.GOOD_HIFI && state.settings.eqPreset == EqPreset.HIFI_STUDIO
+                    QuickSoundMode.CAR_CLEAN_SAFE ->
+                      speakerProfile == SpeakerProfile.CAR_CABIN && state.settings.eqPreset == EqPreset.CAR_CLEAN
+                  }
+                  Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = if (isActive) {
+                      MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f)
+                    } else {
+                      MaterialTheme.colorScheme.surfaceContainerHigh
+                    },
+                    border = BorderStroke(
+                      1.dp,
+                      if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                    ),
+                    modifier = Modifier
+                      .weight(1f)
+                      .clickable {
+                        isDraggingBand = false
+                        isDraggingBass = false
+                        isDraggingWarmth = false
+                        isDraggingClarity = false
+                        isDraggingVirtualizer = false
+                        isDraggingLoudness = false
+                        onApplyQuickMode(mode)
+                      }
+                      .testTag("eq_quick_${mode.name.lowercase(Locale.US)}"),
+                  ) {
+                    Column(
+                      modifier = Modifier.padding(12.dp),
+                      verticalArrangement = Arrangement.spacedBy(3.dp),
+                    ) {
+                      Text(
+                        text = mode.uiLabel(),
+                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                        color = if (isActive) {
+                          MaterialTheme.colorScheme.onPrimaryContainer
+                        } else {
+                          MaterialTheme.colorScheme.onSurface
+                        },
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                      )
+                      Text(
+                        text = mode.uiSubtitle(),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (isActive) {
+                          MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
+                        } else {
+                          MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                      )
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // Speaker Calibration Selector (Old/Low vs Good/Hi-Fi vs Car)
+    item(key = "eq_speaker_profile", contentType = "eq_speaker_profile") {
+      Column(
+        modifier = Modifier
+          .widthIn(max = 640.dp)
+          .fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+      ) {
+        Row(
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+          Icon(
+            imageVector = Icons.Rounded.Tune,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.secondary,
+            modifier = Modifier.size(18.dp),
+          )
+          Text(
+            text = stringResource(R.string.speaker_calibration),
+            style = MaterialTheme.typography.titleMedium,
+          )
+        }
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+          items(SpeakerProfile.entries, key = { it.name }) { profile ->
+            val selected = profile == speakerProfile
+            FilterChip(
+              selected = selected,
+              enabled = eqEnabled,
+              onClick = { onSelectSpeakerProfile(profile) },
+              label = { Text(profile.uiLabel()) },
+              colors = FilterChipDefaults.filterChipColors(
+                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+              ),
+              modifier = Modifier.testTag("speaker_profile_${profile.name.lowercase(Locale.US)}"),
+            )
+          }
+        }
+        Text(
+          text = speakerProfile.uiSubtitle(),
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      }
+    }
+
     // Bass, Warmth, Clarity, 3D Surround & Loudness Controls
     item(key = "eq_bass_loudness", contentType = "eq_bass_loudness") {
       Card(
@@ -1203,7 +1232,7 @@ fun EqualizerScreen(
       }
     }
 
-    // 5-Band Frequency Sliders
+    // The same six bands as sliders, for exact values and screen readers
     item(key = "eq_bands", contentType = "eq_bands") {
       Card(
         modifier = Modifier
@@ -1221,7 +1250,7 @@ fun EqualizerScreen(
           verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
           Text(
-            text = stringResource(R.string.t_5_band_precision_frequency_sculpting),
+            text = stringResource(R.string.t_6_band_fine_tune),
             style = MaterialTheme.typography.titleMedium,
           )
           localBands.forEachIndexed { idx, band ->
@@ -1379,11 +1408,49 @@ fun EqualizerScreen(
 }
 
 @Composable
+private fun SwitchRow(
+  title: String,
+  subtitle: String,
+  checked: Boolean,
+  onToggle: () -> Unit,
+  testTag: String,
+) {
+  Row(
+    modifier = Modifier
+      .widthIn(max = 640.dp)
+      .fillMaxWidth()
+      .toggleable(value = checked, role = Role.Switch, onValueChange = { onToggle() })
+      .testTag(testTag),
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(12.dp),
+  ) {
+    Column(modifier = Modifier.weight(1f)) {
+      Text(title, style = MaterialTheme.typography.titleMedium)
+      Text(
+        text = subtitle,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+    }
+    Switch(
+      checked = checked,
+      onCheckedChange = null,
+      colors = SwitchDefaults.colors(
+        checkedTrackColor = MaterialTheme.colorScheme.tertiary,
+        checkedThumbColor = Color.White,
+        uncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        uncheckedBorderColor = MaterialTheme.colorScheme.onSurfaceVariant,
+      ),
+    )
+  }
+}
+
+@Composable
 private fun DspEffectSlider(
   icon: ImageVector,
   iconTint: Color,
   title: String,
-  subtitle: String,
+  subtitle: String?,
   valueText: String,
   value: Float,
   valueRange: ClosedFloatingPointRange<Float>,
@@ -1412,13 +1479,15 @@ private fun DspEffectSlider(
         )
         Column {
           Text(title, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
-          Text(
-            text = subtitle,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-          )
+          if (subtitle != null) {
+            Text(
+              text = subtitle,
+              style = MaterialTheme.typography.labelSmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+              maxLines = 2,
+              overflow = TextOverflow.Ellipsis,
+            )
+          }
         }
       }
       Spacer(modifier = Modifier.width(8.dp))
@@ -1440,120 +1509,5 @@ private fun DspEffectSlider(
       ),
       modifier = Modifier.testTag(testTag),
     )
-  }
-}
-
-@Composable
-private fun EqResponseCurveCanvas(
-  rawBands: List<EqBandState>,
-  effectiveBands: List<EqBandState>,
-  enabled: Boolean,
-  modifier: Modifier = Modifier,
-) {
-  val lineColor = if (enabled) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant
-  val rawGuideColor = MaterialTheme.colorScheme.primary.copy(alpha = if (enabled) 0.48f else 0.25f)
-  val nodeColor = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-  val gridColor = MaterialTheme.colorScheme.outlineVariant
-  val bgColor = MaterialTheme.colorScheme.surfaceVariant
-
-  Box(
-    modifier = modifier.drawWithCache {
-      val cornerRadius = CornerRadius(14.dp.toPx(), 14.dp.toPx())
-      val padX = 18.dp.toPx()
-      val padY = 16.dp.toPx()
-      val usableW = (size.width - padX * 2f).coerceAtLeast(1f)
-      val usableH = (size.height - padY * 2f).coerceAtLeast(1f)
-      val midY = padY + usableH / 2f
-      val upperGridY = padY + usableH * 0.25f
-      val lowerGridY = padY + usableH * 0.75f
-      val subGridColor = gridColor.copy(alpha = 0.5f)
-      val curveStroke = Stroke(width = 3.5.dp.toPx(), cap = StrokeCap.Round)
-      val rawStroke = Stroke(
-        width = 1.8.dp.toPx(),
-        cap = StrokeCap.Round,
-        pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f), 0f),
-      )
-      val outerNodeRadius = 6.dp.toPx()
-      val innerNodeRadius = 4.5.dp.toPx()
-
-      fun mapPoints(list: List<EqBandState>): List<Offset> {
-        if (list.isEmpty()) return emptyList()
-        return list.mapIndexed { idx, band ->
-          val x = if (list.size == 1) {
-            size.width / 2f
-          } else {
-            padX + (idx.toFloat() / (list.size - 1)) * usableW
-          }
-          val span = (band.maxLevelMb - band.minLevelMb).coerceAtLeast(1).toFloat()
-          val normalized = ((band.levelMb - band.minLevelMb) / span).coerceIn(0f, 1f)
-          val y = padY + (1f - normalized) * usableH
-          Offset(x, y)
-        }
-      }
-
-      fun buildSpline(pts: List<Offset>): Path? {
-        if (pts.isEmpty()) return null
-        return Path().apply {
-          moveTo(pts.first().x, pts.first().y)
-          for (i in 0 until pts.size - 1) {
-            val p0 = pts[i]
-            val p1 = pts[i + 1]
-            val controlX = (p0.x + p1.x) / 2f
-            cubicTo(controlX, p0.y, controlX, p1.y, p1.x, p1.y)
-          }
-        }
-      }
-
-      val points = mapPoints(effectiveBands)
-      val rawPoints = mapPoints(rawBands)
-      val curvePath = buildSpline(points)
-      val rawPath = buildSpline(rawPoints)
-
-      val fillPath = if (curvePath != null && points.isNotEmpty()) {
-        Path().apply {
-          addPath(curvePath)
-          lineTo(points.last().x, size.height - padY)
-          lineTo(points.first().x, size.height - padY)
-          close()
-        }
-      } else {
-        null
-      }
-
-      val fillBrush = Brush.verticalGradient(
-        colors = listOf(lineColor.copy(alpha = 0.34f), Color.Transparent),
-      )
-
-      onDrawBehind {
-        drawRoundRect(
-          color = bgColor,
-          cornerRadius = cornerRadius,
-        )
-        drawLine(gridColor, Offset(padX, midY), Offset(size.width - padX, midY), strokeWidth = 2f)
-        drawLine(subGridColor, Offset(padX, upperGridY), Offset(size.width - padX, upperGridY), strokeWidth = 1f)
-        drawLine(subGridColor, Offset(padX, lowerGridY), Offset(size.width - padX, lowerGridY), strokeWidth = 1f)
-
-        if (rawPath != null) {
-          drawPath(path = rawPath, color = rawGuideColor, style = rawStroke)
-        }
-        if (curvePath != null && fillPath != null) {
-          drawPath(path = fillPath, brush = fillBrush)
-          drawPath(path = curvePath, color = lineColor, style = curveStroke)
-          for (pt in points) {
-            drawCircle(color = bgColor, radius = outerNodeRadius, center = pt)
-            drawCircle(color = nodeColor, radius = innerNodeRadius, center = pt)
-          }
-        }
-      }
-    },
-  )
-}
-
-private fun formatFrequencyLabel(hz: Int): String {
-  return if (hz >= 1000) {
-    val khz = hz / 1000f
-    if (khz % 1f == 0f) "\u2066${khz.toInt()} kHz\u2069" else String.format(Locale.US, "\u2066%.1f kHz\u2069", khz)
-  } else {
-    "\u2066$hz Hz\u2069"
   }
 }

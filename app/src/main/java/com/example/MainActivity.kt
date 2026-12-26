@@ -861,6 +861,8 @@ private fun WaveDeckApp(
                   onApplyQuickMode = { viewModel.applyQuickSoundMode(it) },
                   onPreviewBandLevels = { viewModel.previewBandLevels(it) },
                   onCommitBandLevels = { viewModel.commitBandLevels(it) },
+                  onPreviewSpatial8d = { period, depth -> viewModel.previewSpatial8d(period, depth) },
+                  onCommitSpatial8d = { on, period, depth -> viewModel.commitSpatial8d(on, period, depth) },
                   onPreviewBassBoost = { viewModel.previewBassBoost(it) },
                   onCommitBassBoost = { viewModel.commitBassBoost(it) },
                   onPreviewWarmthBoost = { viewModel.previewWarmthBoost(it) },
@@ -1111,6 +1113,7 @@ private fun CloudMiniTransportStrip(
       onClick = onOpenCloudPlayer,
       shape = glassShape,
       color = glassColor,
+      contentColor = MaterialTheme.colorScheme.onSurface,
       border = glassBorder,
       shadowElevation = if (floatingGlass) 10.dp else 0.dp,
       modifier = Modifier
@@ -1236,6 +1239,8 @@ private fun MiniTransportStrip(
       onClick = onOpenMedia,
       shape = glassShape,
       color = glassColor,
+      // The translucent color has no automatic text color, which left the title black.
+      contentColor = MaterialTheme.colorScheme.onSurface,
       border = glassBorder,
       shadowElevation = if (floatingGlass) 10.dp else 0.dp,
       modifier = Modifier

@@ -1,6 +1,8 @@
 # Changelog — WaveDeck
 
 ## Unreleased / Current Update
+- **Equalizer rebuilt**: drag-to-adjust curve with six bands (60 Hz to 15 kHz) processed inside the player, so it is the same on every phone; 12 more presets; saved curves from the old 5-band equalizer are converted. No sign-in needed.
+- **8D Audio**: sound circles around the listener, with adjustable speed and distance, for radio, music and video.
 - Added **Worldwide Live Radio Explorer** (`RadioExplorerScreen`) powered by Radio Browser API mirrors with Trending, Saudi Arabia, News, Music, Sports, Quran/Faith, Favorites, Recent, low-bandwidth mode (`<=96 kbps`), ICY metadata, sharing, broken-stream reporting, and automatic reconnection while keeping the **250 ms low-latency** ExoPlayer pipeline and Car Anti-Whine DSP.
 - Added **Media3 MediaSessionService** (`WaveDeckMediaService`) + HLS support for background playback, lock-screen controls, and Bluetooth car controls.
 - Added **Personal 24/7 Internet Radio Station** (`PersonalBroadcastScreen`) with AzuraCast/Icecast status monitoring, Keystore AES-256-GCM credential protection, AutoDJ queue selection, and opt-in Live Mic Check.

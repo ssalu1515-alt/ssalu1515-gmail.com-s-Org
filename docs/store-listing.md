@@ -25,7 +25,7 @@ WaveDeck turns your phone into a car audio deck. Play live radio from around the
 • Play all, shuffle and search across your library
 
 🎚️ STUDIO SOUND & SPEAKER EQ
-• 5-band equalizer with bass, warmth, clarity and spatial controls
+• 6-band drag-to-adjust equalizer, 26 presets, bass, warmth and clarity controls, and 8D audio
 • Ready-made sound profiles: Car Clean, Car Bass, Deep Bass, Highway, Old Speaker Fix, Hi-Fi Studio, Vocal, Club & EDM, Rock & Live, Night / Soft and more
 • Save unlimited custom EQ presets with your own names, and edit them any time
 • One-tap speaker boosters for old or weak speakers and high-power systems
