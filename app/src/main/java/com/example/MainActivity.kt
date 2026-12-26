@@ -1098,6 +1098,7 @@ private fun CloudMiniTransportStrip(
       onClick = onOpenCloudPlayer,
       shape = glassShape,
       color = glassColor,
+      contentColor = MaterialTheme.colorScheme.onSurface,
       border = glassBorder,
       shadowElevation = if (floatingGlass) 10.dp else 0.dp,
       modifier = Modifier
@@ -1223,6 +1224,8 @@ private fun MiniTransportStrip(
       onClick = onOpenMedia,
       shape = glassShape,
       color = glassColor,
+      // The translucent color has no automatic text color, which left the title black.
+      contentColor = MaterialTheme.colorScheme.onSurface,
       border = glassBorder,
       shadowElevation = if (floatingGlass) 10.dp else 0.dp,
       modifier = Modifier
