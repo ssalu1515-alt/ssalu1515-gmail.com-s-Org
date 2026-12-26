@@ -11,7 +11,8 @@ equalizer, 8D audio, radio and music never need an account.
 1. Create a project at <https://supabase.com/dashboard>.
 2. **SQL Editor:** paste and run `supabase/migrations/20261226000000_accounts.sql`.
 3. **Authentication > URL Configuration > Redirect URLs:** add
-   `com.aistudio.wavedeck.fmxrqt://auth-callback`.
+   `com.aistudio.wavedeck.fmxrqt://auth-callback`, and set the **Site URL** to the same address. Failed
+   or expired sign-ins go to the Site URL, so otherwise users end up on a dead `localhost` page.
 
 ## 2. Google sign-in
 
