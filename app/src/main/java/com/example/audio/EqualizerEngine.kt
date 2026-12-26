@@ -1,16 +1,21 @@
 package com.example.audio
 
 import android.media.audiofx.BassBoost
-import android.media.audiofx.Equalizer
 import android.media.audiofx.LoudnessEnhancer
 import android.media.audiofx.Virtualizer
 import com.example.model.EqBandState
+import com.example.model.EqBands
 import com.example.model.EqPreset
 import com.example.model.SpeakerProfile
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.roundToInt
 
+/**
+ * WaveDeck's sound engine. The 6-band equalizer and 8D rotation run inside the player
+ * ([createAudioProcessor]), so they work the same on every phone. Bass boost, 3D surround and
+ * loudness use Android's built-in effects on the player's audio session.
+ */
 class EqualizerEngine {
 
   private data class PendingDspConfig(
@@ -38,15 +43,27 @@ class EqualizerEngine {
   @Volatile
   private var pendingConfig: PendingDspConfig? = null
 
-  private var equalizer: Equalizer? = null
   private var bassBoost: BassBoost? = null
   private var loudnessEnhancer: LoudnessEnhancer? = null
   private var virtualizer: Virtualizer? = null
   private var attachedSessionId: Int = 0
-  private var cachedBandCount: Int = 5
-  private var cachedMinLevelMb: Int = -1500
-  private var cachedMaxLevelMb: Int = 1500
-  private var cachedCenterFreqsHz: IntArray = intArrayOf(60, 230, 910, 3600, 14000)
+
+  @Volatile
+  private var dspConfig = DspConfig()
+
+  /** A new processor for each player; all of them follow this engine's live settings. */
+  fun createAudioProcessor(): WaveDeckAudioProcessor = WaveDeckAudioProcessor { dspConfig }
+
+  /** Turns 8D audio on or off. Independent of the equalizer switch. */
+  fun setSpatial8d(enabled: Boolean, periodSec: Int, depthPct: Int) {
+    synchronized(dspLock) {
+      dspConfig = dspConfig.copy(
+        spatial8dEnabled = enabled,
+        spatial8dPeriodSec = periodSec.toFloat(),
+        spatial8dDepth = depthPct / 100f,
+      )
+    }
+  }
 
   @Volatile
   var isDspAttached: Boolean = false
@@ -69,27 +86,10 @@ class EqualizerEngine {
       return defaultBands(bandLevelsMb)
     }
     synchronized(dspLock) {
-      if (attachedSessionId != audioSessionId || equalizer == null) {
+      if (attachedSessionId != audioSessionId) {
         releaseLocked()
         attachedSessionId = audioSessionId
-        try {
-          val eq = Equalizer(0, audioSessionId).apply {
-            enabled = eqEnabled || antiWhineActive
-          }
-          equalizer = eq
-          val count = eq.numberOfBands.toInt().coerceAtLeast(1)
-          val range = eq.bandLevelRange
-          cachedBandCount = count
-          cachedMinLevelMb = range[0].toInt()
-          cachedMaxLevelMb = range[1].toInt()
-          cachedCenterFreqsHz = IntArray(count) { idx ->
-            (eq.getCenterFreq(idx.toShort()) / 1000).coerceAtLeast(20)
-          }
-          isDspAttached = true
-        } catch (_: Throwable) {
-          equalizer = null
-          isDspAttached = false
-        }
+        isDspAttached = true
 
         try {
           val effectiveBass = computeEffectiveBassStrength(bassStrength, speakerProfile, bassGuardEnabled)
@@ -138,7 +138,7 @@ class EqualizerEngine {
         clarityBoostPct = clarityBoostPct,
         bassGuardEnabled = bassGuardEnabled,
       )
-      return buildBandStatesLocked(bandLevelsMb)
+      return defaultBands(bandLevelsMb)
     }
   }
 
@@ -236,36 +236,23 @@ class EqualizerEngine {
     clarityBoostPct: Int = 0,
     bassGuardEnabled: Boolean = true,
   ) {
-    equalizer?.let { eq ->
-      try {
-        val shouldEnableEq = eqEnabled || antiWhineActive
-        if (eq.enabled != shouldEnableEq) {
-          eq.enabled = shouldEnableEq
-        }
-        val count = cachedBandCount
-        val min = cachedMinLevelMb
-        val max = cachedMaxLevelMb
-        for (i in 0 until count) {
-          val baseLevel = bandLevelsMb.getOrElse(i) { 0 }
-          val centerHz = cachedCenterFreqsHz.getOrElse(i) { 1000 }
-          val effective = computeEffectiveBandLevelMb(
-            baseLevelMb = baseLevel,
-            centerFreqHz = centerHz,
-            minLevelMb = min,
-            maxLevelMb = max,
-            eqEnabled = eqEnabled,
-            speakerProfile = speakerProfile,
-            warmthBoostPct = warmthBoostPct,
-            clarityBoostPct = clarityBoostPct,
-            bassStrength = bassStrength,
-            bassGuardEnabled = bassGuardEnabled,
-            antiWhineActive = antiWhineActive,
-          )
-          eq.setBandLevel(i.toShort(), effective.toShort())
-        }
-      } catch (_: Throwable) {
-      }
-    }
+    dspConfig = dspConfig.copy(
+      bandLevelsMb = EqBands.FREQS_HZ.mapIndexed { i, hz ->
+        computeEffectiveBandLevelMb(
+          baseLevelMb = bandLevelsMb.getOrElse(i) { 0 },
+          centerFreqHz = hz,
+          minLevelMb = EqBands.MIN_LEVEL_MB,
+          maxLevelMb = EqBands.MAX_LEVEL_MB,
+          eqEnabled = eqEnabled,
+          speakerProfile = speakerProfile,
+          warmthBoostPct = warmthBoostPct,
+          clarityBoostPct = clarityBoostPct,
+          bassStrength = bassStrength,
+          bassGuardEnabled = bassGuardEnabled,
+          antiWhineActive = antiWhineActive,
+        )
+      },
+    )
 
     bassBoost?.let { bb ->
       try {
@@ -309,39 +296,7 @@ class EqualizerEngine {
     }
   }
 
-  fun readBands(fallbackLevels: List<Int>): List<EqBandState> {
-    synchronized(dspLock) {
-      return buildBandStatesLocked(fallbackLevels)
-    }
-  }
-
-  private fun buildBandStatesLocked(fallbackLevels: List<Int>): List<EqBandState> {
-    val eq = equalizer ?: return defaultBands(fallbackLevels)
-    return try {
-      val count = cachedBandCount
-      val min = cachedMinLevelMb
-      val max = cachedMaxLevelMb
-      (0 until count).map { idx ->
-        val centerHz = cachedCenterFreqsHz.getOrElse(idx) {
-          (eq.getCenterFreq(idx.toShort()) / 1000).coerceAtLeast(20)
-        }
-        val level = if (idx < fallbackLevels.size) {
-          fallbackLevels[idx].coerceIn(min, max)
-        } else {
-          eq.getBandLevel(idx.toShort()).toInt()
-        }
-        EqBandState(
-          bandIndex = idx,
-          centerFreqHz = centerHz,
-          levelMb = level,
-          minLevelMb = min,
-          maxLevelMb = max,
-        )
-      }
-    } catch (_: Throwable) {
-      defaultBands(fallbackLevels)
-    }
-  }
+  fun readBands(fallbackLevels: List<Int>): List<EqBandState> = defaultBands(fallbackLevels)
 
   fun computePresetLevels(preset: EqPreset, bands: List<EqBandState>): List<Int> {
     if (preset == EqPreset.CUSTOM) return bands.map { it.levelMb }
@@ -364,10 +319,6 @@ class EqualizerEngine {
 
   private fun releaseLocked() {
     try {
-      equalizer?.release()
-    } catch (_: Throwable) {
-    }
-    try {
       bassBoost?.release()
     } catch (_: Throwable) {
     }
@@ -379,7 +330,6 @@ class EqualizerEngine {
       loudnessEnhancer?.release()
     } catch (_: Throwable) {
     }
-    equalizer = null
     bassBoost = null
     virtualizer = null
     loudnessEnhancer = null
@@ -387,18 +337,16 @@ class EqualizerEngine {
     isDspAttached = false
   }
 
-  private fun defaultBands(levels: List<Int>): List<EqBandState> {
-    val freqs = listOf(60, 230, 910, 3600, 14000)
-    return freqs.mapIndexed { idx, hz ->
+  private fun defaultBands(levels: List<Int>): List<EqBandState> =
+    EqBands.FREQS_HZ.mapIndexed { idx, hz ->
       EqBandState(
         bandIndex = idx,
         centerFreqHz = hz,
-        levelMb = levels.getOrElse(idx) { 0 }.coerceIn(-1500, 1500),
-        minLevelMb = -1500,
-        maxLevelMb = 1500,
+        levelMb = levels.getOrElse(idx) { 0 }.coerceIn(EqBands.MIN_LEVEL_MB, EqBands.MAX_LEVEL_MB),
+        minLevelMb = EqBands.MIN_LEVEL_MB,
+        maxLevelMb = EqBands.MAX_LEVEL_MB,
       )
     }
-  }
 
   companion object {
     fun computeEffectiveBassStrength(
@@ -481,8 +429,8 @@ class EqualizerEngine {
         0
       } else {
         when {
-          centerFreqHz in 700..2499 -> (clarity * 3.5f).roundToInt()
-          centerFreqHz in 2500..6500 -> (clarity * 4.5f).roundToInt()
+          centerFreqHz in 700..2399 -> (clarity * 3.5f).roundToInt()
+          centerFreqHz in 2400..6500 -> (clarity * 4.5f).roundToInt()
           centerFreqHz > 6500 -> (clarity * 3.4f).roundToInt()
           else -> 0
         }
@@ -501,7 +449,7 @@ class EqualizerEngine {
         }
       }
 
-      val finalLevel = if (antiWhineActive && centerFreqHz >= 2500) {
+      val finalLevel = if (antiWhineActive && centerFreqHz >= 2400) {
         // Notch out high-pitched car AUX/FM alternator & hiss whine (3-14 kHz)
         (combined - 350).coerceAtMost(-250)
       } else {

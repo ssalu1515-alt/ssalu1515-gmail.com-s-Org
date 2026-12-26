@@ -253,6 +253,7 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
     onStreamUnreachable = { failedTrack ->
       handleStreamUnreachable(failedTrack)
     },
+    createAudioProcessor = { eqEngine.createAudioProcessor() },
   )
 
   val playbackProgress: StateFlow<PlaybackProgress> = playerController.progress
@@ -1030,6 +1031,7 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
       }
     }
     eqBandsFlow.value = initialBands
+    eqEngine.setSpatial8d(settings.spatial8dEnabled, settings.spatial8dPeriodSec, settings.spatial8dDepthPct)
     eqEngine.applySettingsAsync(
       eqEnabled = settings.eqEnabled,
       bandLevelsMb = initialBands.map { it.levelMb },
@@ -2193,6 +2195,16 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
       prefsRepo.deleteCustomEqPreset(id)
       bannerMessageFlow.value = if (name != null) text.getString(R.string.deleted_preset, name) else text.getString(R.string.deleted_custom_preset)
     }
+  }
+
+  /** Heard live while a slider moves; [commitSpatial8d] also saves it. */
+  fun previewSpatial8d(periodSec: Int, depthPct: Int) {
+    eqEngine.setSpatial8d(latestSettings.spatial8dEnabled, periodSec, depthPct)
+  }
+
+  fun commitSpatial8d(enabled: Boolean, periodSec: Int, depthPct: Int) {
+    eqEngine.setSpatial8d(enabled, periodSec, depthPct)
+    viewModelScope.launch { prefsRepo.saveSpatial8d(enabled, periodSec, depthPct) }
   }
 
   fun previewBassBoost(strength: Int) {

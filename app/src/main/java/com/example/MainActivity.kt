@@ -846,6 +846,8 @@ private fun WaveDeckApp(
                   onApplyQuickMode = { viewModel.applyQuickSoundMode(it) },
                   onPreviewBandLevels = { viewModel.previewBandLevels(it) },
                   onCommitBandLevels = { viewModel.commitBandLevels(it) },
+                  onPreviewSpatial8d = { period, depth -> viewModel.previewSpatial8d(period, depth) },
+                  onCommitSpatial8d = { on, period, depth -> viewModel.commitSpatial8d(on, period, depth) },
                   onPreviewBassBoost = { viewModel.previewBassBoost(it) },
                   onCommitBassBoost = { viewModel.commitBassBoost(it) },
                   onPreviewWarmthBoost = { viewModel.previewWarmthBoost(it) },
