@@ -5,7 +5,6 @@
     <string name="account">Account</string>
     <string name="account_deleted">Account deleted</string>
     <string name="account_deletion_failed">Account deletion failed</string>
-    <string name="account_deletion_failed_2">Account deletion failed.</string>
     <string name="active">Active: %1$s</string>
     <string name="active_2">Active</string>
     <string name="active_audio_route">Active Audio Route</string>
@@ -139,7 +138,6 @@
     <string name="connection_troubleshooting_support">Connection Troubleshooting &amp; Support</string>
     <string name="continue_with_google">Continue with Google</string>
     <string name="copy">%1$s Copy</string>
-    <string name="couldn_t_reach_wavedeck_cloud">Couldn\'t reach WaveDeck cloud.</string>
     <string name="country_ae">UAE</string>
     <string name="country_all">All Countries</string>
     <string name="country_de">Germany</string>
@@ -194,7 +192,6 @@
     <string name="edit_re_save_preset">Edit &amp; Re-save Preset</string>
     <string name="enable_low_bandwidth_mode_in_settings">Enable Low-Bandwidth mode in Settings if driving through weak cellular coverage.</string>
     <string name="enjoy_lossless_digital_playback_without_any">Enjoy lossless digital playback without any alternator whine or FM interference.</string>
-    <string name="eq_preset_backup_isn_t_switched">EQ preset backup isn\'t switched on in this build yet. Your presets stay saved on this phone.</string>
     <string name="eq_preset_label_acoustic">Acoustic</string>
     <string name="eq_preset_label_car_bass">Car Bass</string>
     <string name="eq_preset_label_car_clean">Car Clean</string>
@@ -496,16 +493,12 @@
     <string name="shuffle_off">Shuffle off</string>
     <string name="shuffle_on">Shuffle on</string>
     <string name="shuffle_videos">Shuffle Videos</string>
-    <string name="sign_in_failed_to_start">Sign-in failed to start: %1$s</string>
     <string name="sign_in_is_not_set_up">Sign-in is not set up in this build.</string>
-    <string name="sign_in_is_not_set_up_2">Sign-in is not set up in this build (missing Clerk key).</string>
     <string name="sign_in_is_not_set_up_3">Sign-in is not set up.</string>
     <string name="sign_in_sign_up">Sign In / Sign Up</string>
     <string name="sign_in_to_back_up_your">Sign in to back up your EQ presets and restore them on any phone.</string>
     <string name="sign_in_to_use_the_cloud">Sign in to use the Cloud hub and back up your EQ presets.</string>
     <string name="sign_out">Sign out</string>
-    <string name="sign_out_failed">Sign-out failed</string>
-    <string name="sign_out_failed_2">Sign-out failed.</string>
     <string name="sign_up_sign_in_required">Sign Up / Sign In Required</string>
     <string name="signed_in_as_play_youtube_spotify">Signed in as %1$s. Play YouTube, Spotify, SoundCloud, Apple Music, or any custom cloud app in-app with uninterrupted background audio &amp; video.</string>
     <string name="signed_in_with_google">Signed in with Google</string>

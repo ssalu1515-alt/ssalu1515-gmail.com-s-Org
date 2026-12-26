@@ -22,6 +22,7 @@ debug.keystore
 *.jks
 *.keystore
 
-# Convex backend
+# Local backend tooling
 node_modules/
 .env.local
+.convex/

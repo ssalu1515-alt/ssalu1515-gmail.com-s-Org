@@ -23,7 +23,6 @@ import com.example.data.PersistedSettings
 import com.example.data.PersonalBroadcastRepository
 import com.example.data.RadioBrowserRepository
 import com.example.data.RadioDirectoryResult
-import com.example.data.CloudUser
 import com.example.data.SecureCredentialStore
 import com.example.data.WaveDeckCloud
 import com.example.data.TunerAudioSource
@@ -2640,18 +2639,18 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
   }
 
   /**
-   * Real sign-in: Google's account picker, verified by Google and Clerk. The account shown in
-   * the app is updated by [observeCloudAccount] when Clerk reports the new session.
+   * Google sign-in in the browser, verified by Google and Supabase. The account shown in the app
+   * is updated by [observeCloudAccount] when the new session arrives.
    */
   fun signInWithGoogle(onResult: (Boolean, String) -> Unit) {
     viewModelScope.launch {
-      WaveDeckCloud.signInWithGoogle()
+      WaveDeckCloud.signInWithGoogle { url -> AppUpdateChecker.openUrlInBrowser(appContext, url) }
         .onSuccess { onResult(true, text.getString(R.string.signed_in_with_google)) }
         .onFailure { onResult(false, it.message ?: text.getString(R.string.google_sign_in_failed)) }
     }
   }
 
-  /** Permanently deletes the Google account's WaveDeck data and Clerk account. */
+  /** Permanently deletes the WaveDeck account and its EQ backup. */
   fun deleteAccount(onResult: (Boolean, String) -> Unit) {
     viewModelScope.launch {
       cloudSyncReady = false
@@ -2669,14 +2668,13 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
     viewModelScope.launch {
       cloudSyncReady = false
       WaveDeckCloud.signOut()
-        .onSuccess { bannerMessageFlow.value = text.getString(R.string.signed_out_of_wavedeck) }
-        .onFailure { bannerMessageFlow.value = it.message ?: text.getString(R.string.sign_out_failed) }
+      bannerMessageFlow.value = text.getString(R.string.signed_out_of_wavedeck)
     }
   }
 
   /**
-   * Mirrors the Clerk session into the app's account state (which gates the Cloud hub), and on
-   * each new sign-in stores the profile in Convex and restores the EQ preset backup.
+   * Mirrors the Supabase session into the app's account state (which gates the Cloud hub), and on
+   * each new sign-in restores the EQ preset backup.
    * Accounts from the old phone-only login, or the former simulated Google/Apple buttons, are
    * signed out because they were never verified.
    */
@@ -2684,21 +2682,20 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
     viewModelScope.launch(Dispatchers.IO) {
       SecureCredentialStore.clearLegacyAccountPasswords(appContext)
     }
-    if (!WaveDeckCloud.isClerkConfigured || WaveDeckCloud.initError.value != null) {
+    if (!WaveDeckCloud.isConfigured) {
       viewModelScope.launch { signOutLocalAccountIfNeeded() }
       return
     }
     viewModelScope.launch {
-      WaveDeckCloud.isReady.first { it }
+      WaveDeckCloud.restore(appContext)
       var lastUserId: String? = null
-      WaveDeckCloud.userFlow.collect { user ->
-        if (user == null) {
+      WaveDeckCloud.user.collect { cloudUser ->
+        if (cloudUser == null) {
           cloudSyncReady = false
           lastUserId = null
           signOutLocalAccountIfNeeded()
           return@collect
         }
-        val cloudUser = WaveDeckCloud.toCloudUser(user)
         val current = prefsRepo.settingsFlow.first().userAccount
         if (!current.isAuthenticated || current.email != cloudUser.email ||
           current.displayName != cloudUser.name || current.authProvider != "google"
@@ -2716,7 +2713,7 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
         if (cloudUser.id != lastUserId) {
           lastUserId = cloudUser.id
           cloudSyncReady = false
-          launch { syncCloudOnSignIn(cloudUser) }
+          launch { syncCloudOnSignIn() }
         }
       }
     }
@@ -2739,10 +2736,8 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
     }
   }
 
-  private suspend fun syncCloudOnSignIn(user: CloudUser) {
-    if (!WaveDeckCloud.isConvexConfigured) return
+  private suspend fun syncCloudOnSignIn() {
     try {
-      WaveDeckCloud.storeProfile(user)
       val cloud = prefsRepo.decodeCustomEqPresetsJson(WaveDeckCloud.fetchEqPresetsJson())
       val local = prefsRepo.settingsFlow.first().customEqPresets
       val merged = CustomEqPresetOps.mergeBackup(local, cloud)

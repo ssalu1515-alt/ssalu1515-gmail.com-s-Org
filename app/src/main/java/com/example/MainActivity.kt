@@ -339,6 +339,21 @@ class MainActivity : ComponentActivity() {
     }
   }
 
+  override fun onResume() {
+    super.onResume()
+    // Coming back with sign-in still waiting means the browser was closed: AuthRedirectActivity
+    // clears the wait before this activity resumes when sign-in did finish.
+    if (leftForBrowser) com.example.data.WaveDeckCloud.cancelPendingSignIn()
+    leftForBrowser = false
+  }
+
+  override fun onStop() {
+    super.onStop()
+    leftForBrowser = true
+  }
+
+  private var leftForBrowser = false
+
   override fun onPause() {
     super.onPause()
     CloudWebPlaybackManager.onHostActivityPaused(this)
