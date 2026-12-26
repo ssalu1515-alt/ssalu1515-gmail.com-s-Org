@@ -51,6 +51,17 @@ class EqualizerEngine {
   @Volatile
   private var dspConfig = DspConfig()
 
+  /** Told about every sound change, so the Cloud hub's web players can follow it. */
+  @Volatile
+  var onSoundChanged: ((CloudSound) -> Unit)? = null
+
+  private var cloudSound = CloudSound()
+
+  private fun publishCloudSoundLocked(next: CloudSound) {
+    cloudSound = next
+    onSoundChanged?.invoke(next)
+  }
+
   /** A new processor for each player; all of them follow this engine's live settings. */
   fun createAudioProcessor(): WaveDeckAudioProcessor = WaveDeckAudioProcessor { dspConfig }
 
@@ -62,6 +73,7 @@ class EqualizerEngine {
         spatial8dPeriodSec = periodSec.toFloat(),
         spatial8dDepth = depthPct / 100f,
       )
+      publishCloudSoundLocked(cloudSound.copy(dsp = dspConfig))
     }
   }
 
@@ -252,6 +264,19 @@ class EqualizerEngine {
           antiWhineActive = antiWhineActive,
         )
       },
+    )
+    publishCloudSoundLocked(
+      CloudSound(
+        dsp = dspConfig,
+        bassStrength = if (eqEnabled) {
+          computeEffectiveBassStrength(bassStrength, speakerProfile, bassGuardEnabled)
+        } else {
+          0
+        },
+        // Same rule as LoudnessEnhancer below: never any extra gain while Anti-Whine is on.
+        loudnessGainMb = if (eqEnabled && !antiWhineActive) loudnessGainMb.coerceIn(0, 1000) else 0,
+        widenStrength = if (eqEnabled) virtualizerStrength.coerceIn(0, 1000) else 0,
+      ),
     )
 
     bassBoost?.let { bb ->

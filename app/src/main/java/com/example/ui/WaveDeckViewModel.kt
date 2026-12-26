@@ -609,6 +609,7 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
     lastAudioTrackIdFlow.value = firstAudio.id
     lastVideoTrackIdFlow.value = firstVideo.id
 
+    eqEngine.onSoundChanged = CloudWebPlaybackManager::setSound
     CloudWebPlaybackManager.onCloudMediaStarted = {
       if (playerController.snapshot.value.isPlaying) {
         playerController.pause()
@@ -2851,6 +2852,7 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
   override fun onCleared() {
     super.onCleared()
     CloudWebPlaybackManager.onCloudMediaStarted = null
+    eqEngine.onSoundChanged = null
     sleepTimerJob?.cancel()
     radioFetchJob?.cancel()
     tunerFetchJob?.cancel()

@@ -12,6 +12,7 @@ import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
+import android.webkit.JsResult
 import android.webkit.PermissionRequest
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebChromeClient
@@ -19,6 +20,8 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -136,6 +139,20 @@ object CloudWebPlaybackManager {
 
   var onCloudMediaStarted: (() -> Unit)? = null
 
+  @Volatile
+  private var soundJson: String = CloudSound().toJson()
+
+  /** The page script picks this up within a moment (see assets/cloud_eq.js). */
+  fun setSound(sound: CloudSound) {
+    soundJson = sound.toJson()
+  }
+
+  private var equalizerScript: String? = null
+
+  private fun equalizerScript(context: Context): String = equalizerScript
+    ?: context.assets.open("cloud_eq.js").bufferedReader().use { it.readText() }
+      .also { equalizerScript = it }
+
   private val backgroundGuardScript = """
     (function() {
       try {
@@ -215,6 +232,9 @@ object CloudWebPlaybackManager {
   """.trimIndent()
 
   private class JsBridge {
+    @JavascriptInterface
+    fun soundConfig(): String = soundJson
+
     @JavascriptInterface
     fun onMediaStateChanged(playing: Boolean) {
       mainHandler.post {
@@ -317,6 +337,14 @@ object CloudWebPlaybackManager {
 
       addJavascriptInterface(JsBridge(), "WaveDeckBridge")
 
+      // Before any page script runs, and in embedded players (frames) too. Old WebViews that lack
+      // this get the script when the page has started, in the main frame only.
+      val eqScript = equalizerScript(ctx)
+      val eqAtDocumentStart = WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)
+      if (eqAtDocumentStart) {
+        WebViewCompat.addDocumentStartJavaScript(this, eqScript, setOf("*"))
+      }
+
       webViewClient = object : WebViewClient() {
         override fun shouldOverrideUrlLoading(
           view: WebView?,
@@ -331,6 +359,7 @@ object CloudWebPlaybackManager {
         override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
           super.onPageStarted(view, url, favicon)
           view?.evaluateJavascript(backgroundGuardScript, null)
+          if (!eqAtDocumentStart) view?.evaluateJavascript(eqScript, null)
           _state.update {
             it.copy(
               currentUrl = url ?: it.currentUrl,
@@ -343,6 +372,7 @@ object CloudWebPlaybackManager {
         override fun onPageFinished(view: WebView?, url: String?) {
           super.onPageFinished(view, url)
           view?.evaluateJavascript(backgroundGuardScript, null)
+          if (!eqAtDocumentStart) view?.evaluateJavascript(eqScript, null)
           _state.update {
             it.copy(
               pageProgress = 1.0f,
@@ -379,6 +409,18 @@ object CloudWebPlaybackManager {
             _state.update { it.copy(pageTitle = title) }
             appContext?.let { syncForegroundService(it) }
           }
+        }
+
+        override fun onJsBeforeUnload(
+          view: WebView?,
+          url: String?,
+          message: String?,
+          result: JsResult?,
+        ): Boolean {
+          // Apple Music asks "leave this page?" while it plays. This WebView has no window to ask
+          // in, and Android then stays on the page, so the next cloud app never opened.
+          result?.confirm()
+          return true
         }
 
         override fun onPermissionRequest(request: PermissionRequest?) {

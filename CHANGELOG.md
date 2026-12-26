@@ -2,6 +2,7 @@
 
 ## Unreleased / Current Update
 - **Equalizer rebuilt**: drag-to-adjust curve with six bands (60 Hz to 15 kHz) processed inside the player, so it is the same on every phone; 12 more presets; saved curves from the old 5-band equalizer are converted. No sign-in needed.
+- **Equalizer and 8D for Cloud apps**: the same EQ, bass boost and 8D now also work in YouTube, Spotify, SoundCloud, Apple Music and added web apps in the Cloud hub.
 - **8D Audio**: sound circles around the listener, with adjustable speed and distance, for radio, music and video.
 - Added **Worldwide Live Radio Explorer** (`RadioExplorerScreen`) powered by Radio Browser API mirrors with Trending, Saudi Arabia, News, Music, Sports, Quran/Faith, Favorites, Recent, low-bandwidth mode (`<=96 kbps`), ICY metadata, sharing, broken-stream reporting, and automatic reconnection while keeping the **250 ms low-latency** ExoPlayer pipeline and Car Anti-Whine DSP.
 - Added **Media3 MediaSessionService** (`WaveDeckMediaService`) + HLS support for background playback, lock-screen controls, and Bluetooth car controls.
