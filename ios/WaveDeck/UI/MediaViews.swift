@@ -18,7 +18,7 @@ struct TrackRow: View {
                         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(track.title).font(.body(16, .semibold)).foregroundStyle(isCurrent ? palette.accent : palette.text)
+                        Text(track.title).font(.body(16)).foregroundStyle(isCurrent ? palette.accent : palette.text)
                         Text(track.genre.isEmpty ? track.artist : "\(track.artist) · \(track.genre)")
                             .font(.body(13)).foregroundStyle(palette.secondary)
                     }
@@ -54,7 +54,7 @@ private struct AddButton: View {
 
     var body: some View {
         Button { picking = true } label: {
-            Label(title, systemImage: "plus").font(.body(16, .semibold)).foregroundStyle(palette.wave)
+            Label(title, systemImage: "plus").font(.body(16)).foregroundStyle(palette.wave)
                 .frame(maxWidth: .infinity, minHeight: 50)
                 .background(palette.waveSoft, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         }

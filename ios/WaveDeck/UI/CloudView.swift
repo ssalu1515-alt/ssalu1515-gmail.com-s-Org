@@ -112,7 +112,7 @@ struct CloudView: View {
                     icon("chevron.left", "Back", web.back)
                     icon("arrow.clockwise", "Reload", web.reload)
                     Spacer()
-                    Text(app.name).font(.body(16, .semibold)).foregroundStyle(palette.text).lineLimit(1)
+                    Text(app.name).font(.body(16)).foregroundStyle(palette.text).lineLimit(1)
                     Spacer()
                     if web.isLoading { ProgressView().frame(width: 44, height: 44) } else { Color.clear.frame(width: 44, height: 44) }
                     icon("xmark", "Close \(app.name)", web.close)
@@ -120,9 +120,9 @@ struct CloudView: View {
                 .padding(.horizontal, 8)
                 if let failure = web.failure {
                     VStack(spacing: 12) {
-                        Text("\(app.name) didn't open").font(.body(17, .semibold)).foregroundStyle(palette.text)
+                        Text("\(app.name) didn't open").font(.body(17)).foregroundStyle(palette.text)
                         Note(failure)
-                        Button("Try again", action: web.reload).font(.body(16, .semibold)).frame(minHeight: 44)
+                        Button("Try again", action: web.reload).font(.body(16)).frame(minHeight: 44)
                     }
                     .padding(24)
                     .frame(maxHeight: .infinity)
@@ -134,7 +134,7 @@ struct CloudView: View {
             Page(title: "Cloud") {
                 ForEach(WebApp.builtIn + model.saved.webApps) { row($0) }
                 Button { adding = true } label: {
-                    Label("Add a web app", systemImage: "plus").font(.body(16, .semibold)).foregroundStyle(palette.wave)
+                    Label("Add a web app", systemImage: "plus").font(.body(16)).foregroundStyle(palette.wave)
                         .frame(maxWidth: .infinity, minHeight: 50)
                         .background(palette.waveSoft, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 }
@@ -156,7 +156,7 @@ struct CloudView: View {
                         .background(Color(hex: app.colorHex), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(app.name).font(.body(16, .semibold)).foregroundStyle(palette.text)
+                        Text(app.name).font(.body(16)).foregroundStyle(palette.text)
                         Text(app.detail).font(.body(13)).foregroundStyle(palette.secondary)
                     }
                     Spacer(minLength: 0)

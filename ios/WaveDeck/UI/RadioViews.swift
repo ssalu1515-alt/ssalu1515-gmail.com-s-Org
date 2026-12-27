@@ -30,7 +30,7 @@ struct StationRow: View {
                     StationIcon(station: station).frame(width: 48, height: 48)
                         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(station.name).font(.body(16, .semibold))
+                        Text(station.name).font(.body(16))
                             .foregroundStyle(isCurrent ? palette.accent : palette.text)
                         Text(station.detail).font(.body(13)).foregroundStyle(palette.secondary)
                     }
@@ -95,9 +95,9 @@ struct RadioView: View {
             }
             if let failure, !isLocal, stations.isEmpty {
                 Card {
-                    Text("The station list didn't load").font(.body(16, .semibold)).foregroundStyle(palette.text)
+                    Text("The station list didn't load").font(.body(16)).foregroundStyle(palette.text)
                     Note(failure)
-                    Button("Try again") { attempt += 1 }.font(.body(16, .semibold)).frame(minHeight: 44)
+                    Button("Try again") { attempt += 1 }.font(.body(16)).frame(minHeight: 44)
                 }
             } else if isLoading && !isLocal && stations.isEmpty {
                 ProgressView().frame(maxWidth: .infinity).padding(40)
@@ -147,7 +147,7 @@ struct TunerView: View {
     var body: some View {
         Page(title: "Tuner") {
             Card {
-                Text(region.rawValue).font(.body(13, .semibold)).foregroundStyle(palette.accent)
+                Text(region.rawValue).font(.body(13)).foregroundStyle(palette.accent)
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(String(format: "%.1f", model.saved.frequency)).font(.dial(64)).foregroundStyle(palette.accent)
                         .minimumScaleFactor(0.6).lineLimit(1)
@@ -157,19 +157,19 @@ struct TunerView: View {
                 dial
                 VStack(spacing: 4) {
                     Text(station?.name ?? (failure == nil ? "Finding stations…" : "Stations didn't load"))
-                        .font(.body(17, .semibold)).foregroundStyle(palette.text)
+                        .font(.body(17)).foregroundStyle(palette.text)
                     Text(station?.detail ?? failure ?? " ").font(.body(13)).foregroundStyle(palette.secondary)
                 }
                 .lineLimit(1)
                 .frame(maxWidth: .infinity)
                 if failure != nil && model.tunerStations.isEmpty {
-                    Button("Try again") { attempt += 1 }.font(.body(16, .semibold)).frame(maxWidth: .infinity, minHeight: 44)
+                    Button("Try again") { attempt += 1 }.font(.body(16)).frame(maxWidth: .infinity, minHeight: 44)
                 } else {
                     HStack(spacing: 20) {
                         step("chevron.left", "Tune down", by: -region.step)
                         Button(action: playOrPause) {
                             Label(isPlayingHere ? "Pause" : "Play", systemImage: isPlayingHere ? "pause.fill" : "play.fill")
-                                .font(.body(17, .semibold)).foregroundStyle(palette.onAccent)
+                                .font(.body(17)).foregroundStyle(palette.onAccent)
                                 .frame(maxWidth: .infinity, minHeight: 56)
                                 .background(palette.accent, in: Capsule())
                         }
@@ -262,7 +262,7 @@ struct TunerView: View {
         let mhz = model.saved.dialPresets[i]
         let isOn = abs(mhz - model.saved.frequency) < 0.05
         return VStack(spacing: 2) {
-            Text("CH \(i + 1)").font(.body(12, .medium)).foregroundStyle(palette.secondary)
+            Text("CH \(i + 1)").font(.body(12)).foregroundStyle(palette.secondary)
             Text(String(format: "%.1f", mhz)).font(.dial(20)).foregroundStyle(isOn ? palette.accent : palette.text)
         }
         .frame(maxWidth: .infinity, minHeight: 64)

@@ -38,24 +38,12 @@ struct RootView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .overlay(alignment: .topTrailing) {
-                if !(tab == .cloud && web.app != nil) {
-                    Button { showSettings = true } label: {
-                        Image(systemName: "gearshape.fill").font(.system(size: 18))
-                            .foregroundStyle(palette.text)
-                            .frame(width: 44, height: 44)
-                            .background(palette.raised, in: Circle())
-                    }
-                    .accessibilityLabel("Settings and account")
-                    .padding(.trailing, 16)
-                    .padding(.top, 6)
-                }
-            }
             if player.item != nil { MiniPlayer() }
             tabBar(palette)
         }
         .background(palette.background.ignoresSafeArea())
         .environment(\.palette, palette)
+        .environment(\.showSettings) { showSettings = true }
         .tint(palette.accent)
         .preferredColorScheme(model.saved.theme == .light ? .light : .dark)
         .sheet(isPresented: $showSettings) {
@@ -82,7 +70,7 @@ struct RootView: View {
                 Button { tab = item } label: {
                     VStack(spacing: 4) {
                         Image(systemName: item.icon).font(.system(size: 19, weight: .medium)).frame(height: 24)
-                        Text(item.rawValue).font(.body(11, .medium)).lineLimit(1).minimumScaleFactor(0.8)
+                        Text(item.rawValue).font(.body(11)).lineLimit(1).minimumScaleFactor(0.8)
                     }
                     .foregroundStyle(tab == item ? palette.accent : palette.secondary)
                     .frame(maxWidth: .infinity, minHeight: 52)
@@ -151,7 +139,7 @@ struct MiniPlayer: View {
                 HStack(spacing: 12) {
                     Artwork(size: 44)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(player.title).font(.body(15, .semibold)).foregroundStyle(palette.text)
+                        Text(player.title).font(.body(15)).foregroundStyle(palette.text)
                         Text(player.subtitle).font(.body(13)).foregroundStyle(palette.secondary)
                     }
                     .lineLimit(1)
@@ -161,6 +149,7 @@ struct MiniPlayer: View {
             }
             .buttonStyle(.plain)
             .accessibilityHint("Opens the player")
+            .accessibilityIdentifier("mini-player")
             PlayButton(size: 44)
         }
         .padding(.horizontal, 14)
@@ -192,7 +181,7 @@ struct PlayerSheet: View {
             if case .station(let station) = player.item {
                 Button { model.toggleFavorite(station) } label: {
                     Label(model.isFavorite(station) ? "Saved" : "Save station",
-                          systemImage: model.isFavorite(station) ? "heart.fill" : "heart").font(.body(16, .medium))
+                          systemImage: model.isFavorite(station) ? "heart.fill" : "heart").font(.body(16))
                         .frame(minHeight: 44)
                 }
                 if !player.equalizerActive { Note("The equalizer can't reach this station's stream format.") }

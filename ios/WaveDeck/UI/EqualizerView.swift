@@ -11,7 +11,7 @@ struct EqualizerView: View {
         Page(title: "Equalizer") {
             Card {
                 Toggle(isOn: $model.saved.sound.eqEnabled) {
-                    Text("Equalizer").font(.body(17, .semibold)).foregroundStyle(palette.text)
+                    Text("Equalizer").font(.body(17)).foregroundStyle(palette.text)
                 }
                 EqGraph(levels: model.saved.sound.bandLevelsMb, isOn: model.saved.sound.eqEnabled) { model.setBand($0, to: $1) }
                 HStack {
@@ -22,7 +22,7 @@ struct EqualizerView: View {
                         naming = true
                     }
                 }
-                .font(.body(16, .semibold))
+                .font(.body(16))
                 .frame(minHeight: 44)
                 .disabled(!model.saved.sound.eqEnabled)
             }
@@ -40,17 +40,15 @@ struct EqualizerView: View {
             }
             Text("Presets").font(.display(20)).foregroundStyle(palette.text)
             ScrollView(.horizontal, showsIndicators: false) {
-                LazyHGrid(rows: [GridItem(.fixed(44), spacing: 8), GridItem(.fixed(44))], spacing: 8) {
-                    ForEach(EqPreset.allCases.filter { $0 != .custom }) { preset in
-                        Chip(title: preset.label, isOn: model.saved.sound.preset == preset) { model.select(preset) }
-                    }
+                VStack(alignment: .leading, spacing: 8) {
+                    presetRow(EqPreset.allCases.prefix(13))
+                    presetRow(EqPreset.allCases.dropFirst(13).filter { $0 != .custom })
                 }
             }
-            .frame(height: 96)
             Card {
                 Toggle(isOn: $model.saved.sound.spatial8d) {
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("8D audio").font(.body(17, .semibold)).foregroundStyle(palette.text)
+                        Text("8D audio").font(.body(17)).foregroundStyle(palette.text)
                         Note("Sound circles around you. Best with headphones.")
                     }
                 }
@@ -60,7 +58,7 @@ struct EqualizerView: View {
                 }
             }
             Card {
-                Text("Fine tuning").font(.body(17, .semibold)).foregroundStyle(palette.text)
+                Text("Fine tuning").font(.body(17)).foregroundStyle(palette.text)
                 slider("Bass boost", value: $model.saved.sound.bassBoost, in: 0...1000, label: "\(model.saved.sound.bassBoost / 10)%")
                 slider("Warmth", value: $model.saved.sound.warmth, in: 0...100, label: "\(model.saved.sound.warmth)%")
                 slider("Clarity", value: $model.saved.sound.clarity, in: 0...100, label: "\(model.saved.sound.clarity)%")
@@ -103,6 +101,14 @@ struct EqualizerView: View {
                             isPresented: Binding(get: { toDelete != nil }, set: { if !$0 { toDelete = nil } }),
                             titleVisibility: .visible) {
             Button("Delete", role: .destructive) { if let toDelete { model.delete(toDelete) } }
+        }
+    }
+
+    private func presetRow(_ presets: some RandomAccessCollection<EqPreset>) -> some View {
+        HStack(spacing: 8) {
+            ForEach(presets) { preset in
+                Chip(title: preset.label, isOn: model.saved.sound.preset == preset) { model.select(preset) }
+            }
         }
     }
 
@@ -171,10 +177,10 @@ struct EqGraph: View {
                             onChange(i, min(max(next, EqBands.minLevelMb), EqBands.maxLevelMb))
                         }
                     VStack(spacing: 1) {
-                        Text(String(format: "%+.0f", Double(levels[i]) / 100)).foregroundStyle(palette.text)
+                        Text(abs(levels[i]) < 50 ? "0" : String(format: "%+.0f", Double(levels[i]) / 100)).foregroundStyle(palette.text)
                         Text(EqBands.label(EqBands.freqsHz[i])).foregroundStyle(palette.secondary)
                     }
-                    .font(.body(11, .medium)).lineLimit(1).fixedSize()
+                    .font(.body(11)).lineLimit(1).fixedSize()
                     .position(x: points[i].x, y: Self.height + 14)
                     .accessibilityHidden(true)
                 }

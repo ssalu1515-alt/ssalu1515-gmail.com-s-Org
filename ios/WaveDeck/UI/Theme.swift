@@ -55,6 +55,18 @@ extension EnvironmentValues {
     }
 }
 
+private struct ShowSettingsKey: EnvironmentKey {
+    static let defaultValue: () -> Void = {}
+}
+
+extension EnvironmentValues {
+    /// Opens Settings, from the gear in every page's title bar.
+    var showSettings: () -> Void {
+        get { self[ShowSettingsKey.self] }
+        set { self[ShowSettingsKey.self] = newValue }
+    }
+}
+
 extension AppTheme {
     var palette: Palette {
         switch self {
@@ -66,11 +78,10 @@ extension AppTheme {
 }
 
 extension Font {
-    static func display(_ size: CGFloat) -> Font { .custom("Space Grotesk", size: size, relativeTo: .title).weight(.semibold) }
-    static func body(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
-        .custom("Plus Jakarta Sans", size: size, relativeTo: .body).weight(weight)
-    }
-    static func dial(_ size: CGFloat) -> Font { .custom("JetBrains Mono", size: size, relativeTo: .largeTitle).weight(.medium) }
+    // The font files hold one weight each, so emphasis comes from size and colour.
+    static func display(_ size: CGFloat) -> Font { .custom("SpaceGroteskLight-Regular", size: size, relativeTo: .title) }
+    static func body(_ size: CGFloat) -> Font { .custom("PlusJakartaSans-Regular", size: size, relativeTo: .body) }
+    static func dial(_ size: CGFloat) -> Font { .custom("JetBrainsMono-Regular", size: size, relativeTo: .largeTitle) }
 }
 
 struct Card<Content: View>: View {
@@ -95,7 +106,7 @@ struct Chip: View {
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(.body(14, .medium))
+                .font(.body(14))
                 .lineLimit(1)
                 .foregroundStyle(isOn ? palette.onAccent : palette.text)
                 .padding(.horizontal, 14)
@@ -109,20 +120,34 @@ struct Chip: View {
 
 struct Page<Content: View>: View {
     @Environment(\.palette) private var palette
+    @Environment(\.showSettings) private var showSettings
     let title: String
     @ViewBuilder var content: Content
 
     var body: some View {
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: 14) {
-                Text(title).font(.display(30)).foregroundStyle(palette.text).padding(.top, 8)
-                    .accessibilityAddTraits(.isHeader)
-                content
+        VStack(spacing: 0) {
+            HStack {
+                Text(title).font(.display(30)).foregroundStyle(palette.text).accessibilityAddTraits(.isHeader)
+                Spacer()
+                Button(action: showSettings) {
+                    Image(systemName: "gearshape.fill").font(.system(size: 18)).foregroundStyle(palette.text)
+                        .frame(width: 44, height: 44)
+                        .background(palette.raised, in: Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Settings and account")
             }
             .padding(.horizontal, 16)
-            .padding(.bottom, 24)
+            .padding(.vertical, 8)
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 14) { content }
+                    .padding(.horizontal, 16)
+                    .padding(.top, 4)
+                    .padding(.bottom, 24)
+            }
+            .clipped() // keeps the page from showing behind the clock
+            .scrollDismissesKeyboard(.immediately)
         }
-        .scrollDismissesKeyboard(.immediately)
     }
 }
 

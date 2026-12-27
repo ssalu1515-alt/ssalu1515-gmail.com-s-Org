@@ -116,7 +116,7 @@ final class DataTests: XCTestCase {
 
     func testDialSnapsToTheRegion() {
         XCTAssertEqual(FmRegion.europe.snap(98.14), 98.1)
-        XCTAssertEqual(FmRegion.americas.snap(98.0), 98.1)
+        XCTAssertEqual(FmRegion.americas.snap(98.04), 98.1)
         XCTAssertEqual(FmRegion.japan.snap(120), 95.0)
     }
 

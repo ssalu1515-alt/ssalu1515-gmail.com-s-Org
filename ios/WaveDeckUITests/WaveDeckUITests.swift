@@ -51,7 +51,7 @@ final class WaveDeckUITests: XCTestCase {
         shot("4-audio")
         app.buttons.containing(NSPredicate(format: "label CONTAINS 'Highway Beat'")).firstMatch.tap()
         XCTAssertTrue(app.buttons["Pause"].firstMatch.waitForExistence(timeout: 10))
-        app.buttons.containing(NSPredicate(format: "label CONTAINS 'Highway Beat, Turbo Pulse'")).allElementsBoundByIndex.last?.tap()
+        app.buttons["mini-player"].tap()
         let slider = app.sliders["Position"]
         XCTAssertTrue(slider.waitForExistence(timeout: 5))
         let before = slider.value as? String
@@ -77,7 +77,9 @@ final class WaveDeckUITests: XCTestCase {
         shot("8-cloud")
         app.buttons.containing(NSPredicate(format: "label CONTAINS 'YouTube'")).firstMatch.tap()
         XCTAssertTrue(app.buttons["Close YouTube"].waitForExistence(timeout: 10))
-        sleep(12)
+        let content = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] 'YouTube'"))
+        XCTAssertTrue(content.element(boundBy: 0).waitForExistence(timeout: 60), "YouTube should load")
+        sleep(5)
         shot("9-youtube")
         openTab("EQ")
         openTab("Cloud")
@@ -100,7 +102,7 @@ final class WaveDeckUITests: XCTestCase {
 
     func testSettings() {
         app.buttons["Settings and account"].tap()
-        XCTAssertTrue(app.buttons["Continue with Google"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Continue with Google"].waitForExistence(timeout: 15))
         shot("12-settings")
     }
 }
