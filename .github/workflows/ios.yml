@@ -28,7 +28,7 @@ defaults:
 
 jobs:
   app:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -49,7 +49,7 @@ jobs:
         with: { name: app, path: ios/out }
 
   test:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -61,7 +61,7 @@ jobs:
           phone=$(xcrun simctl list devices available -j | python3 -c "
           import json, sys
           phones = [d for r, ds in sorted(json.load(sys.stdin)['devices'].items()) if 'iOS' in r for d in ds if d['name'].startswith('iPhone')]
-          best = [d for d in phones if d['name'] == 'iPhone 16'] or phones
+          best = [d for d in phones if d['name'] == 'iPhone 17'] or phones
           print(best[-1]['udid'])")
           xcrun simctl boot "$phone" || true
           xcrun simctl bootstatus "$phone"
@@ -89,9 +89,12 @@ jobs:
       GH_REPO: ${{ github.repository }}
     steps:
       - uses: actions/download-artifact@v4
+        continue-on-error: true
         with: { path: files }
       - name: Update the ios-latest pre-release
         run: |
+          mkdir -p files
+          echo 'app: ${{ needs.app.result }}, test: ${{ needs.test.result }}' > files/result.txt
           (cd files && zip -qr ../ios-test-results.zip . -x '*.ipa')
           files="ios-test-results.zip"
           if [ "${{ needs.app.result }}" = success ]; then files="$files files/app/WaveDeck-unsigned.ipa"; fi
