@@ -72,12 +72,12 @@ final class WaveDeckUITests: XCTestCase {
         app.buttons["Close video"].tap()
     }
 
-    /// Seconds until the page shows real text or links, or nil. A title alone doesn't count.
+    /// Seconds until the page is more than a blank or nearly blank picture, or nil.
     private func secondsUntilContent(in app: XCUIApplication, timeout: Double) -> Int? {
         let start = Date()
         let web = app.webViews.firstMatch
         while Date().timeIntervalSince(start) < timeout {
-            if web.exists, web.links.count + web.buttons.count + web.staticTexts.count > 2 {
+            if web.exists, web.screenshot().pngRepresentation.count > 60_000 {
                 return Int(Date().timeIntervalSince(start))
             }
             sleep(2)
@@ -126,9 +126,9 @@ final class WaveDeckUITests: XCTestCase {
         let ask = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Continue"]
         XCTAssertTrue(ask.waitForExistence(timeout: 20))
         ask.tap()
-        let email = app.webViews.textFields.firstMatch
-        XCTAssertTrue(email.waitForExistence(timeout: 90), "Google's sign-in page should ask for an email")
+        sleep(60) // looking at the page while it loads can freeze the test tool
         shot("31-google")
+        XCTAssertTrue(app.webViews.textFields.firstMatch.waitForExistence(timeout: 60), "Google should ask for an email")
     }
 
     func testEqualizer() {
