@@ -106,7 +106,8 @@ final class WaveDeckUITests: XCTestCase {
     }
 
     /// The same page in Safari, to tell a slow test machine from a fault in WaveDeck.
-    func testSafariForComparison() {
+    func testSafariForComparison() throws {
+        guard #available(iOS 16.4, *) else { throw XCTSkip("Needs iOS 16.4") }
         let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
         safari.launch()
         safari.open(URL(string: "https://m.youtube.com")!)
