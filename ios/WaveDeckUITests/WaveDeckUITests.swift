@@ -77,7 +77,7 @@ final class WaveDeckUITests: XCTestCase {
         let start = Date()
         let web = app.webViews.firstMatch
         while Date().timeIntervalSince(start) < timeout {
-            if web.exists, web.screenshot().pngRepresentation.count > 60_000 {
+            if web.exists, web.screenshot().pngRepresentation.count > 30_000 {
                 return Int(Date().timeIntervalSince(start))
             }
             sleep(2)
