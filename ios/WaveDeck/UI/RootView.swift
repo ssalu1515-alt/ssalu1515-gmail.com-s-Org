@@ -94,7 +94,7 @@ struct Artwork: View {
     var body: some View {
         Group {
             switch player.item {
-            case .track(let track): Image(track.artwork).resizable().scaledToFill()
+            case .track(let track): Image(uiImage: .artwork(track.artwork)).resizable().scaledToFill()
             case .station(let station): StationIcon(station: station)
             case nil: palette.raised
             }

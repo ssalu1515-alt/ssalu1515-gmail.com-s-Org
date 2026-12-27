@@ -1,24 +1,34 @@
 # WaveDeck for iPhone
 
-The iPhone and iPad version of WaveDeck, in Swift and SwiftUI (iOS 16 and newer). It is separate from
-the Android app: changes here never trigger an Android release. Built-in songs, videos and fonts are
-taken from `../app/src/main/res`, so there is one copy of each.
+The iPhone and iPad version of WaveDeck, in Swift and SwiftUI (iOS 16 and newer). This folder is
+complete on its own: copy it anywhere and build it.
 
-## Build
+## Build and install with xtool (Ubuntu, Windows with WSL, or Mac)
 
-GitHub builds and tests it on every push that changes this folder (`.github/workflows/ios.yml`). The
-result is the `ios-latest` pre-release: `WaveDeck-unsigned.ipa`, and a zip with screenshots and logs.
+With xtool set up (`xtool setup`) and the iPhone connected and unlocked:
 
-On a Mac: `brew install xcodegen`, set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` (both public
-values), run `xcodegen` in this folder and open `WaveDeck.xcodeproj`.
+```bash
+cd WaveDeck-iOS   # this folder
+xtool dev         # builds, signs and installs WaveDeck on the iPhone
+```
 
-## Put it on an iPhone
+`xtool dev build` only builds, into `xtool/WaveDeck.app`.
 
-Apple only lets signed apps run:
+The first time, the iPhone may ask you to turn on Developer Mode (Settings > Privacy & Security) and
+to trust your Apple ID (Settings > General > VPN & Device Management). With a free Apple ID, Apple
+makes the app expire after 7 days; run `xtool dev` again to renew it.
 
-- **Free Apple ID:** sign and install `WaveDeck-unsigned.ipa` from a Windows PC or Mac with a tool such
-  as Sideloadly or AltStore. Apple makes this expire after 7 days, then it has to be installed again.
-- **Apple Developer Program (paid yearly):** TestFlight and the App Store, with normal updates.
+## What is where
+
+| Path | What it is |
+| --- | --- |
+| `WaveDeck/Audio` | Equalizer, 8D, radio streaming, player |
+| `WaveDeck/Data` | Presets, settings, radio directory, account |
+| `WaveDeck/UI` | Screens and colours |
+| `Resources` | Songs, videos, pictures, fonts, icon. New files must also be listed in `xtool.yml` |
+| `Info.plist` | App permissions and the account server's public address and key |
+| `Package.swift`, `xtool.yml` | The xtool project |
+| `project.yml`, `Xcode`, `WaveDeckTests`, `WaveDeckUITests` | Only for Xcode on a Mac (`xcodegen`) and the tests on GitHub |
 
 ## Differences from Android
 

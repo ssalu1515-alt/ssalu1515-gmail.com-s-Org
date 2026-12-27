@@ -14,7 +14,7 @@ struct TrackRow: View {
         HStack(spacing: 12) {
             Button(action: action) {
                 HStack(spacing: 12) {
-                    Image(track.artwork).resizable().scaledToFill().frame(width: 52, height: 52)
+                    Image(uiImage: .artwork(track.artwork)).resizable().scaledToFill().frame(width: 52, height: 52)
                         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 3) {
@@ -98,13 +98,26 @@ struct VideoLibraryView: View {
     }
 }
 
+/// Apple's player controls. (SwiftUI's own VideoPlayer needs an Xcode-only module.)
+private struct PlayerView: UIViewControllerRepresentable {
+    let player: AVPlayer
+
+    func makeUIViewController(context: Context) -> AVPlayerViewController {
+        let controller = AVPlayerViewController()
+        controller.player = player
+        return controller
+    }
+
+    func updateUIViewController(_ controller: AVPlayerViewController, context: Context) {}
+}
+
 private struct VideoScreen: View {
     @Environment(\.dismiss) private var dismiss
     let video: Track
     @State private var player = AVPlayer()
 
     var body: some View {
-        VideoPlayer(player: player)
+        PlayerView(player: player)
             .ignoresSafeArea()
             .overlay(alignment: .topLeading) {
                 Button { dismiss() } label: {

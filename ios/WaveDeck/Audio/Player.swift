@@ -22,6 +22,11 @@ struct Track: Codable, Equatable, Identifiable, Hashable {
     }
 }
 
+extension UIImage {
+    /// A picture from the Resources folder. (Plain files, because asset catalogs need a Mac.)
+    static func artwork(_ name: String) -> UIImage { UIImage(named: "\(name).jpg") ?? UIImage() }
+}
+
 /// Plays radio and music, and keeps the lock screen, headphones and car controls in step.
 @MainActor
 final class Player: ObservableObject {
@@ -285,17 +290,16 @@ final class Player: ObservableObject {
             MPMediaItemPropertyArtist: subtitle,
             MPNowPlayingInfoPropertyPlaybackRate: status == .playing ? 1.0 : 0.0,
         ]
-        var image = UIImage(named: "img_deck_hero")
+        var image = UIImage.artwork("img_deck_hero")
         if case .track(let track) = item {
             info[MPMediaItemPropertyPlaybackDuration] = duration
             info[MPNowPlayingInfoPropertyElapsedPlaybackTime] = position
-            image = UIImage(named: track.artwork) ?? image
+            image = .artwork(track.artwork)
         } else {
             info[MPNowPlayingInfoPropertyIsLiveStream] = true
         }
-        if let image {
-            info[MPMediaItemPropertyArtwork] = MPMediaItemArtwork(boundsSize: image.size) { _ in image }
-        }
+        let artwork = image
+        info[MPMediaItemPropertyArtwork] = MPMediaItemArtwork(boundsSize: artwork.size) { _ in artwork }
         MPNowPlayingInfoCenter.default().nowPlayingInfo = info
     }
 

@@ -1,0 +1,28 @@
+# xtool settings: https://xtool.sh
+version: 1
+bundleID: com.aistudio.wavedeck.fmxrqt
+product: WaveDeck
+infoPath: Info.plist
+iconPath: Resources/AppIcon.png
+# Every file the app needs must be listed here.
+resources:
+  - Resources/audio_cruise_groove.mp3
+  - Resources/audio_deep_bass.mp3
+  - Resources/audio_highway_beat.mp3
+  - Resources/audio_morning_coffee.mp3
+  - Resources/audio_neon_drift.mp3
+  - Resources/audio_night_chill.mp3
+  - Resources/audio_riyadh_horizon.mp3
+  - Resources/img_album_acoustic.jpg
+  - Resources/img_album_desert.jpg
+  - Resources/img_album_neon.jpg
+  - Resources/img_deck_hero.jpg
+  - Resources/jetbrains_mono.ttf
+  - Resources/plus_jakarta_sans.ttf
+  - Resources/space_grotesk.ttf
+  - Resources/video_cockpit_wave.mp4
+  - Resources/video_desert_sunset.mp4
+  - Resources/video_eq_bars.mp4
+  - Resources/video_highway_spectrum.mp4
+  - Resources/video_neon_drive.mp4
+  - Resources/video_pulse_radar.mp4

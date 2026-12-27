@@ -1,4 +1,6 @@
 *.xcodeproj
-Generated/
 build/
 DerivedData/
+.build/
+/xtool/
+.sourcekit-lsp/

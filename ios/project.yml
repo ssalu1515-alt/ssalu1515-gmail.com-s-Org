@@ -1,4 +1,4 @@
-# Xcode project definition. Run `xcodegen` in this folder on a Mac to create WaveDeck.xcodeproj.
+# Only for building with Xcode on a Mac; xtool uses Package.swift and xtool.yml. Run `xcodegen` in this folder on a Mac to create WaveDeck.xcodeproj.
 name: WaveDeck
 options:
   bundleIdPrefix: com.aistudio.wavedeck
@@ -16,35 +16,16 @@ targets:
     platform: iOS
     sources:
       - path: WaveDeck
-      # Shared with the Android app, so there is one copy of each.
-      - path: ../app/src/main/res/raw
-        type: group
+      - path: Xcode/Assets.xcassets
+      - path: Resources
+        excludes: [AppIcon.png]
         buildPhase: resources
-      - path: ../app/src/main/res/font
-        type: group
-        buildPhase: resources
-    info:
-      path: Generated/Info.plist
-      properties:
-        CFBundleDisplayName: WaveDeck
-        CFBundleShortVersionString: $(MARKETING_VERSION)
-        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        UILaunchScreen: {}
-        UIBackgroundModes: [audio]
-        UIAppFonts: [jetbrains_mono.ttf, plus_jakarta_sans.ttf, space_grotesk.ttf]
-        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
-        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
-        ITSAppUsesNonExemptEncryption: false
-        # Many radio stations only offer http:// streams.
-        NSAppTransportSecurity:
-          NSAllowsArbitraryLoads: true
-        # Public values, from the environment (see docs/ACCOUNT_SETUP.md). Without them sign-in is off.
-        SupabaseURL: ${SUPABASE_URL}
-        SupabasePublishableKey: ${SUPABASE_PUBLISHABLE_KEY}
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.aistudio.wavedeck.fmxrqt
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_FILE: Info.plist
+        GENERATE_INFOPLIST_FILE: true # adds the name, version and identifier
   WaveDeckTests:
     type: bundle.unit-test
     platform: iOS

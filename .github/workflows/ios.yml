@@ -13,10 +13,6 @@ on:
 permissions:
   contents: read
 
-env:
-  SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-  SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
-
 defaults:
   run:
     working-directory: ios
@@ -43,6 +39,25 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: app, path: ios/out }
+
+  # The same build xtool does on Linux, to check Package.swift, xtool.yml and the resources.
+  xtool:
+    runs-on: macos-15-intel
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build with xtool
+        run: |
+          mkdir -p out
+          curl -fsSL https://github.com/xtool-org/xtool/releases/download/1.26.0/xtool.app.zip -o "$RUNNER_TEMP/xtool.zip"
+          unzip -q "$RUNNER_TEMP/xtool.zip" -d "$RUNNER_TEMP"
+          "$RUNNER_TEMP/xtool.app/Contents/Resources/bin/xtool" dev build > out/xtool.log 2>&1 || {
+              (grep -iE 'error' out/xtool.log || tail -20 out/xtool.log) | sort -u | head -20 | sed 's/^/::error::/'; exit 1; }
+          (ls -l xtool/WaveDeck.app; plutil -p xtool/WaveDeck.app/Info.plist) > out/xtool-app.txt
+          for f in Resources/*; do test -s "xtool/WaveDeck.app/$(basename "$f")" || { echo "::error::$f is not in the app"; exit 1; }; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: xtool, path: ios/out }
 
   # Three groups at the same time. "screens" runs whatever the others don't, so no test is missed.
   test:
@@ -89,7 +104,7 @@ jobs:
         with: { name: 'test-${{ matrix.group }}', path: ios/out }
 
   publish:
-    needs: [app, test]
+    needs: [app, xtool, test]
     if: always() && !cancelled()
     concurrency: ios-latest # two runs must not replace the pre-release at the same time
     runs-on: ubuntu-latest
@@ -102,15 +117,17 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         continue-on-error: true
         with: { path: files }
       - name: Update the ios-latest pre-release
         run: |
           mkdir -p files
-          echo 'app: ${{ needs.app.result }}, test: ${{ needs.test.result }}' > files/result.txt
+          echo 'app: ${{ needs.app.result }}, xtool: ${{ needs.xtool.result }}, test: ${{ needs.test.result }}' > files/result.txt
           (cd files && zip -qr ../ios-test-results.zip . -x '*.ipa')
-          files="ios-test-results.zip"
+          git archive --format=zip --prefix=WaveDeck-iOS/ -o WaveDeck-iOS-source.zip HEAD:ios
+          files="ios-test-results.zip WaveDeck-iOS-source.zip"
           if [ "${{ needs.app.result }}" = success ]; then files="$files files/app/WaveDeck-unsigned.ipa"; fi
           gh release delete ios-latest --yes --cleanup-tag || true
           gh release create ios-latest $files --prerelease --latest=false --target "$GITHUB_SHA" \
