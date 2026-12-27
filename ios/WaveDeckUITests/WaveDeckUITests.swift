@@ -72,18 +72,62 @@ final class WaveDeckUITests: XCTestCase {
         app.buttons["Close video"].tap()
     }
 
-    func testCloudOpensAWebApp() {
+    /// Seconds until the page shows real text or links, or nil. A title alone doesn't count.
+    private func secondsUntilContent(in app: XCUIApplication, timeout: Double) -> Int? {
+        let start = Date()
+        let web = app.webViews.firstMatch
+        while Date().timeIntervalSince(start) < timeout {
+            if web.exists, web.links.count + web.buttons.count + web.staticTexts.count > 2 {
+                return Int(Date().timeIntervalSince(start))
+            }
+            sleep(2)
+        }
+        return nil
+    }
+
+    func testCloudAppsShowTheirPages() {
         openTab("Cloud")
         shot("8-cloud")
-        app.buttons.containing(NSPredicate(format: "label CONTAINS 'YouTube'")).firstMatch.tap()
-        XCTAssertTrue(app.buttons["Close YouTube"].waitForExistence(timeout: 10))
-        let content = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] 'YouTube'"))
-        XCTAssertTrue(content.element(boundBy: 0).waitForExistence(timeout: 60), "YouTube should load")
-        sleep(5)
-        shot("9-youtube")
-        openTab("EQ")
-        openTab("Cloud")
-        XCTAssertTrue(app.buttons["Close YouTube"].waitForExistence(timeout: 5), "The web app should stay open")
+        for (i, name) in ["YouTube", "Spotify", "SoundCloud", "Apple Music"].enumerated() {
+            app.buttons.containing(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch.tap()
+            XCTAssertTrue(app.buttons["Close \(name)"].waitForExistence(timeout: 10))
+            let seconds = secondsUntilContent(in: app, timeout: 90)
+            print("PAGE \(name): \(seconds.map(String.init) ?? "blank")")
+            XCTAssertNotNil(seconds, "\(name) stayed blank")
+            sleep(4)
+            shot("2\(i)-\(name)")
+            if i == 0 {
+                openTab("EQ")
+                openTab("Cloud")
+            }
+            XCTAssertTrue(app.buttons["Close \(name)"].waitForExistence(timeout: 5), "The web app should stay open")
+            app.buttons["Close \(name)"].tap()
+        }
+    }
+
+    /// The same page in Safari, to tell a slow test machine from a fault in WaveDeck.
+    func testSafariForComparison() {
+        let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+        safari.launch()
+        safari.open(URL(string: "https://m.youtube.com")!)
+        print("PAGE Safari YouTube: \(secondsUntilContent(in: safari, timeout: 90).map(String.init) ?? "blank")")
+        sleep(4)
+        shot("30-safari-youtube")
+        safari.terminate()
+    }
+
+    func testGoogleSignInOpens() {
+        app.buttons["Settings and account"].tap()
+        let button = app.buttons["Continue with Google"]
+        XCTAssertTrue(button.waitForExistence(timeout: 15))
+        button.tap()
+        // iOS asks before opening a sign-in page.
+        let ask = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Continue"]
+        XCTAssertTrue(ask.waitForExistence(timeout: 20))
+        ask.tap()
+        let email = app.webViews.textFields.firstMatch
+        XCTAssertTrue(email.waitForExistence(timeout: 90), "Google's sign-in page should ask for an email")
+        shot("31-google")
     }
 
     func testEqualizer() {
