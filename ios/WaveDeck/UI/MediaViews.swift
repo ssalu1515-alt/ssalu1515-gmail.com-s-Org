@@ -117,23 +117,27 @@ private struct VideoScreen: View {
     @State private var player = AVPlayer()
 
     var body: some View {
-        PlayerView(player: player)
-            .ignoresSafeArea()
-            .overlay(alignment: .topLeading) {
+        VStack(spacing: 0) {
+            HStack(spacing: 8) {
                 Button { dismiss() } label: {
                     Image(systemName: "xmark").font(.system(size: 17, weight: .bold)).foregroundStyle(.white)
-                        .frame(width: 44, height: 44).background(.black.opacity(0.6), in: Circle())
+                        .frame(width: 44, height: 44)
                 }
+                .buttonStyle(.plain)
                 .accessibilityLabel("Close video")
-                .padding(16)
+                Text(video.title).font(.body(16)).foregroundStyle(.white).lineLimit(1)
+                Spacer(minLength: 0)
             }
-            .background(.black)
-            .onAppear {
-                try? AVAudioSession.sharedInstance().setCategory(.playback)
-                try? AVAudioSession.sharedInstance().setActive(true)
-                if let url = video.url { player.replaceCurrentItem(with: AVPlayerItem(url: url)) }
-                player.play()
-            }
-            .onDisappear { player.pause() }
+            .padding(.horizontal, 8)
+            PlayerView(player: player).ignoresSafeArea(edges: .bottom)
+        }
+        .background(Color.black.ignoresSafeArea())
+        .onAppear {
+            try? AVAudioSession.sharedInstance().setCategory(.playback)
+            try? AVAudioSession.sharedInstance().setActive(true)
+            if let url = video.url { player.replaceCurrentItem(with: AVPlayerItem(url: url)) }
+            player.play()
+        }
+        .onDisappear { player.pause() }
     }
 }

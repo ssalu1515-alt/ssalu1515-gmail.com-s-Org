@@ -129,7 +129,11 @@ jobs:
           git archive --format=zip --prefix=WaveDeck-iOS/ -o WaveDeck-iOS-source.zip HEAD:ios
           files="ios-test-results.zip WaveDeck-iOS-source.zip"
           if [ "${{ needs.app.result }}" = success ]; then files="$files files/app/WaveDeck-unsigned.ipa"; fi
-          gh release delete ios-latest --yes --cleanup-tag || true
-          gh release create ios-latest $files --prerelease --latest=false --target "$GITHUB_SHA" \
-            --title "WaveDeck for iPhone (test build ${{ github.run_number }})" \
-            --notes "Build: ${{ needs.app.result }}. Tests: ${{ needs.test.result }}. Unsigned: it must be signed with an Apple ID before it installs on an iPhone. See ios/README.md."
+          title="WaveDeck for iPhone (test build ${{ github.run_number }})"
+          notes="Build: ${{ needs.app.result }}. xtool: ${{ needs.xtool.result }}. Tests: ${{ needs.test.result }}. The .ipa is unsigned: it must be signed with an Apple ID before it installs on an iPhone. See ios/README.md."
+          publish() {
+            gh release view ios-latest > /dev/null 2>&1 ||
+              gh release create ios-latest --prerelease --latest=false --target "$GITHUB_SHA" --title "$title" --notes "$notes" || return 1
+            gh release upload ios-latest $files --clobber && gh release edit ios-latest --prerelease --title "$title" --notes "$notes"
+          }
+          publish > log.txt 2>&1 || { sleep 20; publish > log.txt 2>&1; } || { sed 's/^/::error::/' log.txt; exit 1; }
