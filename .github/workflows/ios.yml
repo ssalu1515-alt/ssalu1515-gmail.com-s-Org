@@ -10,10 +10,6 @@ on:
       - ".github/workflows/ios.yml"
   workflow_dispatch:
 
-concurrency:
-  group: ios-${{ github.ref }}
-  cancel-in-progress: true
-
 permissions:
   contents: read
 
@@ -78,6 +74,7 @@ jobs:
   publish:
     needs: [app, test]
     if: always() && !cancelled()
+    concurrency: ios-latest # two runs must not replace the pre-release at the same time
     runs-on: ubuntu-latest
     permissions:
       contents: write
