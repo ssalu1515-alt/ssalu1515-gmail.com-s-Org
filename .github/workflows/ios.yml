@@ -1,0 +1,101 @@
+# Builds and tests the iPhone app (ios/) on GitHub's Macs. The unsigned app, screenshots and logs go
+# to the "ios-latest" pre-release of this repository. It never touches the Android releases.
+name: iOS
+
+on:
+  push:
+    branches: [main, ios-app]
+    paths:
+      - "ios/**"
+      - ".github/workflows/ios.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+  SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+
+defaults:
+  run:
+    working-directory: ios
+    shell: bash
+
+jobs:
+  app:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: xcodegen
+      - name: Build for iPhone
+        run: |
+          mkdir -p out
+          xcodebuild build -project WaveDeck.xcodeproj -scheme WaveDeck -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} CODE_SIGNING_ALLOWED=NO > out/build.log 2>&1 || {
+              grep -E 'error:' out/build.log | sort -u | head -30 | sed "s|$PWD/||; s/^/::error::/"; exit 1; }
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/WaveDeck.app Payload/
+          zip -qry out/WaveDeck-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: app, path: ios/out }
+
+  test:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: xcodegen
+      - name: Test on an iPhone simulator
+        run: |
+          mkdir -p out/shots
+          phone=$(xcrun simctl list devices available -j | python3 -c "
+          import json, sys
+          phones = [d for r, ds in sorted(json.load(sys.stdin)['devices'].items()) if 'iOS' in r for d in ds if d['name'].startswith('iPhone')]
+          best = [d for d in phones if d['name'] == 'iPhone 16'] or phones
+          print(best[-1]['udid'])")
+          xcrun simctl boot "$phone" || true
+          xcrun simctl bootstatus "$phone"
+          TEST_RUNNER_SHOTS="$PWD/out/shots" xcodebuild test -project WaveDeck.xcodeproj -scheme WaveDeck \
+            -destination "id=$phone" -derivedDataPath build -parallel-testing-enabled NO > out/test.log 2>&1 || {
+              grep -E 'error:' out/test.log | sort -u | head -30 | sed "s|$PWD/||; s/^/::error::/"; exit 1; }
+      - name: Collect crash reports
+        if: failure()
+        run: cp ~/Library/Logs/DiagnosticReports/WaveDeck* out/ || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: test, path: ios/out }
+
+  publish:
+    needs: [app, test]
+    if: always() && !cancelled()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: .
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: files }
+      - name: Update the ios-latest pre-release
+        run: |
+          (cd files && zip -qr ../ios-test-results.zip . -x '*.ipa')
+          files="ios-test-results.zip"
+          if [ "${{ needs.app.result }}" = success ]; then files="$files files/app/WaveDeck-unsigned.ipa"; fi
+          gh release delete ios-latest --yes --cleanup-tag || true
+          gh release create ios-latest $files --prerelease --latest=false --target "$GITHUB_SHA" \
+            --title "WaveDeck for iPhone (test build ${{ github.run_number }})" \
+            --notes "Build: ${{ needs.app.result }}. Tests: ${{ needs.test.result }}. Unsigned: it must be signed with an Apple ID before it installs on an iPhone. See ios/README.md."

@@ -21,6 +21,8 @@ on:
     paths-ignore:
       - "**.md"
       - ".idea/**"
+      - "ios/**" # the iPhone app has its own workflow, ios.yml
+      - ".github/workflows/**"
   workflow_dispatch:
 
 concurrency:

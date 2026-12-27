@@ -1,0 +1,74 @@
+# Xcode project definition. Run `xcodegen` in this folder on a Mac to create WaveDeck.xcodeproj.
+name: WaveDeck
+options:
+  bundleIdPrefix: com.aistudio.wavedeck
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1,2"
+targets:
+  WaveDeck:
+    type: application
+    platform: iOS
+    sources:
+      - path: WaveDeck
+      # Shared with the Android app, so there is one copy of each.
+      - path: ../app/src/main/res/raw
+        type: group
+        buildPhase: resources
+      - path: ../app/src/main/res/font
+        type: group
+        buildPhase: resources
+    info:
+      path: Generated/Info.plist
+      properties:
+        CFBundleDisplayName: WaveDeck
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UIBackgroundModes: [audio]
+        UIAppFonts: [jetbrains_mono.ttf, plus_jakarta_sans.ttf, space_grotesk.ttf]
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        ITSAppUsesNonExemptEncryption: false
+        # Many radio stations only offer http:// streams.
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+        # Public values, from the environment (see docs/ACCOUNT_SETUP.md). Without them sign-in is off.
+        SupabaseURL: ${SUPABASE_URL}
+        SupabasePublishableKey: ${SUPABASE_PUBLISHABLE_KEY}
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.aistudio.wavedeck.fmxrqt
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+  WaveDeckTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [WaveDeckTests]
+    dependencies:
+      - target: WaveDeck
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: true
+  WaveDeckUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [WaveDeckUITests]
+    dependencies:
+      - target: WaveDeck
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: true
+schemes:
+  WaveDeck:
+    build:
+      targets:
+        WaveDeck: all
+        WaveDeckTests: [test]
+        WaveDeckUITests: [test]
+    test:
+      targets: [WaveDeckTests, WaveDeckUITests]
