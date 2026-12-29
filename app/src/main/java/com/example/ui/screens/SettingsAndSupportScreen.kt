@@ -8,6 +8,8 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -62,6 +64,7 @@ import com.example.ui.WaveDeckUiState
 import com.example.ui.localization.AppStrings
 
 @Composable
+@OptIn(ExperimentalLayoutApi::class)
 fun SettingsAndSupportScreen(
   state: WaveDeckUiState,
   strings: AppStrings,
@@ -171,7 +174,7 @@ fun SettingsAndSupportScreen(
             Text(stringResource(R.string.display_theme_text_size), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
           }
 
-          Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+          FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             AppThemeMode.entries.forEach { mode ->
               FilterChip(
                 selected = state.settings.themeMode == mode,

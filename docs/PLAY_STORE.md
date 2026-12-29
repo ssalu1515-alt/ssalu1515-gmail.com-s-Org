@@ -36,6 +36,7 @@ language change). Code: `app/src/main/java/com/example/ads/LaunchAd.kt`.
 4. AdMob → Privacy & messaging → create a **European regulations (GDPR)** message for WaveDeck.
 5. After the app is live on Play, link it in AdMob (App settings → Add app store details) and
    add `app-ads.txt` to the developer website listed in Play Console.
+   Until then `https://<developer website>/app-ads.txt` is missing and ads may be limited.
 6. Never tap live ads on your own phone: AdMob bans accounts for self-clicks. Add your phone as a
    test device in AdMob (Settings → Test devices).
 
@@ -71,4 +72,6 @@ language change). Code: `app/src/main/java/com/example/ads/LaunchAd.kt`.
    Diagnostics.
 8. **Store listing**: icon 512×512, feature graphic 1024×500, at least 2 phone screenshots, short
    description (≤80 chars), full description (≤4000 chars).
-9. **Payments profile**, if WaveDeck will sell a Pro upgrade (Google Play Billing).
+9. **Foreground service declaration**: type **media playback**; WaveDeck keeps playing radio and
+   music with the screen off. Play Console may ask for a short video showing it.
+10. **Payments profile**, if WaveDeck will sell a Pro upgrade (Google Play Billing).

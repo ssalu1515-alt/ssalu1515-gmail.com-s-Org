@@ -1083,8 +1083,8 @@ private fun CloudMiniTransportStrip(
       if (floatingGlass) RoundedCornerShape(24.dp) else RoundedCornerShape(0.dp)
     }
     val glassColor = if (floatingGlass) {
-      if (isDark) MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.72f)
-      else Color.White.copy(alpha = 0.78f)
+      if (isDark) MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.96f)
+      else Color.White.copy(alpha = 0.96f)
     } else {
       MaterialTheme.colorScheme.surfaceContainerHigh
     }
@@ -1209,8 +1209,8 @@ private fun MiniTransportStrip(
       if (floatingGlass) RoundedCornerShape(24.dp) else RoundedCornerShape(0.dp)
     }
     val glassColor = if (floatingGlass) {
-      if (isDark) MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.72f)
-      else Color.White.copy(alpha = 0.78f)
+      if (isDark) MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.96f)
+      else Color.White.copy(alpha = 0.96f)
     } else {
       MaterialTheme.colorScheme.surfaceContainerHigh
     }

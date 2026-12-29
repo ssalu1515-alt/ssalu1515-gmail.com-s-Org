@@ -4,7 +4,10 @@ import android.app.Activity
 import android.content.Context
 import android.os.Build
 import android.os.SystemClock
+import android.util.Log
 import com.example.BuildConfig
+import com.example.audio.CloudWebPlaybackManager
+import com.example.audio.WaveDeckMediaSessionHolder
 import com.google.android.gms.ads.AdError
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.FullScreenContentCallback
@@ -24,13 +27,15 @@ import java.util.concurrent.atomic.AtomicBoolean
  *
  * - Skipped on the very first launch, so a new user sees the app before any ad.
  * - Asks for ad consent first where the law requires it (Google's consent form, EEA/UK).
+ * - The ad is requested at once when consent is already known, so it appears while the app opens.
  * - If the ad isn't ready within [MAX_WAIT_MS] it's dropped, so a slow network never holds the
- *   user on an ad later.
+ *   user on an ad later. It's also dropped when something is already playing.
  */
 object LaunchAd {
+  private const val TAG = "WaveDeckAds"
   private const val PREFS = "wavedeck_ads"
   private const val KEY_LAUNCHES = "launch_count"
-  private const val MAX_WAIT_MS = 4_000L
+  private const val MAX_WAIT_MS = 6_000L
 
   /**
    * The developer's own phones always get Google's test ads, so a live ad is never tapped by
@@ -43,6 +48,7 @@ object LaunchAd {
 
   /** Once per process: a language switch or rotation recreates the activity but isn't a new open. */
   private val handledThisProcess = AtomicBoolean(false)
+  private val requested = AtomicBoolean(false)
 
   private val adUnitId: String
     get() = BuildConfig.ADMOB_APP_OPEN_ID
@@ -53,18 +59,21 @@ object LaunchAd {
     if (adUnitId.isBlank()) return
 
     val launches = countLaunch(activity)
-    val consent = UserMessagingPlatform.getConsentInformation(activity)
     try {
+      val consent = UserMessagingPlatform.getConsentInformation(activity)
+      fun loadIfAllowed() {
+        if (launches > 1 && consent.canRequestAds() && requested.compareAndSet(false, true)) loadAndShow(activity)
+      }
       consent.requestConsentInfoUpdate(
         activity,
         ConsentRequestParameters.Builder().build(),
         {
-          UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity) { _ ->
-            if (consent.canRequestAds() && launches > 1) loadAndShow(activity)
-          }
+          UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity) { _ -> loadIfAllowed() }
         },
-        { _ -> if (consent.canRequestAds() && launches > 1) loadAndShow(activity) },
+        { _ -> loadIfAllowed() },
       )
+      // Consent from an earlier launch still counts, so there is no need to wait for the update.
+      loadIfAllowed()
     } catch (_: Throwable) {
       // Ads are optional: never let them affect the app.
     }
@@ -85,16 +94,24 @@ object LaunchAd {
         object : AppOpenAd.AppOpenAdLoadCallback() {
           override fun onAdLoaded(ad: AppOpenAd) {
             val tooLate = SystemClock.elapsedRealtime() - requestedAt > MAX_WAIT_MS
-            if (tooLate || activity.isFinishing || activity.isDestroyed || !activity.hasWindowFocus()) {
+            val playing = WaveDeckMediaSessionHolder.activePlayer?.playWhenReady == true ||
+              CloudWebPlaybackManager.state.value.isMediaPlaying
+            if (tooLate || playing || activity.isFinishing || activity.isDestroyed || !activity.hasWindowFocus()) {
+              Log.i(TAG, "Launch ad ready but not shown (tooLate=$tooLate, playing=$playing)")
               return
             }
             ad.fullScreenContentCallback = object : FullScreenContentCallback() {
-              override fun onAdFailedToShowFullScreenContent(error: AdError) = Unit
+              override fun onAdFailedToShowFullScreenContent(error: AdError) {
+                Log.w(TAG, "Launch ad could not be shown: ${error.message}")
+              }
             }
             ad.show(activity)
           }
 
-          override fun onAdFailedToLoad(error: LoadAdError) = Unit
+          override fun onAdFailedToLoad(error: LoadAdError) {
+            // Code 3 (no fill) is normal while the AdMob account or app is still in review.
+            Log.w(TAG, "Launch ad not loaded: ${error.code} ${error.message}")
+          }
         },
       )
     } catch (_: Throwable) {

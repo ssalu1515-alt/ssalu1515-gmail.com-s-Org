@@ -823,12 +823,14 @@ private fun VideoSeekBarSection(
 ) {
   ForceLtr {
   val progress by progressFlow.collectAsStateWithLifecycle()
-  val duration = if (isVideoLoadedInPlayer) {
+  // 0 while loading: a full bar at 00:00 would be wrong.
+  val hasDuration = isVideoLoadedInPlayer && progress.durationMs > 0L
+  val duration = if (hasDuration) {
     progress.durationMs.coerceAtLeast(1L)
   } else {
     14_000L
   }
-  val currentPos = if (isVideoLoadedInPlayer) {
+  val currentPos = if (hasDuration) {
     progress.currentPositionMs.coerceIn(0L, duration)
   } else {
     0L
@@ -845,7 +847,7 @@ private fun VideoSeekBarSection(
   Column {
     Slider(
       value = sliderValue.coerceIn(0f, 1f),
-      enabled = isVideoLoadedInPlayer,
+      enabled = hasDuration,
       onValueChange = { fraction ->
         isDragging = true
         dragFraction = fraction
@@ -870,7 +872,7 @@ private fun VideoSeekBarSection(
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
       Text(
-        text = if (isVideoLoadedInPlayer) {
+        text = if (hasDuration) {
           formatVideoDuration(progress.durationMs)
         } else {
           fallbackDurationLabel

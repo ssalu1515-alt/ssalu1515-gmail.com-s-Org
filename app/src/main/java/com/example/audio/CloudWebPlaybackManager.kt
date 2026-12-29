@@ -187,8 +187,14 @@ object CloudWebPlaybackManager {
         window.addEventListener('pagehide', blockEvent, true);
         window.addEventListener('blur', blockEvent, true);
 
+        var allMedia = function() {
+          var media = Array.from(document.querySelectorAll('video, audio'));
+          try { return media.concat(window.__wavedeckEq.offPageMedia()); } catch (e) { return media; }
+        };
+        var pausedByUs = [];
+
         window.__wavedeckIsMediaPlaying = function() {
-          var media = document.querySelectorAll('video, audio');
+          var media = allMedia();
           for (var i = 0; i < media.length; i++) {
             if (!media[i].paused && !media[i].ended) return true;
           }
@@ -196,19 +202,26 @@ object CloudWebPlaybackManager {
         };
 
         window.__wavedeckToggleMedia = function() {
-          var media = document.querySelectorAll('video, audio');
+          var media = allMedia();
           if (media.length === 0) return 'none';
           var anyPlaying = window.__wavedeckIsMediaPlaying();
+          if (anyPlaying) {
+            pausedByUs = media.filter(function(m) { return !m.paused && !m.ended; });
+          } else {
+            // Continue what was paused, not every song or clip the page has loaded.
+            var again = pausedByUs.filter(function(m) { return m.paused && media.indexOf(m) >= 0; });
+            if (again.length) media = again;
+          }
           for (var i = 0; i < media.length; i++) {
             try {
-              if (anyPlaying) { media[i].pause(); } else { media[i].play(); }
+              if (anyPlaying) { media[i].pause(); } else { media[i].play().catch(function() {}); }
             } catch (e) {}
           }
           return anyPlaying ? 'paused' : 'playing';
         };
 
         window.__wavedeckPauseMedia = function() {
-          var media = document.querySelectorAll('video, audio');
+          var media = allMedia();
           for (var i = 0; i < media.length; i++) {
             try { media[i].pause(); } catch (e) {}
           }
@@ -231,6 +244,10 @@ object CloudWebPlaybackManager {
               window.WaveDeckBridge.onMediaStateChanged(!!playing);
             }
           } catch (e) {}
+        };
+        window.__wavedeckMediaChanged = function(playing) {
+          if (playing) { notifyAndroid(true); return; }
+          setTimeout(function() { notifyAndroid(window.__wavedeckIsMediaPlaying()); }, 150);
         };
         document.addEventListener('play', function() { notifyAndroid(true); }, true);
         document.addEventListener('playing', function() { notifyAndroid(true); }, true);

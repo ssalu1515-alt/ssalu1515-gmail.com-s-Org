@@ -951,7 +951,7 @@ class WaveDeckViewModel(application: Application) : AndroidViewModel(application
         uriString = uri.toString(),
         isVideo = isVideo,
         title = uri.lastPathSegment?.substringAfterLast('/')?.substringBeforeLast('.')
-          ?: if (isVideo) text.getString(R.string.mobile_video, index + 1) else text.getString(R.string.mobile_audio, index + 1),
+          ?: if (isVideo) text.getString(R.string.mobile_video, (index + 1).toString()) else text.getString(R.string.mobile_audio, (index + 1).toString()),
         addedAtMs = now + index,
       )
     }

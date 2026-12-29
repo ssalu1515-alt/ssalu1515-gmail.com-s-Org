@@ -102,17 +102,17 @@ fun BottomNavCarousel(
     if (isDark) {
       Brush.verticalGradient(
         colors = listOf(
-          surfaceHigh.copy(alpha = 0.70f),
-          surfaceBase.copy(alpha = 0.60f),
-          Color(0xFF0A0F1A).copy(alpha = 0.76f),
+          surfaceHigh.copy(alpha = 0.95f),
+          surfaceBase.copy(alpha = 0.93f),
+          Color(0xFF0A0F1A).copy(alpha = 0.95f),
         ),
       )
     } else {
       Brush.verticalGradient(
         colors = listOf(
-          Color.White.copy(alpha = 0.80f),
-          Color(0xFFF3F7FD).copy(alpha = 0.66f),
-          Color(0xFFE3ECF7).copy(alpha = 0.74f),
+          Color.White.copy(alpha = 0.96f),
+          Color(0xFFF3F7FD).copy(alpha = 0.94f),
+          Color(0xFFE3ECF7).copy(alpha = 0.95f),
         ),
       )
     }

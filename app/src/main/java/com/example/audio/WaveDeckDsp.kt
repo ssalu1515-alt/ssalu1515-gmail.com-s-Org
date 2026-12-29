@@ -104,7 +104,9 @@ class WaveDeckDspCore(private val sampleRate: Int, private val channels: Int) {
   private val earLowPass = 1.0 - exp(-2.0 * PI * 2500.0 / sampleRate)
 
   private var limiterGain = 1.0
-  private val limiterRelease = 1.0 - exp(-1.0 / (sampleRate * 0.08))
+  private val limiterRelease = 1.0 - exp(-1.0 / (sampleRate * 0.15))
+  private val limiterHoldFrames = (sampleRate * 0.025).toInt()
+  private var limiterHold = 0
 
   init {
     var size = 16
@@ -151,6 +153,7 @@ class WaveDeckDspCore(private val sampleRate: Int, private val channels: Int) {
     lowLeft = 0.0
     lowRight = 0.0
     limiterGain = 1.0
+    limiterHold = 0
   }
 
   /** Glides band gains toward their targets so dragging a dot never clicks. */
@@ -233,8 +236,12 @@ class WaveDeckDspCore(private val sampleRate: Int, private val channels: Int) {
   private fun limit(samples: FloatArray, base: Int) {
     var peak = 0.0
     for (ch in 0 until channels) peak = maxOf(peak, abs(samples[base + ch].toDouble()))
-    if (peak * limiterGain > 1.0) {
-      limiterGain = 1.0 / peak
+    if (peak * limiterGain > 1.0) limiterGain = 1.0 / peak
+    if (limiterGain < 1.0 && peak * limiterGain > 0.98) {
+      // Hold through the next bass wave: recovering between waves distorts deep bass.
+      limiterHold = limiterHoldFrames
+    } else if (limiterHold > 0) {
+      limiterHold--
     } else if (limiterGain < 1.0) {
       limiterGain += (1.0 - limiterGain) * limiterRelease
       if (limiterGain > 0.9999) limiterGain = 1.0

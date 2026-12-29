@@ -97,4 +97,30 @@ class WaveDeckDspTest {
     assertTrue(migrated[1] in 300..600)
     assertEquals(migrated, EqBands.migrate(migrated))
   }
+
+  @Test
+  fun `loud boosted bass is turned down without distortion`() {
+    val rate = 48_000
+    for (hz in listOf(30.0, 60.0, 100.0)) {
+      val core = WaveDeckDspCore(rate, 2)
+      val frames = rate * 2
+      val s = FloatArray(frames * 2) { (0.82 * kotlin.math.sin(2 * Math.PI * hz * (it / 2) / rate)).toFloat() }
+      core.process(s, frames, DspConfig(listOf(1200, 600, 0, 0, 0, 0)))
+      var c = 0.0
+      var d = 0.0
+      var power = 0.0
+      for (i in rate until frames) {
+        val x = s[i * 2].toDouble()
+        val w = 2 * Math.PI * hz * i / rate
+        c += x * kotlin.math.cos(w)
+        d += x * kotlin.math.sin(w)
+        power += x * x
+      }
+      val total = power / rate
+      val tone = 2 * (c * c + d * d) / rate / rate
+      val distortion = kotlin.math.sqrt(maxOf(0.0, total - tone) / total)
+      org.junit.Assert.assertTrue("$hz Hz: $distortion", distortion < 0.01)
+      org.junit.Assert.assertTrue(s.all { kotlin.math.abs(it) <= 1f })
+    }
+  }
 }

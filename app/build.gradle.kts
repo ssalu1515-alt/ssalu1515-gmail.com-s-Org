@@ -89,6 +89,8 @@ android {
     buildConfig = true
   }
   testOptions { unitTests { isIncludeAndroidResources = true } }
+  // The app has its own language switch, so Google Play must deliver every language to every phone.
+  bundle { language { enableSplit = false } }
   dependenciesInfo {
     includeInApk = false
     includeInBundle = true

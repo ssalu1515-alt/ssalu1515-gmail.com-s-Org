@@ -125,7 +125,7 @@ fun MediaDeckScreen(
     )
   }
 
-  val isAudioLoadedInPlayer = state.activeTrack?.isVideo == false
+  val isAudioLoadedInPlayer = state.activeTrack?.let { !it.isVideo && !it.isLiveRadio } == true
   val displayedAudio = state.activeAudioTrack
   val isPlayingThisAudio = state.isAudioPlaying
   val isActiveFavorite = displayedAudio != null &&
@@ -550,12 +550,14 @@ private fun AudioSeekBarSection(
 ) {
   ForceLtr {
   val progress by progressFlow.collectAsStateWithLifecycle()
-  val duration = if (isAudioLoadedInPlayer) {
+  // 0 while loading: a full bar at 00:00 would be wrong.
+  val hasDuration = isAudioLoadedInPlayer && progress.durationMs > 0L
+  val duration = if (hasDuration) {
     progress.durationMs.coerceAtLeast(1L)
   } else {
     16_000L
   }
-  val currentPos = if (isAudioLoadedInPlayer) {
+  val currentPos = if (hasDuration) {
     progress.currentPositionMs.coerceIn(0L, duration)
   } else {
     0L
@@ -572,7 +574,7 @@ private fun AudioSeekBarSection(
   Column {
     Slider(
       value = sliderValue.coerceIn(0f, 1f),
-      enabled = isAudioLoadedInPlayer,
+      enabled = hasDuration,
       onValueChange = { fraction ->
         isDragging = true
         dragFraction = fraction
@@ -597,7 +599,7 @@ private fun AudioSeekBarSection(
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
       Text(
-        text = if (isAudioLoadedInPlayer) {
+        text = if (hasDuration) {
           formatDuration(progress.durationMs)
         } else {
           fallbackDurationLabel

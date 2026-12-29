@@ -27,6 +27,7 @@
   var timer = 0;
   var playing = new Set();
   var infos = new WeakMap(); // element -> { state, src, askedFor }
+  var offPage = []; // WeakRefs of every element seen, to find players that are not in the page
 
   function turnedOff() {
     try { return sessionStorage.getItem(OFF_KEY) === '1'; } catch (e) { return false; }
@@ -351,6 +352,14 @@
     if (infos.has(el)) return;
     infos.set(el, { state: 'new', src: '', askedFor: false });
     el.addEventListener('playing', onPlaying);
+    // Events of a player outside the page (SoundCloud's) never reach the document's listeners.
+    offPage = offPage.filter(function (ref) { return ref.deref(); });
+    offPage.push(new WeakRef(el));
+    ['playing', 'pause', 'ended'].forEach(function (name) {
+      el.addEventListener(name, function () {
+        if (!el.isConnected && window.__wavedeckMediaChanged) window.__wavedeckMediaChanged(name === 'playing');
+      });
+    });
     el.addEventListener('loadedmetadata', function () {
       if (infos.get(el).state === 'connected' && access(el) === 'other-site') giveUp();
     });
@@ -378,6 +387,11 @@
   };
 
   window.__wavedeckEq = {
+    // Players that querySelectorAll cannot find, for WaveDeck's play/pause button.
+    offPageMedia: function () {
+      return offPage.map(function (ref) { return ref.deref(); })
+        .filter(function (el) { return el && !el.isConnected && (el.currentSrc || el.srcObject); });
+    },
     // For tests: what is happening right now.
     status: function () {
       return { context: ctx && ctx.state, config: config, off: turnedOff(),

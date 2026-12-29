@@ -234,7 +234,7 @@ object HardwareDiagnosticsHelper {
 
     val interfaceNames = outputs.map { info ->
       val name = info.productName?.toString()?.takeIf { it.isNotBlank() } ?: context.getString(R.string.audio_interface)
-      context.getString(R.string.type, name, info.type)
+      context.getString(R.string.type, name, info.type.toString())
     }.distinct()
 
     return DeviceCompatibilityReport(
