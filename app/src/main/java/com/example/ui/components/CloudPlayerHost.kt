@@ -1,8 +1,7 @@
 package com.example.ui.components
 
-import androidx.compose.ui.res.stringResource
-import com.example.R
 import android.content.Context
+import android.view.View
 import android.view.ViewGroup
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -14,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
@@ -41,17 +41,27 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import com.example.R
 import com.example.audio.CloudServiceDescriptor
 import com.example.audio.CloudWebPlaybackManager
 import com.example.audio.CloudWebSessionState
@@ -60,7 +70,8 @@ import com.example.audio.CloudWebSessionState
  * Persistent host for the in-app Cloud Streaming WebView.
  * When visible in the Cloud Hub or PiP mode, renders full-screen/player UI.
  * When minimized or when the user navigates to another WaveDeck tab (Tuner, EQ, Radio, etc.),
- * keeps the WebView mounted at 1.dp so audio/video playback continues uninterrupted.
+ * keeps the WebView mounted at its full size inside a clipped 1.dp box, so audio/video continues.
+ * The page itself must not shrink: YouTube pauses its player when the page becomes 1x1.
  */
 @Composable
 fun CloudPlayerHost(
@@ -79,15 +90,16 @@ fun CloudPlayerHost(
   val context = LocalContext.current
   val currentService = cloudState.activeService ?: return
   val showFullUi = isVisibleInHub || isPipMode
+  var playerSize by remember { mutableStateOf(IntSize.Zero) }
 
   val rootModifier = if (showFullUi) {
     modifier
       .fillMaxSize()
       .background(if (isPipMode) Color.Black else MaterialTheme.colorScheme.background)
   } else {
-    // Keep attached to window at 1.dp so background WebView audio/video never pauses on tab switch
     modifier
       .size(1.dp)
+      .clipToBounds()
       .alpha(0.01f)
   }
 
@@ -319,9 +331,17 @@ fun CloudPlayerHost(
 
     // Persistent WebView / Fullscreen Video Host
     val webBoxModifier = if (showFullUi) {
-      Modifier.weight(1f).fillMaxWidth()
+      Modifier.weight(1f).fillMaxWidth().onSizeChanged { if (!isPipMode) playerSize = it }
+    } else if (playerSize != IntSize.Zero) {
+      with(LocalDensity.current) { Modifier.requiredSize(playerSize.width.toDp(), playerSize.height.toDp()) }
     } else {
       Modifier.fillMaxSize()
+    }
+    // Hidden behind another tab: screen readers must not read the page.
+    val accessibility = if (showFullUi) {
+      View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+    } else {
+      View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
     }
 
     Box(modifier = webBoxModifier) {
@@ -337,6 +357,7 @@ fun CloudPlayerHost(
           },
           update = { wv ->
             wv.onVerticalScrollDirection = onVerticalScrollDirection
+            wv.importantForAccessibility = accessibility
           },
           modifier = if (cloudState.customFullscreenView != null) {
             Modifier.size(1.dp).alpha(0.01f)
@@ -347,12 +368,13 @@ fun CloudPlayerHost(
       }
 
       val fullscreenView = cloudState.customFullscreenView
-      if (fullscreenView != null && showFullUi) {
+      if (fullscreenView != null) {
         AndroidView(
           factory = {
             (fullscreenView.parent as? ViewGroup)?.removeView(fullscreenView)
             fullscreenView
           },
+          update = { it.importantForAccessibility = accessibility },
           modifier = Modifier.fillMaxSize().background(Color.Black),
         )
       }
