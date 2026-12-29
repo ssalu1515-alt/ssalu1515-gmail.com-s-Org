@@ -3,10 +3,12 @@
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="sharedpref" path="wavedeck_secure_creds.xml" />
+        <exclude domain="sharedpref" path="wavedeck_video_lite.xml" />
         <exclude domain="root" path="app_webview/" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="sharedpref" path="wavedeck_secure_creds.xml" />
+        <exclude domain="sharedpref" path="wavedeck_video_lite.xml" />
         <exclude domain="root" path="app_webview/" />
     </device-transfer>
 </data-extraction-rules>

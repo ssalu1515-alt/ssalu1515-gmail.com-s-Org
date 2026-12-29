@@ -6,18 +6,30 @@
 <title>Video Lite</title>
 <style>
   * { box-sizing: border-box; }
-  body { margin: 0; padding: 24px 16px 96px; background: #0b0f17; color: #f1f5f9; font: 16px/1.45 system-ui, sans-serif; }
+  body { margin: 0; padding: 24px 16px 96px; background: #0b0f17; color: #f1f5f9; font: 16px/1.4 system-ui, sans-serif; }
   main { max-width: 560px; margin: 0 auto; }
-  h1 { margin: 0 0 16px; font-size: 26px; }
-  form { display: flex; gap: 8px; margin-bottom: 24px; }
-  input { flex: 1; min-width: 0; height: 52px; padding: 0 16px; border: 1px solid #475569; border-radius: 14px; background: #1e2636; color: inherit; font: inherit; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; border: 0; background: none; }
+  form { display: flex; gap: 8px; margin-bottom: 28px; }
+  input { flex: 1; min-width: 0; height: 54px; padding: 0 18px; border: 1px solid #475569; border-radius: 27px; background: #1e2636; color: inherit; font: inherit; }
   input::placeholder { color: #a3b1c6; }
-  button { height: 52px; padding: 0 20px; border: 0; border-radius: 14px; background: #ffb020; color: #1a1200; font: inherit; font-weight: 700; }
-  a { display: flex; align-items: center; gap: 14px; min-height: 68px; margin-bottom: 10px; padding: 12px 16px; border-radius: 16px; background: #1e2636; color: inherit; text-decoration: none; }
-  a:active { background: #2a3550; }
-  i { flex: none; width: 14px; height: 14px; border-radius: 50%; }
-  b { display: block; }
-  small { color: #a3b1c6; font-size: 14px; }
+  form button { height: 54px; padding: 0 20px; border-radius: 27px; background: #ffb020; color: #1a1200; font-weight: 700; }
+  nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px 8px; margin-bottom: 32px; }
+  nav a { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 15px; }
+  nav i { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 18px; color: #fff; font: 700 26px/1 system-ui, sans-serif; }
+  nav a:active i { opacity: .7; }
+  header { display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
+  h1, h2 { margin: 0; font-size: 19px; }
+  h1 { font-size: 26px; margin-bottom: 16px; }
+  header button { min-height: 48px; padding: 0 8px; color: #67e8f9; }
+  ul { list-style: none; margin: 0 0 24px; padding: 0; }
+  li { display: flex; align-items: center; margin-bottom: 8px; border-radius: 14px; background: #1e2636; }
+  li a { flex: 1; min-width: 0; padding: 12px 16px; }
+  li b, li small { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  li b { font-weight: 600; }
+  small, p { color: #a3b1c6; font-size: 14px; }
+  li button { width: 52px; height: 52px; font-size: 24px; color: #ffb020; }
+  p { margin: 0 0 24px; }
   :focus-visible { outline: 3px solid #22d3ee; outline-offset: 2px; }
 </style>
 </head>
@@ -25,24 +37,78 @@
 <main>
   <h1>Video Lite</h1>
   <form action="https://m.youtube.com/results" method="get">
-    <input id="q" name="search_query" type="search" required placeholder="Search videos" aria-label="Search videos" data-ar="ابحث عن فيديو">
-    <button data-ar="بحث">Search</button>
+    <input id="q" name="search_query" type="text" inputmode="search" enterkeyhint="go" autocapitalize="off" autocomplete="off" required>
+    <button data-t="go"></button>
   </form>
-  <a href="https://m.youtube.com/"><i style="background:#ff0000"></i><span><b>YouTube</b><small data-ar="فيديوهات وموسيقى وبث مباشر">Videos, music and live streams</small></span></a>
-  <a href="https://www.dailymotion.com/"><i style="background:#0a84ff"></i><span><b>Dailymotion</b><small data-ar="أخبار ورياضة وترفيه">News, sports and entertainment</small></span></a>
-  <a href="https://vimeo.com/watch"><i style="background:#1ab7ea"></i><span><b>Vimeo</b><small data-ar="أفلام قصيرة ومبدعون مستقلون">Short films and independent creators</small></span></a>
-  <a href="https://m.twitch.tv/"><i style="background:#9146ff"></i><span><b>Twitch</b><small data-ar="بث مباشر">Live streams</small></span></a>
+  <nav>
+    <a href="https://m.youtube.com/"><i aria-hidden="true" style="background:#d90000">Y</i>YouTube</a>
+    <a href="https://m.twitch.tv/"><i aria-hidden="true" style="background:#8038ea">T</i>Twitch</a>
+    <a href="https://www.tiktok.com/"><i aria-hidden="true" style="background:#c2185b">T</i>TikTok</a>
+    <a href="https://rumble.com/"><i aria-hidden="true" style="background:#3f7d17">R</i>Rumble</a>
+    <a href="https://www.dailymotion.com/"><i aria-hidden="true" style="background:#0068d6">D</i>Dailymotion</a>
+    <a href="https://vimeo.com/watch"><i aria-hidden="true" style="background:#0b7ba3">V</i>Vimeo</a>
+  </nav>
+  <section><header><h2 data-t="bookmarks"></h2></header><div id="bookmarks"></div></section>
+  <section><header><h2 data-t="history"></h2><button id="clear" data-t="clear" hidden></button></header><div id="history"></div></section>
 </main>
 <script>
-  if (/^ar/i.test(navigator.language)) {
-    document.documentElement.lang = 'ar';
-    document.documentElement.dir = 'rtl';
-    document.querySelectorAll('[data-ar]').forEach(function (el) {
-      if (el.id === 'q') { el.placeholder = el.dataset.ar; el.setAttribute('aria-label', el.dataset.ar); }
-      else { el.textContent = el.dataset.ar; }
-    });
+  var AR = /^ar/i.test(navigator.language);
+  var TEXT = AR ? {
+    search: 'ابحث أو أدخل موقعًا', go: 'انتقال', bookmarks: 'الإشارات المرجعية', history: 'السجل', clear: 'مسح السجل',
+    noBookmarks: 'اضغط على النجمة بجانب أي صفحة في السجل لحفظها هنا.', noHistory: 'تظهر هنا الصفحات التي تفتحها.',
+    add: 'إضافة إشارة: ', remove: 'إزالة الإشارة: '
+  } : {
+    search: 'Search or enter website', go: 'Go', bookmarks: 'Bookmarks', history: 'History', clear: 'Clear history',
+    noBookmarks: 'Tap the star next to any page in your history to keep it here.', noHistory: 'Pages you open show up here.',
+    add: 'Add bookmark: ', remove: 'Remove bookmark: '
+  };
+  if (AR) { document.documentElement.lang = 'ar'; document.documentElement.dir = 'rtl'; }
+  document.querySelectorAll('[data-t]').forEach(function (el) { el.textContent = TEXT[el.dataset.t]; });
+  var box = document.getElementById('q');
+  box.placeholder = TEXT.search;
+  box.setAttribute('aria-label', TEXT.search);
+
+  // "rumble.com" or "https://…" opens that site; anything else is a video search.
+  document.querySelector('form').addEventListener('submit', function (e) {
+    var text = box.value.trim();
+    if (/^https?:\/\/\S+$/i.test(text)) { e.preventDefault(); location.href = text; }
+    else if (/^[^\s\/@:]+\.[a-z]{2,}(:\d+)?([\/?#]\S*)?$/i.test(text)) { e.preventDefault(); location.href = 'https://' + text; }
+  });
+
+  function send(command, url) {
+    location.href = 'wavedeck://video-lite/' + command + (url ? '?url=' + encodeURIComponent(url) : '');
   }
-  if (location.hash === '#search') document.getElementById('q').focus();
+  function fill(id, entries, emptyText, isSaved) {
+    var root = document.getElementById(id);
+    root.textContent = '';
+    if (!entries.length) {
+      var p = document.createElement('p'); p.textContent = emptyText; root.appendChild(p); return;
+    }
+    var list = document.createElement('ul');
+    entries.forEach(function (entry) {
+      var li = document.createElement('li'), a = document.createElement('a');
+      var title = document.createElement('b'), site = document.createElement('small'), star = document.createElement('button');
+      var saved = isSaved(entry.url);
+      a.href = entry.url; title.textContent = entry.title; title.dir = 'auto';
+      site.textContent = a.hostname.replace(/^(www|m)\./, '');
+      star.textContent = saved ? '★' : '☆';
+      star.setAttribute('aria-label', (saved ? TEXT.remove : TEXT.add) + entry.title);
+      star.onclick = function () { send(saved ? 'remove-bookmark' : 'add-bookmark', entry.url); };
+      a.append(title, site); li.append(a, star); list.appendChild(li);
+    });
+    root.appendChild(list);
+  }
+  // WaveDeck calls this when the page opens and after every change.
+  function waveDeckData(data) {
+    var saved = data.bookmarks.map(function (b) { return b.url; });
+    var isSaved = function (url) { return saved.indexOf(url) >= 0; };
+    fill('bookmarks', data.bookmarks, TEXT.noBookmarks, isSaved);
+    fill('history', data.history, TEXT.noHistory, isSaved);
+    document.getElementById('clear').hidden = !data.history.length;
+  }
+  document.getElementById('clear').onclick = function () { send('clear-history'); };
+  waveDeckData({ history: [], bookmarks: [] });
+  if (location.hash === '#search') box.focus();
 </script>
 </body>
 </html>

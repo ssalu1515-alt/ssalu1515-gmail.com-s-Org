@@ -3,6 +3,8 @@
 <full-backup-content>
     <!-- Encrypted with a device-only Keystore key: useless on another device. -->
     <exclude domain="sharedpref" path="wavedeck_secure_creds.xml" />
+    <!-- Video Lite history and bookmarks stay on this phone. -->
+    <exclude domain="sharedpref" path="wavedeck_video_lite.xml" />
     <!-- Cloud app logins (cookies, site storage). -->
     <exclude domain="root" path="app_webview/" />
 </full-backup-content>

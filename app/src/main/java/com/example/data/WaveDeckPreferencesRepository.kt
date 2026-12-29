@@ -15,6 +15,7 @@ import com.example.audio.PickedMediaEntry
 import com.example.model.AppLanguage
 import com.example.model.AppThemeMode
 import com.example.model.BroadcastServerType
+import com.example.audio.VideoLiteStore
 import com.example.model.CustomCloudApp
 import com.example.model.CustomEqPreset
 import com.example.model.CustomEqPresetOps
@@ -475,6 +476,7 @@ class WaveDeckPreferencesRepository(private val context: Context) {
   suspend fun clearAllUserData() {
     context.waveDeckDataStore.edit { it.clear() }
     SecureCredentialStore.clearAllSecrets(context)
+    VideoLiteStore.clear(context)
   }
 
   private fun parsePresets(raw: String?): List<FmPresetSlot>? {

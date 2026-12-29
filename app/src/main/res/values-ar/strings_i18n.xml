@@ -122,7 +122,7 @@
     <string name="cloud_desc_soundcloud">اكتشف مقاطع DJ والإيقاعات الإلكترونية وأعمال الفنانين المستقلين داخل التطبيق.</string>
     <string name="cloud_desc_spotify">استمع إلى ملايين الأغاني والألبومات وقوائم رحلات الطريق مباشرة داخل WaveDeck مع الصوت في الخلفية.</string>
     <string name="cloud_desc_tidal">استمع إلى ألبومات Tidal وقوائم التشغيل مباشرة داخل WaveDeck.</string>
-    <string name="cloud_desc_video_lite">ابحث وشاهد YouTube وDailymotion وVimeo وTwitch من صفحة واحدة داخل WaveDeck.</string>
+    <string name="cloud_desc_video_lite">ابحث أو افتح YouTube وTwitch وTikTok وRumble وغيرها داخل WaveDeck، مع إشارات مرجعية وسجل.</string>
     <string name="cloud_desc_youtube">شاهد فيديوهات YouTube والموسيقى المباشرة والقنوات وقوائم التشغيل داخل التطبيق مع التشغيل في الخلفية وتسجيل الدخول عبر Google.</string>
     <string name="cloud_session_active">%1$s · جلسة سحابية نشطة</string>
     <string name="cloud_stream">بث سحابي</string>

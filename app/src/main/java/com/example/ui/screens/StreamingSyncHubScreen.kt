@@ -74,11 +74,12 @@ import com.example.R
 import com.example.audio.CloudServiceDescriptor
 import com.example.audio.CloudWebPlaybackManager
 import com.example.audio.CloudWebSessionState
+import com.example.audio.VideoLiteStore
 import com.example.model.CustomCloudApp
 import com.example.ui.WaveDeckUiState
 
 /** WaveDeck's own page of video sites. The Video Lite app itself can't be shown inside WaveDeck. */
-const val VIDEO_LITE_URL = "file:///android_asset/video_lite.html"
+const val VIDEO_LITE_URL = VideoLiteStore.PAGE_URL
 
 fun buildAllCloudServices(customApps: List<CustomCloudApp>): List<CloudServiceDescriptor> {
   val builtIn = listOf(
@@ -138,10 +139,10 @@ fun buildAllCloudServices(customApps: List<CustomCloudApp>): List<CloudServiceDe
       isCustom = false,
     ),
     CloudServiceDescriptor(
-      id = "video_lite",
+      id = VideoLiteStore.SERVICE_ID,
       name = "Video Lite",
       category = "Video Websites",
-      description = "Search and watch YouTube, Dailymotion, Vimeo, and Twitch from one page inside WaveDeck.",
+      description = "Search or open YouTube, Twitch, TikTok, Rumble, and more inside WaveDeck, with bookmarks and history.",
       webUrl = VIDEO_LITE_URL,
       searchUrl = "$VIDEO_LITE_URL#search",
       badgeColorHex = 0xFFE5262BL,

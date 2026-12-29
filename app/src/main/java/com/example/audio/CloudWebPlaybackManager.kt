@@ -291,7 +291,10 @@ object CloudWebPlaybackManager {
     wv.allowBackgroundPlayback = _state.value.backgroundPlayEnabled
     wv.settings.userAgentString = MOBILE_USER_AGENT
 
-    val shouldLoadUrl = prevService?.id != service.id ||
+    // Tapping Video Lite again while one of its sites is open goes back to its start page.
+    val backToStart = service.id == VideoLiteStore.SERVICE_ID && _state.value.isPlayerExpanded &&
+      !VideoLiteStore.isPage(_state.value.currentUrl)
+    val shouldLoadUrl = prevService?.id != service.id || backToStart ||
       (initialUrl != _state.value.currentUrl && initialUrl != service.webUrl)
 
     _state.update {
@@ -309,6 +312,11 @@ object CloudWebPlaybackManager {
     }
 
     syncForegroundService(ctx)
+  }
+
+  private fun showVideoLiteData(view: WebView?) {
+    val ctx = appContext ?: return
+    view?.evaluateJavascript("waveDeckData(${VideoLiteStore.load(ctx).toJson()})", null)
   }
 
   fun setPlayerExpanded(expanded: Boolean) {
@@ -364,6 +372,11 @@ object CloudWebPlaybackManager {
           request: WebResourceRequest?,
         ): Boolean {
           val url = request?.url ?: return false
+          // Bookmark and history buttons: only WaveDeck's own Video Lite page may use them.
+          if (request.isForMainFrame && VideoLiteStore.isPage(view?.url) && VideoLiteStore.runCommand(ctx, url)) {
+            showVideoLiteData(view)
+            return true
+          }
           return CloudLinks.leavesWaveDeck(url.scheme, url.host)
         }
 
@@ -376,12 +389,15 @@ object CloudWebPlaybackManager {
               currentUrl = url ?: it.currentUrl,
               canGoBack = view?.canGoBack() == true,
               canGoForward = view?.canGoForward() == true,
+              // The old page's media ended with it; the new page reports its own.
+              isMediaPlaying = false,
             )
           }
         }
 
         override fun onPageFinished(view: WebView?, url: String?) {
           super.onPageFinished(view, url)
+          if (VideoLiteStore.isPage(url)) showVideoLiteData(view)
           view?.evaluateJavascript(backgroundGuardScript, null)
           if (!eqAtDocumentStart) view?.evaluateJavascript(eqScript, null)
           _state.update {
@@ -418,6 +434,9 @@ object CloudWebPlaybackManager {
           super.onReceivedTitle(view, title)
           if (!title.isNullOrBlank()) {
             _state.update { it.copy(pageTitle = title) }
+            if (_state.value.activeService?.id == VideoLiteStore.SERVICE_ID) {
+              view?.url?.let { VideoLiteStore.recordVisit(ctx, it, title) }
+            }
             appContext?.let { syncForegroundService(it) }
           }
         }
