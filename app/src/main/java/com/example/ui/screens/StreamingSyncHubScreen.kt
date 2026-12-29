@@ -77,8 +77,8 @@ import com.example.audio.CloudWebSessionState
 import com.example.model.CustomCloudApp
 import com.example.ui.WaveDeckUiState
 
-/** Video Lite (Google Play package); declared in the manifest <queries> so it can be opened. */
-const val VIDEO_LITE_PACKAGE = "com.videolite"
+/** WaveDeck's own page of video sites. The Video Lite app itself can't be shown inside WaveDeck. */
+const val VIDEO_LITE_URL = "file:///android_asset/video_lite.html"
 
 fun buildAllCloudServices(customApps: List<CustomCloudApp>): List<CloudServiceDescriptor> {
   val builtIn = listOf(
@@ -127,16 +127,26 @@ fun buildAllCloudServices(customApps: List<CustomCloudApp>): List<CloudServiceDe
       isCustom = false,
     ),
     CloudServiceDescriptor(
+      id = "tidal",
+      name = "Tidal",
+      category = "Mobile Web Player",
+      description = "Listen to Tidal albums, playlists, and mixes directly inside WaveDeck.",
+      webUrl = "https://tidal.com",
+      searchUrl = "https://tidal.com/search",
+      badgeColorHex = 0xFF22D3EEL,
+      defaultDesktopMode = false,
+      isCustom = false,
+    ),
+    CloudServiceDescriptor(
       id = "video_lite",
       name = "Video Lite",
-      category = "Video Player App",
-      description = "Opens the Video Lite app on this phone.",
-      webUrl = "https://play.google.com/store/apps/details?id=$VIDEO_LITE_PACKAGE",
-      searchUrl = "https://play.google.com/store/apps/details?id=$VIDEO_LITE_PACKAGE",
+      category = "Video Websites",
+      description = "Search and watch YouTube, Dailymotion, Vimeo, and Twitch from one page inside WaveDeck.",
+      webUrl = VIDEO_LITE_URL,
+      searchUrl = "$VIDEO_LITE_URL#search",
       badgeColorHex = 0xFFE5262BL,
       defaultDesktopMode = false,
       isCustom = false,
-      androidPackage = VIDEO_LITE_PACKAGE,
     ),
   )
 
@@ -589,10 +599,10 @@ fun StreamingSyncHubScreen(
       items(services, key = { it.id }) { service ->
         StreamingServiceCard(
           service = service,
-          isAuthenticated = isAuthenticated || service.androidPackage != null,
+          isAuthenticated = isAuthenticated,
           isRunning = cloudState.activeService?.id == service.id,
           onLaunch = {
-            if (isAuthenticated || service.androidPackage != null) {
+            if (isAuthenticated) {
               onLaunchService(service, service.webUrl)
             } else {
               onNavigateToAuth()
@@ -789,14 +799,14 @@ private fun StreamingServiceCard(
             Text(
               when {
                 !isAuthenticated -> stringResource(R.string.unlock)
-                isRunning || service.androidPackage != null -> stringResource(R.string.open)
+                isRunning -> stringResource(R.string.open)
                 else -> stringResource(R.string.play)
               },
             )
           }
         }
 
-        if (isAuthenticated && !service.isCustom && service.androidPackage == null) {
+        if (isAuthenticated && !service.isCustom) {
           OutlinedButton(
             onClick = onSearch,
             modifier = Modifier
@@ -941,9 +951,9 @@ fun AddCloudAppDialog(
 @Composable
 private fun cloudServiceCategory(service: CloudServiceDescriptor): String = when (service.id) {
   "youtube" -> stringResource(R.string.cloud_cat_youtube)
-  "spotify", "applemusic", "apple_music" -> stringResource(R.string.cloud_cat_web_player)
+  "spotify", "applemusic", "apple_music", "tidal" -> stringResource(R.string.cloud_cat_web_player)
   "soundcloud" -> stringResource(R.string.cloud_cat_soundcloud)
-  "video_lite" -> stringResource(R.string.cloud_cat_video_app)
+  "video_lite" -> stringResource(R.string.cloud_cat_video_site)
   else -> if (service.isCustom) stringResource(R.string.added_cloud_app) else service.category
 }
 
@@ -953,6 +963,7 @@ private fun cloudServiceDescription(service: CloudServiceDescriptor): String = w
   "spotify" -> stringResource(R.string.cloud_desc_spotify)
   "soundcloud" -> stringResource(R.string.cloud_desc_soundcloud)
   "applemusic", "apple_music" -> stringResource(R.string.cloud_desc_apple_music)
+  "tidal" -> stringResource(R.string.cloud_desc_tidal)
   "video_lite" -> stringResource(R.string.cloud_desc_video_lite)
   else -> if (service.isCustom) stringResource(R.string.cloud_desc_custom, service.webUrl) else service.description
 }

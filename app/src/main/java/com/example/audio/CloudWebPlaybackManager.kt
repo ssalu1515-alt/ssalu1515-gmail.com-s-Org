@@ -37,8 +37,6 @@ data class CloudServiceDescriptor(
   val badgeColorHex: Long,
   val defaultDesktopMode: Boolean = false,
   val isCustom: Boolean = false,
-  /** Set for installed Android apps: the tile opens this app (or its Play page) instead of a web player. */
-  val androidPackage: String? = null,
 )
 
 data class CloudWebSessionState(
@@ -56,6 +54,21 @@ data class CloudWebSessionState(
   /** Bumped whenever the WebView is recreated (e.g. after a renderer crash) so hosts re-attach it. */
   val webViewGeneration: Int = 0,
 )
+
+/** Tells links that only hand over to another app from pages WaveDeck can show itself. */
+object CloudLinks {
+  /** App stores and "Open app" link services: in the web player they end in a store or error page. */
+  private val appHandOverHosts = listOf(
+    "play.google.com", "apps.apple.com", "itunes.apple.com", "app.link", "onelink.me", "app.goo.gl", "adj.st",
+  )
+
+  fun leavesWaveDeck(scheme: String?, host: String?): Boolean {
+    // App deep links: intent://, vnd.youtube://, spotify://, market://
+    if (scheme?.lowercase() !in setOf("http", "https")) return true
+    val name = host?.lowercase() ?: return false
+    return appHandOverHosts.any { name == it || name.endsWith(".$it") }
+  }
+}
 
 /**
  * Custom WebView that keeps Chromium's window visibility active when background playback
@@ -351,9 +364,7 @@ object CloudWebPlaybackManager {
           request: WebResourceRequest?,
         ): Boolean {
           val url = request?.url ?: return false
-          val scheme = url.scheme?.lowercase()
-          // Keep http/https inside WaveDeck; block external app deep links (intent://, vnd.youtube://, spotify://)
-          return !(scheme == "http" || scheme == "https")
+          return CloudLinks.leavesWaveDeck(url.scheme, url.host)
         }
 
         override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
