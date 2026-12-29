@@ -37,7 +37,7 @@
 <main>
   <h1>Video Lite</h1>
   <form action="https://m.youtube.com/results" method="get">
-    <input id="q" name="search_query" type="text" inputmode="search" enterkeyhint="go" autocapitalize="off" autocomplete="off" required>
+    <input id="q" name="search_query" type="text" inputmode="url" enterkeyhint="go" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" required>
     <button data-t="go"></button>
   </form>
   <nav>
@@ -70,7 +70,8 @@
 
   // "rumble.com" or "https://…" opens that site; anything else is a video search.
   document.querySelector('form').addEventListener('submit', function (e) {
-    var text = box.value.trim();
+    // Some keyboards turn "rumble.com" into "rumble. com".
+    var text = box.value.trim().replace(/^(\S+)\.\s+(com|net|org|tv|io)$/i, '$1.$2');
     if (/^https?:\/\/\S+$/i.test(text)) { e.preventDefault(); location.href = text; }
     else if (/^[^\s\/@:]+\.[a-z]{2,}(:\d+)?([\/?#]\S*)?$/i.test(text)) { e.preventDefault(); location.href = 'https://' + text; }
   });
