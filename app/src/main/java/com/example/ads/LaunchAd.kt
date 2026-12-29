@@ -25,6 +25,8 @@ import java.util.concurrent.atomic.AtomicBoolean
  * closed and opened again. Nothing is shown during playback or driving: the ad only appears while
  * the app is starting.
  *
+ * - Only in the Google Play version. The GitHub version includes the Cloud apps (YouTube and others),
+ *   and ads beside them could put the AdMob account at risk.
  * - Skipped on the very first launch, so a new user sees the app before any ad.
  * - Asks for ad consent first where the law requires it (Google's consent form, EEA/UK).
  * - The ad is requested at once when consent is already known, so it appears while the app opens.
@@ -54,7 +56,7 @@ object LaunchAd {
     get() = BuildConfig.ADMOB_APP_OPEN_ID
 
   fun onActivityCreated(activity: Activity, isFreshStart: Boolean) {
-    if (!isFreshStart || isRobolectric()) return
+    if (!BuildConfig.PLAY_STORE_BUILD || !isFreshStart || isRobolectric()) return
     if (!handledThisProcess.compareAndSet(false, true)) return
     if (adUnitId.isBlank()) return
 
@@ -121,7 +123,7 @@ object LaunchAd {
 
   /** True where the law requires a way to change ad consent later (EEA/UK); shows the Settings button. */
   fun privacyOptionsRequired(context: Context): Boolean = try {
-    UserMessagingPlatform.getConsentInformation(context).privacyOptionsRequirementStatus ==
+    BuildConfig.PLAY_STORE_BUILD && UserMessagingPlatform.getConsentInformation(context).privacyOptionsRequirementStatus ==
       ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
   } catch (_: Throwable) {
     false

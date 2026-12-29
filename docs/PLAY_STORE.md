@@ -25,7 +25,8 @@ working for Play installs.
 ## Ads (AdMob)
 
 WaveDeck shows one AdMob **App Open** ad per launch (not on the first launch, not on rotation or
-language change). Code: `app/src/main/java/com/example/ads/LaunchAd.kt`.
+language change), **only in the Play version**. The GitHub version has the Cloud apps, so it shows no
+ads, to protect the AdMob account. Code: `app/src/main/java/com/example/ads/LaunchAd.kt`.
 
 1. Done: AdMob app **WaveDeck** (`ca-app-pub-5828938737282458~6397701892`) with the App open ad
    unit **Launch** (`ca-app-pub-5828938737282458/3190597392`). Both are set in `app/build.gradle.kts`.
